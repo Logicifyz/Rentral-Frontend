@@ -1,16 +1,11 @@
-import React from 'react';
-import './App.css';
+import React from "react";
+import "./App.css";
+import Header from "./components/Header";
 
 function App() {
   return (
-    <div className="App">
-      <header className="Navbar">
-        <nav>
-          <ul>
-            <li><a href="/signup">Signup</a></li>
-          </ul>
-        </nav>
-      </header>
+    <div>
+      <Header />
     </div>
   );
 }
