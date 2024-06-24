@@ -1,13 +1,13 @@
 import React from 'react';
 import './App.css';
-
+import Item from './components/Items'
 function App() {
   return (
     <div className="App">
       <header className="Navbar">
         <nav>
           <ul>
-            <li><a href="/signup">Signup</a></li>
+            <Item />
           </ul>
         </nav>
       </header>
