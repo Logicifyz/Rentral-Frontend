@@ -1,18 +1,20 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogPanel,
-  Popover,
-  PopoverGroup,
-} from "@headlessui/react";
-import {
-  Bars3Icon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { Link } from "react-router-dom";
+import { Dialog, DialogPanel, Popover, PopoverGroup } from "@headlessui/react";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Link, useNavigate } from "react-router-dom";
+import useUserStore from "../components/userStore";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const user = useUserStore((state) => state.user);
+  const clearUser = useUserStore((state) => state.clearUser);
+  const navigate = useNavigate();
+
+  const logout = () => {
+    clearUser();
+    localStorage.removeItem("user");
+    navigate("/");
+  };
 
   return (
     <header className="bg-white">
@@ -23,7 +25,11 @@ export default function Header() {
         <div className="flex lg:flex-1">
           <a href="#" className="-m-1.5 p-1.5">
             <span className="sr-only">Rentral</span>
-            <img className="h-8 w-auto" src="./Rentral.png" alt="Rentral Logo" />
+            <img
+              className="h-8 w-auto"
+              src="./Rentral.png"
+              alt="Rentral Logo"
+            />
           </a>
         </div>
         <div className="flex lg:hidden">
@@ -37,15 +43,40 @@ export default function Header() {
           </button>
         </div>
         <PopoverGroup className="hidden lg:flex lg:gap-x-12">
-          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">Home</a>
-          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">Marketplace</a>
-          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">Rewards</a>
-          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">Contact</a>
+          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+            Home
+          </a>
+          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+            Marketplace
+          </a>
+          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+            Rewards
+          </a>
+          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+            Chats
+          </a>
         </PopoverGroup>
-        <div className="hidden lg:flex lg:flex-1 lg:justify-end">
-          <Link to="/login" className="text-sm font-semibold leading-6 text-gray-900">
-            Log IN <span aria-hidden="true">&rarr;</span>
-          </Link>
+        <div className="hidden lg:flex lg:flex-1 lg:justify-end ">
+          {user ? (
+            <div className="flex items-center gap-x-4">
+              <span className="text-sm font-semibold leading-6 text-gray-900">
+                {user.name}
+              </span>
+              <button
+                onClick={logout}
+                className="text-sm font-semibold leading-6 text-gray-900"
+              >
+                Log Out
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="text-sm font-semibold leading-6 text-gray-900"
+            >
+              Log In
+            </Link>
+          )}
         </div>
       </nav>
       <Dialog
@@ -58,7 +89,11 @@ export default function Header() {
           <div className="flex items-center justify-between">
             <a href="#" className="-m-1.5 p-1.5">
               <span className="sr-only">Rentral</span>
-              <img className="h-8 w-auto" src="/Rentral.png" alt="Rentral Logo" />
+              <img
+                className="h-8 w-auto"
+                src="/Rentral.png"
+                alt="Rentral Logo"
+              />
             </a>
             <button
               type="button"
@@ -76,7 +111,7 @@ export default function Header() {
                   href="#"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
-                  Features
+                  Home
                 </a>
                 <a
                   href="#"
@@ -88,16 +123,36 @@ export default function Header() {
                   href="#"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
-                  Company
+                  Rewards
+                </a>
+                <a
+                  href="#"
+                  className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                >
+                  Chats
                 </a>
               </div>
               <div className="py-6">
-                <Link
-                  to="/register"
-                  className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
-                >
-                  Sign Up
-                </Link>
+                {user ? (
+                  <div className="space-y-2 py-6">
+                    <span className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900">
+                      {user.name}
+                    </span>
+                    <button
+                      onClick={logout}
+                      className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                    >
+                      Log Out
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    to="/login"
+                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                  >
+                    Sign In
+                  </Link>
+                )}
               </div>
             </div>
           </div>
