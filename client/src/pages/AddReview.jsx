@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Typography, TextField, Button } from '@mui/material';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import http from '../http';
@@ -18,7 +17,6 @@ function AddReview() {
             username: yup.string().required("Username is required"),
             stars: yup.number().required("Stars is required").min(1).max(5),
             description: yup.string().required("Description is required")
-            
         }),
         onSubmit: (data) => {
             data.title = data.title.trim();
@@ -32,49 +30,61 @@ function AddReview() {
     });
 
     return (
-        <Box>
-            <Typography variant="h5" sx={{ my: 2 }}>
-                Add Review
-            </Typography>
-            <Box component="form" onSubmit={formik.handleSubmit}>
-                <TextField
-                    fullWidth margin="dense" autoComplete="off"
-                    label="Username"
-                    name="username"
-                    value={formik.values.username}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    error={formik.touched.username && Boolean(formik.errors.username)}
-                    helperText={formik.touched.username && formik.errors.username}
-                />
-                <TextField
-                    fullWidth margin="dense" autoComplete="off"
-                    label="Stars"
-                    name="stars"
-                    value={formik.values.stars}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    error={formik.touched.stars && Boolean(formik.errors.stars)}
-                    helperText={formik.touched.stars && formik.errors.stars}
-                />
-                <TextField
-                    fullWidth margin="dense" autoComplete="off"
-                    multiline minRows={2}
-                    label="Description"
-                    name="description"
-                    value={formik.values.description}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    error={formik.touched.description && Boolean(formik.errors.description)}
-                    helperText={formik.touched.description && formik.errors.description}
-                />
-                <Box sx={{ mt: 2 }}>
-                    <Button variant="contained" type="submit">
+        <div className="container mx-auto p-4">
+            <h1 className="text-2xl font-bold my-4">Add Review</h1>
+            <form onSubmit={formik.handleSubmit}>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        className={`mt-1 block w-full p-2 border ${formik.touched.username && formik.errors.username ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                        value={formik.values.username}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                    />
+                    {formik.touched.username && formik.errors.username ? (
+                        <p className="text-red-500 text-xs mt-1">{formik.errors.username}</p>
+                    ) : null}
+                </div>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="stars">Stars</label>
+                    <input
+                        type="number"
+                        id="stars"
+                        name="stars"
+                        className={`mt-1 block w-full p-2 border ${formik.touched.stars && formik.errors.stars ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                        value={formik.values.stars}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                    />
+                    {formik.touched.stars && formik.errors.stars ? (
+                        <p className="text-red-500 text-xs mt-1">{formik.errors.stars}</p>
+                    ) : null}
+                </div>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        className={`mt-1 block w-full p-2 border ${formik.touched.description && formik.errors.description ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                        value={formik.values.description}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                    />
+                    {formik.touched.description && formik.errors.description ? (
+                        <p className="text-red-500 text-xs mt-1">{formik.errors.description}</p>
+                    ) : null}
+                </div>
+                <div className="mt-4">
+                    <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded-md">
                         Add
-                    </Button>
-                </Box>
-            </Box>
-        </Box>
+                    </button>
+                </div>
+            </form>
+        </div>
     );
 }
 

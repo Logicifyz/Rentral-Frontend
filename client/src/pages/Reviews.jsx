@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box, Typography, Grid, Button, Card, CardContent, Input, IconButton } from '@mui/material';
-import { AccountCircle, AccessTime, Search, Clear } from '@mui/icons-material';
+import { Link } from 'react-router-dom';
 import http from '../http';
 import dayjs from 'dayjs';
 import UserContext from '../contexts/UserContext';
@@ -47,74 +46,74 @@ function Reviews() {
     };
 
     return (
-        <Box>
-            <Typography variant="h5" sx={{ my: 2 }}>
-                Reviews
-            </Typography>
+        <div className="container mx-auto p-4">
+            <h1 className="text-2xl font-bold my-4">Reviews</h1>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <Input
+            <div className="flex items-center mb-4">
+                <input
+                    type="text"
                     value={search}
                     placeholder="Search"
                     onChange={onSearchChange}
                     onKeyDown={onSearchKeyDown}
+                    className="p-2 border border-gray-300 rounded-md w-full"
                 />
-                <IconButton color="primary" onClick={onClickSearch}>
-                    <Search />
-                </IconButton>
-                <IconButton color="primary" onClick={onClickClear}>
-                    <Clear />
-                </IconButton>
-                <Box sx={{ flexGrow: 1 }} />
+                <button className="ml-2 p-2 bg-blue-500 text-white rounded-md" onClick={onClickSearch}>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M8 4a4 4 0 100 8 4 4 0 000-8zm-7 4a7 7 0 1112.931 4.406l4.292 4.293a1 1 0 01-1.414 1.414l-4.293-4.292A7 7 0 011 8z" />
+                    </svg>
+                </button>
+                <button className="ml-2 p-2 bg-gray-500 text-white rounded-md" onClick={onClickClear}>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                </button>
+                <div className="flex-grow"></div>
                 {
                     user && (
-                        <Link to="/addreview" style={{ textDecoration: 'none' }}>
-                            <Button variant='contained'>
+                        <Link to="/addreview" className="no-underline">
+                            <button className="p-2 bg-blue-500 text-white rounded-md">
                                 Add
-                            </Button>
+                            </button>
                         </Link>
                     )
                 }
-            </Box>
+            </div>
 
-            <Grid container spacing={2}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {
-                    reviewList.map((review, i) => {
+                    reviewList.map((review) => {
                         return (
-                            <Grid item xs={12} md={6} lg={4} key={review.id}>
-                                <Card>
-                                    <CardContent>
-                                        <Box sx={{ display: 'flex', mb: 1 }}>
-                                            <Typography variant="h6" sx={{ flexGrow: 1 }}>
-                                                {review.username}
-                                            </Typography>
-                                            {
-                                                user && user.id === review.userId && (
-                                                    <Link to={`/editreview/${review.id}`}>
-                                                        <IconButton color="primary" sx={{ padding: '4px' }}>
-                                                            <Edit />
-                                                        </IconButton>
-                                                    </Link>
-                                                )
-                                            }
-                                        </Box>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }} color="text.secondary">
-                                            <AccountCircle sx={{ mr: 1 }} />
-                                            <Typography>
-                                                {dayjs(review.createdAt).format(global.datetimeFormat)}
-                                            </Typography>
-                                        </Box>
-                                        <Typography sx={{ whiteSpace: 'pre-wrap' }}>
-                                            {review.description}
-                                        </Typography>
-                                    </CardContent>
-                                </Card>
-                            </Grid>
+                            <div key={review.id} className="border rounded-md p-4 shadow-md">
+                                <div className="flex mb-2">
+                                    <h2 className="text-lg font-bold flex-grow">
+                                        {review.username}
+                                    </h2>
+                                    {
+                                        user && user.id === review.userId && (
+                                            <Link to={`/editreview/${review.id}`} className="text-blue-500 hover:underline">
+                                                Edit
+                                            </Link>
+                                        )
+                                    }
+                                </div>
+                                <div className="flex items-center text-gray-500 mb-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8.293 10.293a1 1 0 011.414 0L10 10.586l.293-.293a1 1 0 011.414 1.414L10 13.414l-2.707-2.707a1 1 0 010-1.414z" />
+                                    </svg>
+                                    <span>
+                                        {dayjs(review.createdAt).format(global.datetimeFormat)}
+                                    </span>
+                                </div>
+                                <p className="whitespace-pre-wrap">
+                                    {review.description}
+                                </p>
+                            </div>
                         );
                     })
                 }
-            </Grid>
-        </Box>
+            </div>
+        </div>
     );
 }
 

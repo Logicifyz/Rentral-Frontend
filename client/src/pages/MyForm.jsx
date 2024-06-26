@@ -1,18 +1,12 @@
 import React from 'react';
-import { Box, Typography, TextField, Button, Grid } from '@mui/material';
-import { FormControl, InputLabel, FormHelperText, Select, MenuItem } from '@mui/material';
-import { Checkbox, FormControlLabel } from '@mui/material';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import dayjs from 'dayjs';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-// npm install @mui/x-date-pickers
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { TimePicker } from '@mui/x-date-pickers/TimePicker';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { DatePicker, TimePicker, DateTimePicker } from '@mui/x-date-pickers';
 
 function MyForm() {
     const formik = useFormik({
@@ -55,148 +49,168 @@ function MyForm() {
     });
 
     return (
-        <Box>
-            <Typography variant="h5" sx={{ my: 2 }}>
-                My Example Form
-            </Typography>
-            <Box component="form" onSubmit={formik.handleSubmit}>
-                <Grid container spacing={2}>
-                    <Grid item xs={12}>
-                        <TextField
-                            fullWidth margin="dense" autoComplete="off"
-                            label="Title"
+        <div className="container mx-auto p-4">
+            <h1 className="text-2xl font-bold my-4">My Example Form</h1>
+            <form onSubmit={formik.handleSubmit}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="title">Title</label>
+                        <input
+                            type="text"
+                            id="title"
                             name="title"
+                            className={`mt-1 block w-full p-2 border ${formik.touched.title && formik.errors.title ? 'border-red-500' : 'border-gray-300'} rounded-md`}
                             value={formik.values.title}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
-                            error={formik.touched.title && Boolean(formik.errors.title)}
-                            helperText={formik.touched.title && formik.errors.title}
                         />
-                    </Grid>
-                    <Grid item xs={12}>
-                        <TextField
-                            fullWidth margin="dense" autoComplete="off"
-                            multiline minRows={2}
-                            label="Description"
+                        {formik.touched.title && formik.errors.title ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.title}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="description">Description</label>
+                        <textarea
+                            id="description"
                             name="description"
+                            rows="4"
+                            className={`mt-1 block w-full p-2 border ${formik.touched.description && formik.errors.description ? 'border-red-500' : 'border-gray-300'} rounded-md`}
                             value={formik.values.description}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
-                            error={formik.touched.description && Boolean(formik.errors.description)}
-                            helperText={formik.touched.description && formik.errors.description}
                         />
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                        <TextField
-                            fullWidth margin="dense" autoComplete="off"
+                        {formik.touched.description && formik.errors.description ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.description}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="price">Price</label>
+                        <input
                             type="number"
-                            inputProps={{
-                                min: 0,
-                                step: 0.1,
-                            }}
-                            label="Price"
+                            id="price"
                             name="price"
+                            className={`mt-1 block w-full p-2 border ${formik.touched.price && formik.errors.price ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                            min="0"
+                            step="0.1"
                             value={formik.values.price}
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
-                            error={formik.touched.price && Boolean(formik.errors.price)}
-                            helperText={formik.touched.price && formik.errors.price} />
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                        <FormControl fullWidth margin="dense"
-                            error={formik.touched.option && Boolean(formik.errors.option)}>
-                            <InputLabel>Option</InputLabel>
-                            <Select label="Option"
-                                name="option"
-                                value={formik.values.option}
+                        />
+                        {formik.touched.price && formik.errors.price ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.price}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="option">Option</label>
+                        <select
+                            id="option"
+                            name="option"
+                            className={`mt-1 block w-full p-2 border ${formik.touched.option && formik.errors.option ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                            value={formik.values.option}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
+                        >
+                            <option value="" label="Select an option" />
+                            <option value="A" label="Option A" />
+                            <option value="B" label="Option B" />
+                            <option value="C" label="Option C" />
+                            <option value="D" label="Option D" />
+                        </select>
+                        {formik.touched.option && formik.errors.option ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.option}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="date">Select Date</label>
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DatePicker
+                                format="DD/MM/YYYY"
+                                id="date"
+                                name="date"
+                                value={formik.values.date}
+                                onChange={(date) => formik.setFieldValue('date', date)}
+                                onBlur={() => formik.setFieldTouched('date', true)}
+                                slotProps={{
+                                    textField: {
+                                        error: formik.touched.date && Boolean(formik.errors.date),
+                                        helperText: formik.touched.date && formik.errors.date
+                                    }
+                                }}
+                            />
+                        </LocalizationProvider>
+                        {formik.touched.date && formik.errors.date ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.date}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="time">Select Time</label>
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <TimePicker
+                                id="time"
+                                name="time"
+                                value={formik.values.time}
+                                onChange={(time) => formik.setFieldValue('time', time)}
+                                onBlur={() => formik.setFieldTouched('time', true)}
+                                slotProps={{
+                                    textField: {
+                                        error: formik.touched.time && Boolean(formik.errors.time),
+                                        helperText: formik.touched.time && formik.errors.time
+                                    }
+                                }}
+                            />
+                        </LocalizationProvider>
+                        {formik.touched.time && formik.errors.time ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.time}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="datetime">Select Date Time</label>
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DateTimePicker
+                                format="DD/MM/YYYY hh:mm A"
+                                id="datetime"
+                                name="datetime"
+                                value={formik.values.datetime}
+                                onChange={(datetime) => formik.setFieldValue('datetime', datetime)}
+                                onBlur={() => formik.setFieldTouched('datetime', true)}
+                                slotProps={{
+                                    textField: {
+                                        error: formik.touched.datetime && Boolean(formik.errors.datetime),
+                                        helperText: formik.touched.datetime && formik.errors.datetime
+                                    }
+                                }}
+                            />
+                        </LocalizationProvider>
+                        {formik.touched.datetime && formik.errors.datetime ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.datetime}</p>
+                        ) : null}
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-gray-700">
+                            <input
+                                type="checkbox"
+                                name="tnc"
+                                className="mr-2"
+                                checked={formik.values.tnc}
                                 onChange={formik.handleChange}
                                 onBlur={formik.handleBlur}
-                            >
-                                <MenuItem value={'A'}>Option A</MenuItem>
-                                <MenuItem value={'B'}>Option B</MenuItem>
-                                <MenuItem value={'C'}>Option C</MenuItem>
-                                <MenuItem value={'D'}>Option D</MenuItem>
-                            </Select>
-                            <FormHelperText>{formik.touched.option && formik.errors.option}</FormHelperText>
-                        </FormControl>
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                        <FormControl fullWidth margin="dense">
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DatePicker format="DD/MM/YYYY"
-                                    label="Select Date"
-                                    name="date"
-                                    value={formik.values.date}
-                                    onChange={(date) => formik.setFieldValue('date', date)}
-                                    onBlur={() => formik.setFieldTouched('date', true)}
-                                    slotProps={{
-                                        textField: {
-                                            error: formik.touched.date && Boolean(formik.errors.date),
-                                            helperText: formik.touched.date && formik.errors.date
-                                        }
-                                    }}
-                                />
-                            </LocalizationProvider>
-                        </FormControl>
-                    </Grid>
-                    <Grid item xs={12} md={6}>
-                        <FormControl fullWidth margin="dense">
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <TimePicker
-                                    label="Select Time"
-                                    name="time"
-                                    value={formik.values.time}
-                                    onChange={(time) => formik.setFieldValue('time', time)}
-                                    onBlur={() => formik.setFieldTouched('time', true)}
-                                    slotProps={{
-                                        textField: {
-                                            error: formik.touched.time && Boolean(formik.errors.time),
-                                            helperText: formik.touched.time && formik.errors.time
-                                        }
-                                    }} />
-                            </LocalizationProvider>
-                        </FormControl>
-                    </Grid>
-                    <Grid item xs={12}>
-                        <FormControl fullWidth margin="dense">
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DateTimePicker format="DD/MM/YYYY hh:mm A"
-                                    label="Select Date Time"
-                                    name="datetime"
-                                    value={formik.values.datetime}
-                                    onChange={(datetime) => formik.setFieldValue('datetime', datetime)}
-                                    onBlur={() => formik.setFieldTouched('datetime', true)}
-                                    slotProps={{
-                                        textField: {
-                                            error: formik.touched.datetime && Boolean(formik.errors.datetime),
-                                            helperText: formik.touched.datetime && formik.errors.datetime
-                                        }
-                                    }} />
-                            </LocalizationProvider>
-                        </FormControl>
-                    </Grid>
-                    <Grid item xs={12}>
-                        <FormControl fullWidth margin="dense"
-                            error={formik.touched.tnc && Boolean(formik.errors.tnc)}>
-                            <FormControlLabel control={
-                                <Checkbox name="tnc"
-                                    checked={formik.values.tnc}
-                                    onChange={formik.handleChange}
-                                    onBlur={formik.handleBlur} />
-                            } label="I Accept Terms & Conditions" />
-                            <FormHelperText>{formik.touched.tnc && formik.errors.tnc}</FormHelperText>
-                        </FormControl>
-                    </Grid>
-                </Grid>
-                <Box sx={{ mt: 2 }}>
-                    <Button variant="contained" type="submit">
+                            />
+                            I Accept Terms & Conditions
+                        </label>
+                        {formik.touched.tnc && formik.errors.tnc ? (
+                            <p className="text-red-500 text-xs mt-1">{formik.errors.tnc}</p>
+                        ) : null}
+                    </div>
+                </div>
+                <div className="mt-4">
+                    <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded-md">
                         Submit
-                    </Button>
-                </Box>
-            </Box>
+                    </button>
+                </div>
+            </form>
 
             <ToastContainer />
-        </Box>
+        </div>
     );
 }
 

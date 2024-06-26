@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Box, Typography, TextField, Button } from '@mui/material';
-import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
 import http from '../http';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
@@ -61,78 +59,85 @@ function EditReview() {
     }
 
     return (
-        <Box>
-            <Typography variant="h5" sx={{ my: 2 }}>
-                Edit Tutorial
-            </Typography>
+        <div className="container mx-auto p-4">
+            <h1 className="text-2xl font-bold my-4">Edit Review</h1>
             {
                 !loading && (
-                    <Box component="form" onSubmit={formik.handleSubmit}>
-                        <TextField
-                            fullWidth margin="dense" autoComplete="off"
-                            label="Username"
-                            name="username"
-                            value={formik.values.username}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                            error={formik.touched.username && Boolean(formik.errors.username)}
-                            helperText={formik.touched.username && formik.errors.username}
-                        />
-                        <TextField
-                            fullWidth margin="dense" autoComplete="off"
-                            label="Stars"
-                            name="stars"
-                            value={formik.values.stars}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                            error={formik.touched.stars && Boolean(formik.errors.stars)}
-                            helperText={formik.touched.stars && formik.errors.stars}
-                        />
-                        <TextField
-                            fullWidth margin="dense" autoComplete="off"
-                            multiline minRows={2}
-                            label="Description"
-                            name="description"
-                            value={formik.values.description}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                            error={formik.touched.description && Boolean(formik.errors.description)}
-                            helperText={formik.touched.description && formik.errors.description}
-                        />
-                        <Box sx={{ mt: 2 }}>
-                            <Button variant="contained" type="submit">
+                    <form onSubmit={formik.handleSubmit}>
+                        <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700" htmlFor="username">Username</label>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                className={`mt-1 block w-full p-2 border ${formik.touched.username && formik.errors.username ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                                value={formik.values.username}
+                                onChange={formik.handleChange}
+                                onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.username && formik.errors.username ? (
+                                <p className="text-red-500 text-xs mt-1">{formik.errors.username}</p>
+                            ) : null}
+                        </div>
+                        <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700" htmlFor="stars">Stars</label>
+                            <input
+                                type="number"
+                                id="stars"
+                                name="stars"
+                                className={`mt-1 block w-full p-2 border ${formik.touched.stars && formik.errors.stars ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                                value={formik.values.stars}
+                                onChange={formik.handleChange}
+                                onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.stars && formik.errors.stars ? (
+                                <p className="text-red-500 text-xs mt-1">{formik.errors.stars}</p>
+                            ) : null}
+                        </div>
+                        <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700" htmlFor="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="4"
+                                className={`mt-1 block w-full p-2 border ${formik.touched.description && formik.errors.description ? 'border-red-500' : 'border-gray-300'} rounded-md`}
+                                value={formik.values.description}
+                                onChange={formik.handleChange}
+                                onBlur={formik.handleBlur}
+                            />
+                            {formik.touched.description && formik.errors.description ? (
+                                <p className="text-red-500 text-xs mt-1">{formik.errors.description}</p>
+                            ) : null}
+                        </div>
+                        <div className="mt-4">
+                            <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded-md">
                                 Update
-                            </Button>
-                            <Button variant="contained" sx={{ ml: 2 }} color="error"
-                                onClick={handleOpen}>
+                            </button>
+                            <button type="button" onClick={handleOpen} className="bg-red-500 text-white px-4 py-2 ml-4 rounded-md">
                                 Delete
-                            </Button>
-                        </Box>
-                    </Box>
+                            </button>
+                        </div>
+                    </form>
                 )
             }
 
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>
-                    Delete Review
-                </DialogTitle>
-                <DialogContent>
-                    <DialogContentText>
-                        Are you sure you want to delete this review?
-                    </DialogContentText>
-                </DialogContent>
-                <DialogActions>
-                    <Button variant="contained" color="inherit"
-                        onClick={handleClose}>
-                        Cancel
-                    </Button>
-                    <Button variant="contained" color="error"
-                        onClick={deleteReview}>
-                        Delete
-                    </Button>
-                </DialogActions>
-            </Dialog>
-        </Box>
+            {open && (
+                <div className="fixed inset-0 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg p-4 shadow-lg max-w-sm mx-auto">
+                        <h2 className="text-xl font-semibold mb-4">Delete Review</h2>
+                        <p className="mb-4">Are you sure you want to delete this review?</p>
+                        <div className="flex justify-end">
+                            <button onClick={handleClose} className="bg-gray-500 text-white px-4 py-2 rounded-md mr-2">
+                                Cancel
+                            </button>
+                            <button onClick={deleteTutorial} className="bg-red-500 text-white px-4 py-2 rounded-md">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
     );
 }
 
