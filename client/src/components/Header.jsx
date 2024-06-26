@@ -43,8 +43,8 @@ export default function Header() {
           <a href="#" className="text-sm font-semibold leading-6 text-gray-900">Contact</a>
         </PopoverGroup>
         <div className="hidden lg:flex lg:flex-1 lg:justify-end">
-          <Link to="/register" className="text-sm font-semibold leading-6 text-gray-900">
-            Sign Up <span aria-hidden="true">&rarr;</span>
+          <Link to="/login" className="text-sm font-semibold leading-6 text-gray-900">
+            Log IN <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
       </nav>

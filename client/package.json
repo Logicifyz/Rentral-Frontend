@@ -26,7 +26,8 @@
     "react-hook-form": "^7.52.0",
     "react-router-dom": "^6.23.1",
     "start": "^5.1.0",
-    "yup": "^1.4.0"
+    "yup": "^1.4.0",
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
     "@types/react": "^18.2.66",
