@@ -31,7 +31,7 @@ export default function Header() {
         aria-label="Global"
       >
         <div className="flex lg:flex-1">
-          <a href="#" className="-m-1.5 p-1.5">
+          <a href="/" className="-m-1.5 p-1.5">
             <span className="sr-only">Rentral</span>
             <img
               className="h-8 w-auto "
@@ -52,7 +52,7 @@ export default function Header() {
         </div>
         <PopoverGroup className="hidden lg:flex lg:gap-x-12">
 
-          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+          <a href="/" className="text-sm font-semibold leading-6 text-gray-900">
             Home
           </a>
           <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
@@ -61,8 +61,8 @@ export default function Header() {
           <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
             Rewards
           </a>
-          <a href="/report" className="text-sm font-semibold leading-6 text-gray-900">
-            Report
+          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+            Chat
           </a>
         </PopoverGroup>
         <div className="hidden lg:flex lg:flex-1 lg:justify-end">
