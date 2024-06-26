@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import http from '../http';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
+import '../App.css';
 
 function EditReview() {
     const { id } = useParams();

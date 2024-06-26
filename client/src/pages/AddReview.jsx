@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import http from '../http';
+import '../App.css';
 
 function AddReview() {
     const navigate = useNavigate();

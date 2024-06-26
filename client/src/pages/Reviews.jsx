@@ -4,10 +4,12 @@ import http from '../http';
 import dayjs from 'dayjs';
 import UserContext from '../contexts/UserContext';
 import global from '../global';
+import '../App.css';
 
 function Reviews() {
     const [reviewList, setReviewList] = useState([]);
     const [search, setSearch] = useState('');
+    const [sortOption, setSortOption] = useState('All'); // State for sorting option
     const { user } = useContext(UserContext);
 
     const onSearchChange = (e) => {
@@ -15,20 +17,32 @@ function Reviews() {
     };
 
     const getReviews = () => {
-        http.get('/reviews').then((res) => {
+        let url = '/reviews';
+        if (sortOption === 'From Rentees') {
+            url = '/reviews?from=rentees';
+        } else if (sortOption === 'From Renters') {
+            url = '/reviews?from=renters';
+        }
+        http.get(url).then((res) => {
             setReviewList(res.data);
         });
     };
 
     const searchReviews = () => {
-        http.get(`/reviews?search=${search}`).then((res) => {
+        let url = `/reviews?search=${search}`;
+        if (sortOption === 'From Rentees') {
+            url += '&from=rentees';
+        } else if (sortOption === 'From Renters') {
+            url += '&from=renters';
+        }
+        http.get(url).then((res) => {
             setReviewList(res.data);
         });
     };
 
     useEffect(() => {
         getReviews();
-    }, []);
+    }, [sortOption]); // Trigger fetching reviews when sortOption changes
 
     const onSearchKeyDown = (e) => {
         if (e.key === "Enter") {
@@ -43,6 +57,10 @@ function Reviews() {
     const onClickClear = () => {
         setSearch('');
         getReviews();
+    };
+
+    const handleSortOptionChange = (option) => {
+        setSortOption(option);
     };
 
     return (
@@ -78,6 +96,16 @@ function Reviews() {
                         </Link>
                     )
                 }
+            </div>
+
+            {/* Sorting Options */}
+            <div className="mb-4">
+                <label className="mr-2">Sort by:</label>
+                <select value={sortOption} onChange={(e) => handleSortOptionChange(e.target.value)} className="p-2 border border-gray-300 rounded-md">
+                    <option value="All">All</option>
+                    <option value="From Rentees">From Rentees</option>
+                    <option value="From Renters">From Renters</option>
+                </select>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
