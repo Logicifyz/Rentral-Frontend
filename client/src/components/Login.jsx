@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import http from '../http';
+import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import UserContext from '../contexts/UserContext';
@@ -33,7 +33,7 @@ const Login = () => {
             data.email = data.email.trim().toLowerCase();
             data.password = data.password.trim();
             try {
-                const res = await http.post('/login', data);
+                const res = await axios.post('http://localhost:3000/login', data);
                 localStorage.setItem('accessToken', res.data.accessToken);
                 setUser(res.data.user);
                 navigate('/');
@@ -120,5 +120,4 @@ const Login = () => {
 };
 
 export default Login;
-
 

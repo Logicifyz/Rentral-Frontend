@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import http from '../http';
+import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AlertCircle } from 'lucide-react';
@@ -42,9 +42,9 @@ const Register = () => {
             data.email = data.email.trim().toLowerCase();
             data.password = data.password.trim();
             try {
-                const res = await http.post('/register', data);
+                const res = await axios.post('http://localhost:3000', data);
                 setMessage(res.data.message);
-                navigate('/login');
+                navigate('/');
             } catch (err) {
                 if (err.response && err.response.data) {
                     toast.error(`${err.response.data.message}`);
@@ -159,11 +159,13 @@ const Register = () => {
                         </div>
                     </form>
                     {message && (
-                        <Alert className="mt-4">
-                            <AlertCircle className="h-4 w-4" />
-                            <AlertTitle>Message</AlertTitle>
-                            <AlertDescription>{message}</AlertDescription>
-                        </Alert>
+                        <div className="mt-4 flex items-center bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded" role="alert">
+                            <AlertCircle className="h-5 w-5" />
+                            <div className="ml-2">
+                                <strong className="font-bold">Message:</strong>
+                                <span className="block sm:inline">{message}</span>
+                            </div>
+                        </div>
                     )}
                     <ToastContainer />
                 </div>
@@ -173,5 +175,4 @@ const Register = () => {
 };
 
 export default Register;
-
 

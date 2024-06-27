@@ -5,7 +5,7 @@ import Review from './components/Review';
 import Register from './components/Register';
 import Login from './components/Login';
 import ReviewList from './components/ReviewList';
-import http from './http';
+import http from './api';
 import "./App.css";
 import "./index.css"
 
