@@ -1,54 +1,65 @@
 import { useState, useEffect } from 'react';
-import { Container, Typography, Box, Button } from '@mui/material';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import Header from './components/Header';
-import Reviews from './pages/Reviews';
-import AddReview from './pages/AddReview';
-import EditReview from './pages/EditReview';
-import AddProduct from './pages/AddProduct';
-import EditProduct from './pages/EditProduct';
-import MyForm from './pages/MyForm';
-import Register from './pages/Register';
-import Login from './pages/Login';
-import Product from './pages/Product';
+import Review from './components/Review';
+import Register from './components/Register';
+import Login from './components/Login';
+import ReviewList from './components/ReviewList';
 import http from './http';
-import UserContext from './contexts/UserContext';
-import './App.css';
+import "./App.css";
+import "./index.css"
 
 function App() {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (localStorage.getItem("accessToken")) {
-      http.get('/user/auth').then((res) => {
-        setUser(res.data.user);
-      });
-    }
+    const authenticateUser = async () => {
+      const token = localStorage.getItem("accessToken");
+      if (token) {
+        try {
+          const res = await http.get('/user/auth');
+          setUser(res.data.user);
+        } catch (error) {
+          console.error("Authentication failed:", error);
+          localStorage.removeItem("accessToken");
+        }
+      }
+      setLoading(false);
+    };
+
+    authenticateUser();
   }, []);
 
   const logout = () => {
-    localStorage.clear();
+    localStorage.removeItem("accessToken");
+    setUser(null);
     window.location = "/";
   };
 
+  const PrivateRoute = () => {
+    if (loading) return <div>Loading...</div>;
+    return user ? <Outlet /> : <Navigate to="/login" />;
+  };
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
   return (
-    <UserContext.Provider value={{ user, setUser }}>
-      <Router>
-        <Header />
-        <Container className="mt-4">
-          <Routes>
-            <Route path="/" element={<Reviews />} />
-            <Route path="/reviews" element={<Reviews />} />
-            <Route path="/addreview" element={<AddReview />} />
-            <Route path="/editreview/:id" element={<EditReview />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/product/:id" element={<Product />} />
-            <Route path="/form" element={<MyForm />} />
-          </Routes>
-        </Container>
-      </Router>
-    </UserContext.Provider>
+    <Router>
+      <Header user={user} logout={logout} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/reviews" />} />
+        <Route path="/login" element={<Login setUser={setUser} />} />
+        <Route path="/register" element={<Register />} />
+        <Route element={<PrivateRoute />}>
+          <Route path="/reviews" element={<ReviewList />} />
+          <Route path="/review/:id" element={<Review />} />
+        </Route>
+        <Route path="*" element={<h1>404 Not Found</h1>} />
+      </Routes>
+    </Router>
   );
 }
 
