@@ -37,7 +37,7 @@ const Login = () => {
                 [isEmail ? 'email' : 'username']: usernameOrEmail.toLowerCase()
             };
             try {
-                const res = await axios.post('http://localhost:3001/login', payload);
+                const res = await axios.post('http://localhost:3000/login', payload);
                 localStorage.setItem('accessToken', res.data.accessToken);
                 setUser(res.data.user);
                 navigate('/');
