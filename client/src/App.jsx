@@ -7,6 +7,8 @@ import ReportManagement from './components/ReportManagement';
 import Home from './components/Home'; // Import a default Home component
 import NotFound from "./components/NotFound";
 import Footer from "./components/Footer"
+import Sidebar from "./components/StaffSideBar";
+
 function App() {
   return (
     <div>
@@ -20,6 +22,8 @@ function App() {
         </Routes>
       </Router>
       <Footer/>
+      {/* <Route path="/staff" element={<Sidebar />} /> */}
+      
     </div>
   );
 }
