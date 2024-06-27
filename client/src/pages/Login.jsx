@@ -38,7 +38,8 @@ const Login = () => {
         token,
         id: user_info.id,
         email: user_info.email,
-        name: user_info.username
+        name: user_info.username,
+        role : user_info.role
       };
 
       setUser(loggedInUser); // Set logged-in user using Zustand

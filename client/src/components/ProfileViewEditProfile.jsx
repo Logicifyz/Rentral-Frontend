@@ -90,7 +90,7 @@ const EditProfile = () => {
           <hr className="border-t border-gray-300 mb-4" />
           <div className="flex flex-wrap -mx-4">
             <div className="w-full md:w-1/2 px-4 mb-4">
-              <h3 className="text-lg font-medium text-gray-700">Username:</h3>
+              <h3 className="text-lg font-medium text-gray-700">Username</h3>
               <p className="text-gray-600">{profile.user.username}</p>
             </div>
             <div className="w-full md:w-1/2 px-4 mb-4">
