@@ -23,14 +23,14 @@ export default function Header() {
         aria-label="Global"
       >
         <div className="flex lg:flex-1">
-          <a href="#" className="-m-1.5 p-1.5">
+          <Link to="/" className="-m-1.5 p-1.5">
             <span className="sr-only">Rentral</span>
             <img
               className="h-8 w-auto"
               src="./Rentral.png"
               alt="Rentral Logo"
             />
-          </a>
+          </Link>
         </div>
         <div className="flex lg:hidden">
           <button
@@ -56,12 +56,15 @@ export default function Header() {
             Chats
           </a>
         </PopoverGroup>
-        <div className="hidden lg:flex lg:flex-1 lg:justify-end ">
+        <div className="hidden lg:flex lg:flex-1 lg:justify-end">
           {user ? (
             <div className="flex items-center gap-x-4">
-              <span className="text-sm font-semibold leading-6 text-gray-900">
+              <Link
+                to="/profile"
+                className="text-sm font-semibold leading-6 text-gray-900"
+              >
                 {user.name}
-              </span>
+              </Link>
               <button
                 onClick={logout}
                 className="text-sm font-semibold leading-6 text-gray-900"
@@ -87,14 +90,14 @@ export default function Header() {
         <div className="fixed inset-0 z-10" />
         <DialogPanel className="fixed inset-y-0 right-0 z-10 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
           <div className="flex items-center justify-between">
-            <a href="#" className="-m-1.5 p-1.5">
+            <Link to="/" className="-m-1.5 p-1.5">
               <span className="sr-only">Rentral</span>
               <img
                 className="h-8 w-auto"
                 src="/Rentral.png"
                 alt="Rentral Logo"
               />
-            </a>
+            </Link>
             <button
               type="button"
               className="-m-2.5 rounded-md p-2.5 text-gray-700"
@@ -107,37 +110,40 @@ export default function Header() {
           <div className="mt-6 flow-root">
             <div className="-my-6 divide-y divide-gray-500/10">
               <div className="space-y-2 py-6">
-                <a
-                  href="#"
+                <Link
+                  to="/"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
                   Home
-                </a>
-                <a
-                  href="#"
+                </Link>
+                <Link
+                  to="/marketplace"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
                   Marketplace
-                </a>
-                <a
-                  href="#"
+                </Link>
+                <Link
+                  to="/rewards"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
                   Rewards
-                </a>
-                <a
-                  href="#"
+                </Link>
+                <Link
+                  to="/chats"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
                   Chats
-                </a>
+                </Link>
               </div>
               <div className="py-6">
                 {user ? (
                   <div className="space-y-2 py-6">
-                    <span className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900">
+                    <Link
+                      to="/profile"
+                      className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900"
+                    >
                       {user.name}
-                    </span>
+                    </Link>
                     <button
                       onClick={logout}
                       className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"

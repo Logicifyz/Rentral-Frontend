@@ -84,7 +84,7 @@ const Register = () => {
           'Content-Type': 'application/json'
         }
       });
-
+      console.log(gooddata)
       console.log('Registration successful:', response.data);
       navigate('/login');
     } catch (error) {

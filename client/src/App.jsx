@@ -5,6 +5,7 @@ import Register from "./pages/Register.jsx";
 import Login from "./pages/Login.jsx";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import './index.css';
+import ProfileView from './pages/ProfileView.jsx';
 
 function App() {
   return (
@@ -28,7 +29,7 @@ function WithHeader() {
       <Header />
       <main>
         <Routes>
-          {/* Add more routes that need Header here */}
+          <Route path="/profile" element={<ProfileView />} />
         </Routes>
       </main>
     </>
