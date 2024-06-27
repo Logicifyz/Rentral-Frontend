@@ -1,37 +1,24 @@
 import React from 'react';
 
-const ItemCard = ({ item, onEdit, onDelete }) => {
+const ItemCard = ({ item }) => {
   const renderImage = (base64String) => {
     return `data:image/jpeg;base64,${base64String}`;
   };
 
   return (
-    <div className="border rounded shadow p-4">
-      <h2 className="text-xl font-semibold">{item.name}</h2>
-      <p>{item.description}</p>
-      <p>${item.price}</p>
-      {item.image && (
-        <img
-          src={renderImage(item.image)}
-          alt={item.name}
-          className="w-full h-auto"
-        />
-      )}
-      <div className="mt-2">
-        <button
-          onClick={() => onEdit(item)}
-          className="bg-yellow-500 text-white px-4 py-2 rounded mr-2"
-        >
-          Edit
-        </button>
-        <button
-          onClick={() => onDelete(item.id)}
-          className="bg-red-500 text-white px-4 py-2 rounded"
-        >
-          Delete
-        </button>
+    <a key={item.listing_id} href="#" className="group">
+      <div className="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-lg bg-gray-200 xl:aspect-h-8 xl:aspect-w-7">
+        {item.image && (
+          <img
+            src={renderImage(item.image)}
+            alt={item.name}
+            className="h-full w-full object-cover object-center group-hover:opacity-75"
+          />
+        )}
       </div>
-    </div>
+      <h3 className="mt-4 text-sm text-gray-700">{item.name}</h3>
+      <p className="mt-1 text-lg font-medium text-gray-900">${item.price}</p>
+    </a>
   );
 };
 

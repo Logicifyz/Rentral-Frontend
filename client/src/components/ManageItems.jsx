@@ -44,6 +44,9 @@ const ManageItems = () => {
       await axios.post('http://localhost:3001/items', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
+        },
+        onUploadProgress: (progressEvent) => {
+          console.log(`Upload Progress: ${Math.round((progressEvent.loaded / progressEvent.total) * 100)}%`);
         }
       });
       setName('');
@@ -69,6 +72,9 @@ const ManageItems = () => {
       await axios.patch(`http://localhost:3001/items/${editingItemId}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
+        },
+        onUploadProgress: (progressEvent) => {
+          console.log(`Upload Progress: ${Math.round((progressEvent.loaded / progressEvent.total) * 100)}%`);
         }
       });
       setName('');
@@ -92,7 +98,7 @@ const ManageItems = () => {
   };
 
   const selectItemForUpdate = (item) => {
-    setEditingItemId(item.id);
+    setEditingItemId(item.listing_id);
     setName(item.name);
     setDescription(item.description);
     setPrice(item.price);
@@ -141,7 +147,7 @@ const ManageItems = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {Array.isArray(items) ? (
           items.map(item => (
-            <div key={item.id} className="p-4 border rounded shadow">
+            <div key={item.listing_id} className="p-4 border rounded shadow">
               <h2 className="text-xl font-semibold">{item.name}</h2>
               <p>{item.description}</p>
               <p>${item.price}</p>
@@ -160,7 +166,7 @@ const ManageItems = () => {
                   Edit
                 </button>
                 <button
-                  onClick={() => deleteItem(item.id)}
+                  onClick={() => deleteItem(item.listing_id)}
                   className="bg-red-500 text-white px-4 py-2 rounded"
                 >
                   Delete
