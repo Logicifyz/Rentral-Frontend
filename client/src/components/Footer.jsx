@@ -52,8 +52,8 @@ const Footer = () => {
         </div>
         <hr className="my-6 border-gray-200 md:my-8" />
         <div className="flex items-center justify-between">
-          <a href="#">
-            <img className="w-auto h-16" src="/RentralLogo.jpg" alt="" />
+          <a href="/">
+            <img className="w-auto h-6" src="/Rentral.png" alt="" />
           </a>
           <div className="flex -mx-2">
             <a
