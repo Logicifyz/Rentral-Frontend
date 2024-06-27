@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import useUserStore from './userStore'; // Adjust the import according to your project structure
-
+import Joi from 'joi';
 const EditProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
@@ -18,6 +18,46 @@ const EditProfile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const user = useUserStore((state) => state.user);
+
+  const profileschema = Joi.object({
+    email: Joi.string().email({ tlds: { allow: false } }).required().messages({
+      'string.email': 'Email must be a valid email address.',
+      'any.required': 'Email is required.'
+    }),
+    username: Joi.string().alphanum().min(3).max(30).required().messages({
+      'string.empty': 'Username is required.',
+      'string.alphanum': 'Username must only contain alpha-numeric characters.',
+      'string.min': 'Username must be at least 3 characters long.',
+      'string.max': 'Username must be at most 30 characters long.'
+    }),
+    firstName: Joi.string().max(50).required().messages({
+      'string.empty': 'First name is required.',
+      'string.max': 'First name must be at most 50 characters long.'
+    }),
+    lastName: Joi.string().max(50).required().messages({
+      'string.empty': 'Last name is required.',
+      'string.max': 'Last name must be at most 50 characters long.'
+    }),
+    gender: Joi.string().valid('male', 'female', 'other').required().messages({
+      'any.only': 'Gender must be one of [male, female, other].',
+      'any.required': 'Gender is required.'
+    }),
+    birthdate: Joi.date().iso().required().messages({
+      'date.base': 'Birthdate must be a valid date.',
+      'any.required': 'Birthdate is required.'
+    }),
+    community: Joi.string().max(50).required().messages({
+      'string.empty': 'Community is required.',
+      'string.max': 'Community must be at most 50 characters long.'
+    }),
+    phoneNumber: Joi.string().max(15).required().messages({
+      'string.empty': 'Phone number is required.',
+      'string.max': 'Phone number must be at most 15 characters long.'
+    }),
+    bio: Joi.string().max(200).optional().allow("").messages({
+      'string.max': 'Bio must be at most 200 characters long.'
+    })
+    });
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -43,11 +83,11 @@ const EditProfile = () => {
   }, [user.token]);
 
   const handleSubmit = async (event) => {
+    
     event.preventDefault();
     try {
       const token = user.token;
       console.log('Token:', token);
-
       const gooddata = {
         email: profile.user.email,
         username: profile.user.username,
@@ -59,6 +99,9 @@ const EditProfile = () => {
         phoneNumber: profile.user.phoneNumber,
         bio: profile.user.bio
       }
+      await profileschema.validateAsync(gooddata, { abortEarly: false });
+
+
       console.log(gooddata)
       const response = await axios.put('http://localhost:3000/api/profile', gooddata,{
         headers: {
@@ -69,8 +112,20 @@ const EditProfile = () => {
       console.log('Profile updated successfully:', response.data);
       setIsEditing(false);
     } catch (error) {
-      console.error('Error updating profile:', error.message);
-      // Handle errors (e.g., display error message to the user)
+      if (error.isJoi) {
+        const errorMessages = error.details.reduce((acc, curr) => {
+          acc[curr.context.key] = curr.message;
+          return acc;
+        }, {});
+        console.error('Validation error:', errorMessages);
+      } else if (error.response) {
+        console.error('Server responded with error:', error.response.data);
+      } else if (error.request) {
+        console.error('No response received from server:', error.request);
+      } else {
+        console.error('Error setting up request:', error.message);
+      }
+      console.error('Full error object:', error);
     }
   };
 
@@ -145,6 +200,7 @@ const EditProfile = () => {
                 onChange={handleChange}
                 className="w-full border border-gray-300 rounded-md px-3 py-2"
               />
+              {error && error.username && <p className="text-red-500 text-sm mt-1">{error.username}</p>}
             </div>
             <div className="mb-4">
               <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">

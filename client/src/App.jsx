@@ -6,6 +6,7 @@ import Login from "./pages/Login.jsx";
 import Staffonly from "./pages/Staffonly.jsx"; // Adjust filename as needed
 import ProfileView from './pages/ProfileView.jsx';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
+import PasswordResetForm from "./components/PasswordResetForm.jsx";
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -26,7 +27,7 @@ function App() {
         {/* Routes without Header */}
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
-
+        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
         {/* Conditional routing based on user existence and role */}
         {user && user.role !== null ? (
           <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Route component={() => <Navigate to="/" />} />} />
