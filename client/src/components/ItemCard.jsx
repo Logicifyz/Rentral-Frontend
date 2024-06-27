@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const ItemCard = ({ item }) => {
   const renderImage = (base64String) => {
@@ -6,19 +7,27 @@ const ItemCard = ({ item }) => {
   };
 
   return (
-    <a key={item.listing_id} href="#" className="group">
-      <div className="aspect-h-1 aspect-w-1 w-full overflow-hidden rounded-lg bg-gray-200 xl:aspect-h-8 xl:aspect-w-7">
+    <Link
+      to={`/items/${item.listing_id}`}
+      className="border rounded-lg shadow-lg flex flex-col transform transition-transform duration-200 hover:shadow-2xl hover:scale-105"
+      style={{ width: '285px', height: '360px' }}  // Set dimensions here
+    >
+      <div className="w-full h-2/3 overflow-hidden rounded-t-lg">
         {item.image && (
           <img
             src={renderImage(item.image)}
             alt={item.name}
-            className="h-full w-full object-cover object-center group-hover:opacity-75"
+            className="w-full h-full object-cover"
           />
         )}
       </div>
-      <h3 className="mt-4 text-sm text-gray-700">{item.name}</h3>
-      <p className="mt-1 text-lg font-medium text-gray-900">${item.price}</p>
-    </a>
+      <div className="p-4 bg-white flex-grow flex flex-col justify-between">
+        <div>
+          <h2 className="text-lg font-semibold">{item.name}</h2>
+          <p className="font-bold">${item.price}</p>
+        </div>
+      </div>
+    </Link>
   );
 };
 
