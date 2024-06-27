@@ -42,7 +42,7 @@ const Register = () => {
             data.email = data.email.trim().toLowerCase();
             data.password = data.password.trim();
             try {
-                const res = await axios.post('http://localhost:3000', data);
+                const res = await axios.post('http://localhost:3001/register', data);
                 setMessage(res.data.message);
                 navigate('/');
             } catch (err) {
@@ -175,4 +175,5 @@ const Register = () => {
 };
 
 export default Register;
+
 

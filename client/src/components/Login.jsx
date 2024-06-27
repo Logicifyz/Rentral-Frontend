@@ -7,7 +7,7 @@ import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import UserContext from '../contexts/UserContext';
-import '../App.css'; // Ensure this file is correctly imported and contains necessary styles
+import '../App.css';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -16,24 +16,28 @@ const Login = () => {
 
     const formik = useFormik({
         initialValues: {
-            email: "",
-            password: ""
+            usernameOrEmail: '',
+            password: ''
         },
         validationSchema: yup.object({
-            email: yup.string().trim()
-                .email('Enter a valid email')
-                .max(50, 'Email must be at most 50 characters')
-                .required('Email is required'),
+            usernameOrEmail: yup.string().trim()
+                .min(3, 'Username or Email must be at least 3 characters')
+                .max(50, 'Username or Email must be at most 50 characters')
+                .required('Username or Email is required'),
             password: yup.string().trim()
                 .min(8, 'Password must be at least 8 characters')
-                .max(50, 'Password must be at most 50 characters')
+                .max(100, 'Password must be at most 100 characters')
                 .required('Password is required')
         }),
-        onSubmit: async (data) => {
-            data.email = data.email.trim().toLowerCase();
-            data.password = data.password.trim();
+        onSubmit: async (values) => {
+            const usernameOrEmail = values.usernameOrEmail.trim();
+            const isEmail = usernameOrEmail.includes('@');
+            const payload = {
+                password: values.password.trim(),
+                [isEmail ? 'email' : 'username']: usernameOrEmail.toLowerCase()
+            };
             try {
-                const res = await axios.post('http://localhost:3000/login', data);
+                const res = await axios.post('http://localhost:3001/login', payload);
                 localStorage.setItem('accessToken', res.data.accessToken);
                 setUser(res.data.user);
                 navigate('/');
@@ -57,21 +61,22 @@ const Login = () => {
                 <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
                     <form className="space-y-6" onSubmit={formik.handleSubmit}>
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email address</label>
+                            <label htmlFor="usernameOrEmail" className="block text-sm font-medium text-gray-700">Username or Email</label>
                             <div className="mt-1">
                                 <input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    autoComplete="email"
+                                    id="usernameOrEmail"
+                                    name="usernameOrEmail"
+                                    type="text"
+                                    autoComplete="username email"
                                     required
-                                    className={`appearance-none block w-full px-3 py-2 border ${formik.touched.email && formik.errors.email ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm`}
-                                    value={formik.values.email}
+                                    className={`appearance-none block w-full px-3 py-2 border ${formik.touched.usernameOrEmail && formik.errors.usernameOrEmail ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm`}
+                                    value={formik.values.usernameOrEmail}
                                     onChange={formik.handleChange}
                                     onBlur={formik.handleBlur}
+                                    placeholder="Enter your username or email"
                                 />
-                                {formik.touched.email && formik.errors.email ? (
-                                    <p className="text-red-500 text-xs mt-1">{formik.errors.email}</p>
+                                {formik.touched.usernameOrEmail && formik.errors.usernameOrEmail ? (
+                                    <p className="text-red-500 text-xs mt-1">{formik.errors.usernameOrEmail}</p>
                                 ) : null}
                             </div>
                         </div>
@@ -120,4 +125,3 @@ const Login = () => {
 };
 
 export default Login;
-

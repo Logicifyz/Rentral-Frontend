@@ -5,6 +5,7 @@ import Review from './components/Review';
 import Register from './components/Register';
 import Login from './components/Login';
 import ReviewList from './components/ReviewList';
+import ReviewBox from './components/ReviewBox';
 import http from './api';
 import "./App.css";
 import "./index.css"
@@ -56,6 +57,7 @@ function App() {
         <Route element={<PrivateRoute />}>
           <Route path="/reviews" element={<ReviewList />} />
           <Route path="/review/:id" element={<Review />} />
+          <Route path="/create" element={<ReviewBox />} />
         </Route>
         <Route path="*" element={<h1>404 Not Found</h1>} />
       </Routes>
