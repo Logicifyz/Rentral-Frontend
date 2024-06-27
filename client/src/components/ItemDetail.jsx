@@ -30,24 +30,41 @@ const ItemDetails = () => {
     return <div>Loading...</div>;
   }
 
+  const renderImage = (image) => (
+    <div className="relative w-full h-64 md:h-80 lg:h-96 flex justify-center items-center mb-4">
+      <div
+        className="absolute inset-0 bg-cover bg-center filter blur-sm"
+        style={{ backgroundImage: `url(data:image/jpeg;base64,${image})` }}
+      ></div>
+      <img
+        src={`data:image/jpeg;base64,${image}`}
+        alt={item.name}
+        className="relative z-10 max-h-full object-contain"
+      />
+    </div>
+  );
+
   return (
     <div className="container mx-auto p-4">
-      <div className="flex flex-col items-center">
-        <div className="w-full md:w-2/3 lg:w-1/2 bg-white shadow-md rounded-lg p-6">
-          {item.image && (
-            <div className="w-full h-64 overflow-hidden rounded-lg border shadow-lg mb-4">
-              <img
-                src={`data:image/jpeg;base64,${item.image}`}
-                alt={item.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          )}
-          <h1 className="text-3xl font-bold mb-2">{item.name}</h1>
-          <p className="text-xl font-semibold text-gray-700 mb-2">${item.price}</p>
-          <p className="text-md text-gray-700 mb-2">{item.description}</p>
-          <p className="text-md text-gray-700 mb-2">Category: {item.category}</p>
-          <p className="text-md text-gray-700 mb-2">Community: {item.community}</p>
+      <div className="bg-white shadow-md rounded-lg p-6">
+        <div className="mb-4">
+          {renderImage(item.image)}
+        </div>
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold mb-2">{item.name}</h1>
+          <p className="text-xl font-semibold text-gray-700 mb-4">${item.price}</p>
+        </div>
+        <div className="mb-4">
+          <h2 className="text-xl font-bold mb-2">Details</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <p className="text-md text-gray-700"><strong>Condition:</strong> {item.condition}</p>
+            <p className="text-md text-gray-700"><strong>Category:</strong> {item.category}</p>
+            <p className="text-md text-gray-700"><strong>Listed:</strong> {new Date(item.listed_date).toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div>
+          <h2 className="text-xl font-bold mb-2">Description</h2>
+          <p className="text-md text-gray-700">{item.description}</p>
         </div>
       </div>
     </div>
