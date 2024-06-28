@@ -41,6 +41,9 @@ const ItemDetails = () => {
         alt={item.name}
         className="relative z-10 max-h-full object-contain"
       />
+      <button className="absolute bottom-4 right-4 bg-green-900 text-white px-8 py-2 rounded">
+        Chat
+      </button>
     </div>
   );
 

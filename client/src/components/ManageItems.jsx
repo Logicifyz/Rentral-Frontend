@@ -219,77 +219,83 @@ const ManageItems = () => {
 
   return (
     <div className="container mx-auto p-4">
-      <h2 className="text-xl font-bold mt-6">Add/Update Item</h2>
-      <div className="space-y-2">
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="border rounded p-2 w-full"
-          required
-        />
+      <h2 className="text-2xl font-bold mt-6 mb-4 text-center">Manage Listing</h2>
+      <div className="bg-white shadow-md rounded-lg p-6 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input
+            type="text"
+            placeholder="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="border rounded p-2 w-full"
+            required
+          />
+          <input
+            type="number"
+            placeholder="Price"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            className="border rounded p-2 w-full"
+            required
+          />
+        </div>
         <textarea
           placeholder="Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="border rounded p-2 w-full"
+          className="border rounded p-2 w-full mt-4"
           required
         />
-        <input
-          type="number"
-          placeholder="Price"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          className="border rounded p-2 w-full"
-          required
-        />
-        <input
-          type="text"
-          placeholder="Category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="border rounded p-2 w-full"
-          required
-        />
-        <select
-          value={community}
-          onChange={(e) => setCommunity(e.target.value)}
-          className="border rounded p-2 w-full"
-          required
-        >
-          <option value="" disabled>Select Community</option>
-          <option value="Ang Mo Kio">Ang Mo Kio</option>
-          <option value="Hougang">Hougang</option>
-          <option value="Serangoon">Serangoon</option>
-          <option value="SengKang">SengKang</option>
-          <option value="Bedok">Bedok</option>
-          <option value="Yishun">Yishun</option>
-        </select>
-        <select
-          value={condition}
-          onChange={(e) => setCondition(e.target.value)}
-          className="border rounded p-2 w-full"
-          required
-        >
-          <option value="" disabled>Select Condition</option>
-          <option value="New">New</option>
-          <option value="Lightly Used">Lightly Used</option>
-          <option value="Used">Used</option>
-          <option value="Heavily Used">Heavily Used</option>
-        </select>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <input
+            type="text"
+            placeholder="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="border rounded p-2 w-full"
+            required
+          />
+          <select
+            value={community}
+            onChange={(e) => setCommunity(e.target.value)}
+            className="border rounded p-2 w-full"
+            required
+          >
+            <option value="" disabled>Select Community</option>
+            <option value="Ang Mo Kio">Ang Mo Kio</option>
+            <option value="Hougang">Hougang</option>
+            <option value="Serangoon">Serangoon</option>
+            <option value="SengKang">SengKang</option>
+            <option value="Bedok">Bedok</option>
+            <option value="Yishun">Yishun</option>
+          </select>
+          <select
+            value={condition}
+            onChange={(e) => setCondition(e.target.value)}
+            className="border rounded p-2 w-full"
+            required
+          >
+            <option value="" disabled>Select Condition</option>
+            <option value="New">New</option>
+            <option value="Lightly Used">Lightly Used</option>
+            <option value="Used">Used</option>
+            <option value="Heavily Used">Heavily Used</option>
+          </select>
+        </div>
         <input
           type="file"
           onChange={(e) => setImage(e.target.files[0])}
-          className="border rounded p-2 w-full"
+          className="border rounded p-2 w-full mt-4"
           required={!currentImage}
         />
-        <button
-          onClick={editingItemId ? updateItem : addItem}
-          className={`px-4 py-2 rounded bg-green-900 text-white`}
-        >
-          {editingItemId ? 'Update Item' : 'Add Item'}
-        </button>
+        <div className="flex justify-end mt-4">
+          <button
+            onClick={editingItemId ? updateItem : addItem}
+            className="px-4 py-2 rounded bg-green-900 text-white"
+          >
+            {editingItemId ? 'Update Item' : 'List Item'}
+          </button>
+        </div>
       </div>
 
       {loading && (
@@ -300,7 +306,7 @@ const ManageItems = () => {
         </div>
       )}
 
-      <h2 className="text-xl font-bold mt-6">Search Items</h2>
+      <h2 className="text-xl font-bold mb-4 text-center">Search Items</h2>
       <input
         type="text"
         placeholder="Search by name"
@@ -309,7 +315,7 @@ const ManageItems = () => {
         className="border rounded p-2 w-full mb-4"
       />
 
-      <h2 className="text-xl font-bold mt-6">Existing Items</h2>
+      <h2 className="text-xl font-bold mb-4 text-center">Your Items</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {filteredItems.length > 0 ? (
           filteredItems.map(item => (
@@ -322,7 +328,7 @@ const ManageItems = () => {
             />
           ))
         ) : (
-          <p>No items available</p>
+          <p className="text-left">No items available</p>
         )}
       </div>
 
