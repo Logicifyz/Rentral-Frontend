@@ -54,10 +54,10 @@ function App() {
         <Route path="/" element={<Navigate to="/reviews" />} />
         <Route path="/login" element={<Login setUser={setUser} />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/reviews" element={<ReviewList />} />
+        <Route path="/review/:id" element={<Review />} />
+        <Route path="/create" element={<ReviewBox />} />
         <Route element={<PrivateRoute />}>
-          <Route path="/reviews" element={<ReviewList />} />
-          <Route path="/review/:id" element={<Review />} />
-          <Route path="/create" element={<ReviewBox />} />
         </Route>
         <Route path="*" element={<h1>404 Not Found</h1>} />
       </Routes>
