@@ -1,209 +1,310 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { Search, Plus } from 'lucide-react';
+import api from '../http';
+import dayjs from 'dayjs';
+import global from '../global';
 
-// Simplified Button component
-const Button = ({ children, onClick, type = 'button', className = '' }) => (
-  <button
-    type={type}
-    onClick={onClick}
-    className={`px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 ${className}`}
-  >
-    {children}
-  </button>
-);
+const ReviewBox = ({ review, onEdit, onDelete }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedReview, setEditedReview] = useState(review);
 
-// Simplified Input component
-const Input = ({ name, value, onChange, placeholder, required, type = 'text' }) => (
-  <input
-    type={type}
-    name={name}
-    value={value}
-    onChange={onChange}
-    placeholder={placeholder}
-    required={required}
-    className="w-full px-3 py-2 border rounded"
-  />
-);
-
-// Simplified Textarea component
-const Textarea = ({ name, value, onChange, placeholder, required }) => (
-  <textarea
-    name={name}
-    value={value}
-    onChange={onChange}
-    placeholder={placeholder}
-    required={required}
-    className="w-full px-3 py-2 border rounded"
-  />
-);
-
-const ReviewForm = ({ onSubmit, initialData = {}, onCancel }) => {
-  const [formData, setFormData] = useState(initialData);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const handleEdit = () => setIsEditing(true);
+  const handleSave = () => {
+    onEdit(editedReview);
+    setIsEditing(false);
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit(formData);
+  const handleCancel = () => {
+    setEditedReview(review);
+    setIsEditing(false);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <Input
-        name="renter_username"
-        value={formData.renter_username || ''}
-        onChange={handleChange}
-        placeholder="Renter Username"
-        required
-      />
-      <Input
-        name="rentee_username"
-        value={formData.rentee_username || ''}
-        onChange={handleChange}
-        placeholder="Rentee Username"
-        required
-      />
-      <Input
-        type="number"
-        name="stars"
-        value={formData.stars || ''}
-        onChange={handleChange}
-        placeholder="Stars (1-5)"
-        min="1"
-        max="5"
-        required
-      />
-      <Textarea
-        name="description"
-        value={formData.description || ''}
-        onChange={handleChange}
-        placeholder="Review description"
-        required
-      />
-      <div className="flex justify-end space-x-2">
-        <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit">Submit</Button>
-      </div>
-    </form>
-  );
-};
-
-const ReviewList = () => {
-  const [reviews, setReviews] = useState([]);
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [editingReview, setEditingReview] = useState(null);
-
-  useEffect(() => {
-    fetchReviews();
-  }, []);
-
-  const fetchReviews = () => {
-    fetch('http://localhost:3001/reviews')
-      .then(response => response.json())
-      .then(data => setReviews(data))
-      .catch(error => console.error('Error fetching reviews:', error));
-  };
-
-  const handleCreate = (newReview) => {
-    fetch('http://localhost:3001/reviews', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newReview),
-    })
-      .then(response => response.json())
-      .then(() => {
-        fetchReviews();
-        setIsCreateDialogOpen(false);
-      })
-      .catch(error => console.error('Error creating review:', error));
-  };
-
-  const handleEdit = (updatedReview) => {
-    fetch(`http://localhost:3001/reviews/${updatedReview.review_id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedReview),
-    })
-      .then(response => response.json())
-      .then(() => {
-        fetchReviews();
-        setEditingReview(null);
-      })
-      .catch(error => console.error('Error updating review:', error));
-  };
-
-  const handleDelete = (reviewId) => {
-    if (window.confirm('Are you sure you want to delete this review?')) {
-      fetch(`http://localhost:3001/reviews/${reviewId}`, { method: 'DELETE' })
-        .then(() => fetchReviews())
-        .catch(error => console.error('Error deleting review:', error));
-    }
-  };
-
-  return (
-    <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold">Reviews</h2>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>Add Review</Button>
-      </div>
-      {isCreateDialogOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white p-4 rounded">
-            <h3 className="text-lg font-bold mb-4">Create New Review</h3>
-            <ReviewForm onSubmit={handleCreate} onCancel={() => setIsCreateDialogOpen(false)} />
-          </div>
-        </div>
-      )}
-      {reviews.length === 0 ? (
-        <p className="text-gray-500">No reviews available.</p>
+    <div className="bg-white shadow rounded-lg p-4">
+      {isEditing ? (
+        <EditMode
+          editedReview={editedReview}
+          setEditedReview={setEditedReview}
+          handleSave={handleSave}
+          handleCancel={handleCancel}
+        />
       ) : (
-        <div className="space-y-4">
-          {reviews.map((review) => (
-            <div key={review.review_id} className="bg-white shadow-md rounded-lg p-4">
-              <div className="flex justify-between items-center mb-2">
-                <div>
-                  <span className="font-semibold">{review.renter_username}</span>
-                  <span className="text-gray-500"> reviewed </span>
-                  <span className="font-semibold">{review.rentee_username}</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className={i < review.stars ? "text-yellow-400" : "text-gray-300"}>
-                      ★
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <p className="text-gray-700 mb-2">{review.description}</p>
-              <div className="flex justify-between items-center">
-                <div className="text-sm text-gray-500">
-                  {new Date(review.createdAt).toLocaleDateString()}
-                </div>
-                <div className="space-x-2">
-                  <Button onClick={() => setEditingReview(review)}>Edit</Button>
-                  <Button onClick={() => handleDelete(review.review_id)}>Delete</Button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {editingReview && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white p-4 rounded">
-            <h3 className="text-lg font-bold mb-4">Edit Review</h3>
-            <ReviewForm
-              initialData={editingReview}
-              onSubmit={handleEdit}
-              onCancel={() => setEditingReview(null)}
-            />
-          </div>
-        </div>
+        <ViewMode
+          review={review}
+          handleEdit={handleEdit}
+          onDelete={onDelete}
+        />
       )}
     </div>
   );
 };
 
-export default ReviewList;
+const EditMode = ({ editedReview, setEditedReview, handleSave, handleCancel }) => (
+  <>
+    <input
+      type="number"
+      value={editedReview.stars}
+      onChange={(e) => setEditedReview(prev => ({ ...prev, stars: parseInt(e.target.value, 10) }))}
+      className="mb-2 p-2 border rounded"
+      min="1"
+      max="5"
+    />
+    <textarea
+      value={editedReview.description}
+      onChange={(e) => setEditedReview(prev => ({ ...prev, description: e.target.value }))}
+      className="w-full p-2 mb-2 border rounded"
+    />
+    <button onClick={handleSave} className="bg-green-500 text-white px-4 py-2 rounded mr-2">Save</button>
+    <button onClick={handleCancel} className="bg-gray-500 text-white px-4 py-2 rounded">Cancel</button>
+  </>
+);
+
+const ViewMode = ({ review, handleEdit, onDelete }) => (
+  <>
+    <div className="flex mb-2">
+      <h2 className="text-xl font-semibold flex-grow">Product Review</h2>
+      <div>
+        <button onClick={handleEdit} className="text-blue-500 mr-2">Edit</button>
+        <button onClick={() => onDelete(review.review_id)} className="text-red-500">Delete</button>
+      </div>
+    </div>
+    <div className="flex items-center mb-2 text-yellow-500">
+      {"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}
+      <span className="ml-1">{review.stars}</span>
+    </div>
+    <div className="mb-2 text-gray-600">
+      <span>Renter: {review.renter?.name}</span>
+    </div>
+    <div className="mb-2 text-gray-600">
+      <span>Rentee: {review.rentee?.name}</span>
+    </div>
+    <p className="whitespace-pre-wrap">{review.description}</p>
+    <div className="mt-2 text-sm text-gray-500">
+      {dayjs(review.createdAt).format(global.datetimeFormat)}
+    </div>
+  </>
+);
+
+const AddReviewBox = ({ onAdd, onClose }) => {
+  const [newReview, setNewReview] = useState({
+    stars: 5,
+    description: '',
+    product_id: '',
+    rentee_id: '',
+    renter_id: ''
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onAdd(newReview);
+  };
+
+  return (
+    <div className="bg-white shadow rounded-lg p-4 mb-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Add New Review</h2>
+        <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <X size={24} />
+        </button>
+      </div>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="stars">
+            Stars
+          </label>
+          <input
+            type="number"
+            id="stars"
+            value={newReview.stars}
+            onChange={(e) => setNewReview(prev => ({ ...prev, stars: parseInt(e.target.value, 10) }))}
+            className="w-full p-2 border rounded"
+            min="1"
+            max="5"
+            required
+          />
+        </div>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="description">
+            Description
+          </label>
+          <textarea
+            id="description"
+            value={newReview.description}
+            onChange={(e) => setNewReview(prev => ({ ...prev, description: e.target.value }))}
+            className="w-full p-2 border rounded"
+            required
+          />
+        </div>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="product_id">
+            Product ID
+          </label>
+          <input
+            type="number"
+            id="product_id"
+            value={newReview.product_id}
+            onChange={(e) => setNewReview(prev => ({ ...prev, product_id: e.target.value }))}
+            className="w-full p-2 border rounded"
+            required
+          />
+        </div>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="rentee_id">
+            Rentee ID
+          </label>
+          <input
+            type="number"
+            id="rentee_id"
+            value={newReview.rentee_id}
+            onChange={(e) => setNewReview(prev => ({ ...prev, rentee_id: e.target.value }))}
+            className="w-full p-2 border rounded"
+            required
+          />
+        </div>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="renter_id">
+            Renter ID
+          </label>
+          <input
+            type="number"
+            id="renter_id"
+            value={newReview.renter_id}
+            onChange={(e) => setNewReview(prev => ({ ...prev, renter_id: e.target.value }))}
+            className="w-full p-2 border rounded"
+            required
+          />
+        </div>
+        <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+          Add Review
+        </button>
+      </form>
+    </div>
+  );
+};
+
+const Reviews = () => {
+  const [reviewList, setReviewList] = useState([]);
+  const [search, setSearch] = useState('');
+  const [error, setError] = useState(null);
+  const [isAddingReview, setIsAddingReview] = useState(false);
+
+  const fetchReviews = useCallback((searchTerm = '') => {
+    api.get(`/reviews${searchTerm ? `?search=${searchTerm}` : ''}`)
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setReviewList(res.data);
+          setError(null);
+        } else {
+          console.error('Expected an array of reviews, but got:', res.data);
+          setReviewList([]);
+          setError('Unable to load reviews. Please try again later.');
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching reviews:', err);
+        setReviewList([]);
+        setError('An error occurred while fetching reviews. Please try again later.');
+      });
+  }, []);
+
+  useEffect(() => {
+    fetchReviews();
+  }, [fetchReviews]);
+
+  const handleSearch = () => fetchReviews(search);
+
+  const handleAddReview = (newReview) => {
+    const reviewToSubmit = {
+      ...newReview,
+      stars: parseInt(newReview.stars, 10),
+      product_id: parseInt(newReview.product_id, 10),
+      rentee_id: parseInt(newReview.rentee_id, 10),
+      renter_id: parseInt(newReview.renter_id, 10)
+    };
+
+    api.post('/reviews', reviewToSubmit)
+      .then((response) => {
+        console.log('Review added successfully:', response.data);
+        fetchReviews();
+        setIsAddingReview(false);
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Error adding review:', err);
+        setError(`An error occurred while adding the review: ${err.response?.data?.message || err.message}`);
+      });
+  };
+
+  const handleEditReview = (updatedReview) => {
+    api.put(`/reviews/${updatedReview.review_id}`, updatedReview)
+      .then(() => {
+        fetchReviews();
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Error editing review:', err);
+        setError(`An error occurred while editing the review: ${err.response?.data?.message || err.message}`);
+      });
+  };
+
+  const handleDeleteReview = (reviewId) => {
+    api.delete(`/reviews/${reviewId}`)
+      .then(() => {
+        fetchReviews();
+        setError(null);
+      })
+      .catch((err) => {
+        console.error('Error deleting review:', err);
+        setError(`An error occurred while deleting the review: ${err.response?.data?.message || err.message}`);
+      });
+  };
+
+  return (
+    <div className="container mx-auto px-4">
+      <h1 className="text-2xl font-bold my-4">Reviews</h1>
+      
+      <div className="flex items-center mb-4">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search reviews..."
+          className="p-2 border rounded flex-grow mr-2"
+        />
+        <button onClick={handleSearch} className="bg-blue-500 text-white px-4 py-2 rounded">
+          <Search className="inline-block" />
+        </button>
+        <button onClick={() => setIsAddingReview(true)} className="bg-indigo-500 text-white px-4 py-2 rounded ml-2">
+          <Plus className="inline-block" />
+        </button>
+      </div>
+
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+          <strong className="font-bold">Error: </strong>
+          <span className="block sm:inline">{error}</span>
+        </div>
+      )}
+
+      {isAddingReview && (
+        <AddReviewBox onAdd={handleAddReview} onClose={() => setIsAddingReview(false)} />
+      )}
+
+      {Array.isArray(reviewList) && reviewList.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {reviewList.map((review) => (
+            <ReviewBox
+              key={review.review_id}
+              review={review}
+              onEdit={handleEditReview}
+              onDelete={handleDeleteReview}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="text-center text-gray-500 my-4">No reviews found.</p>
+      )}
+    </div>
+  );
+};
+
+export default Reviews;

@@ -6,7 +6,7 @@ import Register from './components/Register';
 import Login from './components/Login';
 import ReviewList from './components/ReviewList';
 import ReviewBox from './components/ReviewBox';
-import http from './api';
+import http from './http';
 import "./App.css";
 import "./index.css"
 
@@ -55,7 +55,7 @@ function App() {
         <Route path="/login" element={<Login setUser={setUser} />} />
         <Route path="/register" element={<Register />} />
         <Route path="/reviews" element={<ReviewList />} />
-        <Route path="/review/:id" element={<Review />} />
+        <Route path="/reviews/:id" element={<Review />} />
         <Route path="/create" element={<ReviewBox />} />
         <Route element={<PrivateRoute />}>
         </Route>
