@@ -52,7 +52,7 @@ export default function Header() {
           <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
             Rewards
           </a>
-          <a href="#" className="text-sm font-semibold leading-6 text-gray-900">
+          <a href="chat" className="text-sm font-semibold leading-6 text-gray-900">
             Chats
           </a>
         </PopoverGroup>
@@ -126,7 +126,7 @@ export default function Header() {
                   Rewards
                 </a>
                 <a
-                  href="#"
+                  href="chat"
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                 >
                   Chats

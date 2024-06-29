@@ -1,4 +1,4 @@
-
+// pages/Login.jsx
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from "react-router-dom";
@@ -26,7 +26,7 @@ const Login = () => {
     try {
       data = await LoginSchema.validateAsync(data, { abortEarly: false });
 
-      const response = await axios.post('http://localhost:3000/api/login', data, {
+      const response = await axios.post('http://localhost:3001/api/users/login', data, {
         headers: {
           'Content-Type': 'application/json'
         }
@@ -42,9 +42,6 @@ const Login = () => {
       };
 
       setUser(loggedInUser); // Set logged-in user using Zustand
-        
-      // Optionally, you can store user in localStorage
-      localStorage.setItem('user', JSON.stringify(loggedInUser));
 
       console.log('Login successful:', response.data);
       console.log('User:', loggedInUser);

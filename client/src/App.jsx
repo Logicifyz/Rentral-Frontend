@@ -3,6 +3,8 @@ import "./App.css";
 import Header from "./components/Header.jsx";
 import Register from "./pages/Register.jsx";
 import Login from "./pages/Login.jsx";
+import Chat from "./pages/Chat.jsx"
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import './index.css';
 
@@ -29,6 +31,7 @@ function WithHeader() {
       <main>
         <Routes>
           {/* Add more routes that need Header here */}
+          <Route path="/chat" element={<Chat />} />
         </Routes>
       </main>
     </>
