@@ -1,66 +1,44 @@
-import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+// src/App.jsx
+import React from 'react';
+import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import Header from './components/Header';
-import Review from './components/Review';
-import Register from './components/Register';
-import Login from './components/Login';
 import ReviewList from './components/ReviewList';
-import ReviewBox from './components/ReviewBox';
-import http from './http';
-import "./App.css";
-import "./index.css"
+import ReviewForm from './components/ReviewForm';
 
 function App() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const authenticateUser = async () => {
-      const token = localStorage.getItem("accessToken");
-      if (token) {
-        try {
-          const res = await http.get('/user/auth');
-          setUser(res.data.user);
-        } catch (error) {
-          console.error("Authentication failed:", error);
-          localStorage.removeItem("accessToken");
-        }
-      }
-      setLoading(false);
-    };
-
-    authenticateUser();
-  }, []);
-
-  const logout = () => {
-    localStorage.removeItem("accessToken");
-    setUser(null);
-    window.location = "/";
+  const handleReviewSubmit = (newReview) => {
+    console.log('New review submitted:', newReview);
   };
-
-  const PrivateRoute = () => {
-    if (loading) return <div>Loading...</div>;
-    return user ? <Outlet /> : <Navigate to="/login" />;
-  };
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
 
   return (
     <Router>
-      <Header user={user} logout={logout} />
-      <Routes>
-        <Route path="/" element={<Navigate to="/reviews" />} />
-        <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/reviews" element={<ReviewList />} />
-        <Route path="/reviews/:id" element={<Review />} />
-        <Route path="/create" element={<ReviewBox />} />
-        <Route element={<PrivateRoute />}>
-        </Route>
-        <Route path="*" element={<h1>404 Not Found</h1>} />
-      </Routes>
+      <div className="min-h-screen bg-gray-100">
+        <Header />
+        <div className="container mx-auto p-4">
+          <nav className="mb-4">
+            <ul className="flex space-x-4">
+              <li>
+                <Link to="/" className="text-blue-500 hover:text-blue-700">View Reviews</Link>
+              </li>
+              <li>
+                <Link to="/add-review" className="text-blue-500 hover:text-blue-700">Add Review</Link>
+              </li>
+            </ul>
+          </nav>
+
+          <Routes>
+            <Route path="/" element={<ReviewList type="product" id={1} />} />
+            <Route path="/add-review" element={
+              <ReviewForm
+                reviewerId={1}
+                reviewedId={1}
+                reviewedType="product"
+                onReviewSubmit={handleReviewSubmit}
+              />
+            } />
+          </Routes>
+        </div>
+      </div>
     </Router>
   );
 }
