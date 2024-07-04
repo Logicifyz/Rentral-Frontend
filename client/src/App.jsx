@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import Header from './components/Header';
 import ReviewList from './components/ReviewList';
 import ReviewForm from './components/ReviewForm';
+import ReviewEditForm from './components/ReviewEditForm';
 
 function App() {
   const handleReviewSubmit = (newReview) => {
@@ -34,6 +35,14 @@ function App() {
                 reviewedId={1}
                 reviewedType="product"
                 onReviewSubmit={handleReviewSubmit}
+              />
+            } />
+            <Route path="/edit-review/:id" element={
+              <ReviewEditForm
+                reviewerId={1}
+                reviewedId={1}
+                reviewedType="product"
+                onReviewUpdate={handleReviewSubmit}
               />
             } />
           </Routes>

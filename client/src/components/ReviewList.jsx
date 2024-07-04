@@ -1,11 +1,12 @@
-// src/components/ReviewList.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import ReviewEditForm from './ReviewEditForm';
 
 const ReviewList = ({ type, id }) => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editingReviewId, setEditingReviewId] = useState(null);
 
   const fetchReviews = async () => {
     try {
@@ -33,14 +34,21 @@ const ReviewList = ({ type, id }) => {
     }
   };
 
-  const handleUpdate = async (reviewId, updatedData) => {
+  const handleUpdate = async (updatedReview) => {
     try {
-      await axios.put(`http://localhost:3000/api/reviews/${reviewId}`, updatedData);
+      await axios.put(`http://localhost:3000/api/reviews/${updatedReview.id}`, updatedReview);
       fetchReviews(); // Refresh the list after update
     } catch (error) {
       console.error('Error updating review:', error);
       setError('Error updating review. Please try again.');
+    } finally {
+      setEditingReviewId(null);
     }
+  };
+
+  const renderStars = (rating) => {
+    const safeRating = Math.max(0, Math.min(rating, 5)); // Ensure rating is between 0 and 5
+    return '★'.repeat(safeRating) + '☆'.repeat(5 - safeRating);
   };
 
   if (loading) return <div className="text-center">Loading...</div>;
@@ -55,27 +63,37 @@ const ReviewList = ({ type, id }) => {
         <ul className="space-y-4">
           {reviews.map((review) => (
             <li key={review.id} className="bg-white shadow rounded-lg p-4">
-              <div className="flex items-center mb-2">
-                <div className="text-yellow-400">
-                  {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
-                </div>
-                <span className="ml-2 font-semibold">{review.title}</span>
-              </div>
-              <p className="text-gray-600">{review.description}</p>
-              <div className="mt-2">
-                <button 
-                  onClick={() => handleUpdate(review.id, { ...review, rating: review.rating + 1 })}
-                  className="bg-blue-500 text-white px-2 py-1 rounded mr-2"
-                >
-                  Update
-                </button>
-                <button 
-                  onClick={() => handleDelete(review.id)}
-                  className="bg-red-500 text-white px-2 py-1 rounded"
-                >
-                  Delete
-                </button>
-              </div>
+              {editingReviewId === review.id ? (
+                <ReviewEditForm
+                  reviewId={review.id}
+                  initialReview={review}
+                  onReviewUpdate={handleUpdate}
+                />
+              ) : (
+                <>
+                  <div className="flex items-center mb-2">
+                    <div className="text-yellow-400">
+                      {renderStars(review.rating)}
+                    </div>
+                    <span className="ml-2 font-semibold">{review.title}</span>
+                  </div>
+                  <p className="text-gray-600">{review.description}</p>
+                  <div className="mt-2">
+                    <button
+                      onClick={() => setEditingReviewId(review.id)}
+                      className="bg-blue-500 text-white px-2 py-1 rounded mr-2"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(review.id)}
+                      className="bg-red-500 text-white px-2 py-1 rounded"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           ))}
         </ul>
