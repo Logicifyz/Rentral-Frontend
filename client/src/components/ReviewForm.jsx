@@ -1,85 +1,124 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from 'react';
 
-const ReviewForm = ({ reviewerId, reviewedId, reviewedType, onReviewSubmit }) => {
-  const [rating, setRating] = useState(0);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [error, setError] = useState(null);
+function ReviewForm({ review, onSubmit }) {
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    rating: 5,
+    reviewer_id: 1,
+    reviewed_id: 1,
+    reviewed_type: 'product',
+  });
+  const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+
+  useEffect(() => {
+    if (review) {
+      setFormData(review);
+      setImagePreview(review.image_url);
+    }
+  }, [review]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    setImage(file);
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setImagePreview(null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
-
+    const submitData = new FormData();
+    Object.keys(formData).forEach(key => submitData.append(key, formData[key]));
+    if (image) {
+      submitData.append('image', image);
+    }
     try {
-      const response = await axios.post('http://localhost:3000/api/reviews', {
-        reviewer_id: reviewerId,
-        reviewed_id: reviewedId,
-        reviewed_type: reviewedType,
-        rating,
-        title,
-        description
-      });
-      
-      onReviewSubmit(response.data);
-      setRating(0);
-      setTitle('');
-      setDescription('');
+      await onSubmit(submitData);
     } catch (error) {
-      console.error('Error submitting review:', error);
-      setError(error.response?.data?.message || 'Error submitting review. Please try again.');
+      console.error('Error submitting form:', error);
+      alert(`Failed to ${review ? 'edit' : 'create'} review. ${error.message}`);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl mx-auto mt-8 p-4 bg-white shadow rounded-lg">
-      <h3 className="text-xl font-bold mb-4">Write a Review</h3>
+    <form onSubmit={handleSubmit} className="mb-8">
       <div className="mb-4">
-        <label className="block mb-2">Rating</label>
-        <div className="flex">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <button
-              key={star}
-              type="button"
-              className={`text-2xl ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
-              onClick={() => setRating(star)}
-            >
-              ★
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="mb-4">
-        <label htmlFor="title" className="block mb-2">Title</label>
+        <label htmlFor="title" className="block text-gray-700 font-bold mb-2">Title</label>
         <input
           type="text"
           id="title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full px-3 py-2 border rounded"
+          name="title"
+          value={formData.title}
+          onChange={handleChange}
           required
+          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
       <div className="mb-4">
-        <label htmlFor="description" className="block mb-2">Description</label>
+        <label htmlFor="description" className="block text-gray-700 font-bold mb-2">Description</label>
         <textarea
           id="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="w-full px-3 py-2 border rounded"
-          rows="4"
+          name="description"
+          value={formData.description}
+          onChange={handleChange}
           required
+          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          rows="4"
         ></textarea>
       </div>
-      {error && <p className="text-red-500 mb-4">{error}</p>}
-      <button type="submit" className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
-        Submit Review
+      <div className="mb-4">
+        <label htmlFor="rating" className="block text-gray-700 font-bold mb-2">Rating</label>
+        <select
+          id="rating"
+          name="rating"
+          value={formData.rating}
+          onChange={handleChange}
+          required
+          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          {[1, 2, 3, 4, 5].map(num => (
+            <option key={num} value={num}>{num}</option>
+          ))}
+        </select>
+      </div>
+      <div className="mb-4">
+        <label htmlFor="image" className="block text-gray-700 font-bold mb-2">Image</label>
+        <input
+          type="file"
+          id="image"
+          name="image"
+          onChange={handleImageChange}
+          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+      {imagePreview && (
+        <div className="mb-4">
+          <p className="text-gray-700 font-bold mb-2">Image Preview:</p>
+          <img src={imagePreview} alt="Preview" className="max-w-xs h-auto rounded-md" />
+        </div>
+      )}
+      <button 
+        type="submit"
+        className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 mt-4"
+      >
+        {review ? 'Update Review' : 'Create Review'}
       </button>
     </form>
   );
-};
+}
 
 export default ReviewForm;
-
-
-
