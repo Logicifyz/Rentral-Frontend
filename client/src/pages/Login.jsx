@@ -30,7 +30,7 @@ const Login = () => {
     try {
       data = await LoginSchema.validateAsync(data, { abortEarly: false });
 
-      const response = await axios.post('http://localhost:3000/api/login', data, {
+      const response = await axios.post('http://localhost:3001/api/login', data, {
         headers: {
           'Content-Type': 'application/json'
         }

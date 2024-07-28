@@ -13,7 +13,7 @@ const PasswordResetForm = () => {
     const handleVerifyCode = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post('http://localhost:3000/api/verifyresetcode', { email, code });
+            const response = await axios.post('http://localhost:3001/api/verifyresetcode', { email, code });
             setMessage(response.data.message);
             setStep(2); // Move to the next step if verification is successful
         } catch (error) {
@@ -35,7 +35,7 @@ const PasswordResetForm = () => {
         }
 
         try {
-            const response = await axios.post('http://localhost:3000/api/resetpassword', { email, newPassword });
+            const response = await axios.post('http://localhost:3001/api/resetpassword', { email, newPassword });
             setMessage(response.data.message);
         } catch (error) {
             setMessage('Failed to reset password');

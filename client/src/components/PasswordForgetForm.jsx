@@ -16,18 +16,18 @@ const PasswordForgetForm = ({ onClose }) => {
         case 1:
           // Step 1: Submit email to get verification code
           setEmail(data.email);
-          await axios.post('http://localhost:3000/api/forgotpassword', { email: data.email });
+          await axios.post('http://localhost:3001/api/forgotpassword', { email: data.email });
           setStep(2);
           break;
         case 2:
           // Step 2: Submit verification code to confirm
           setVerificationCode(data.code);
-          await axios.post('http://localhost:3000/api/verifyresetcode', { email, code: data.code });
+          await axios.post('http://localhost:3001/api/verifyresetcode', { email, code: data.code });
           setStep(3);
           break;
         case 3:
           // Step 3: Submit new password and confirmation
-          await axios.post('http://localhost:3000/api/resetpassword', {
+          await axios.post('http://localhost:3001/api/resetpassword', {
             email,
             newPassword: data.newPassword,
             confirmPassword: data.confirmPassword,

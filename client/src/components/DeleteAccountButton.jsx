@@ -13,7 +13,7 @@ const DeleteAccountButton = () => {
         setIsDeleting(true);
         try {
             const token = useUserStore.getState().user.token;
-            const response = await axios.delete('http://localhost:3000/api/profile', {
+            const response = await axios.delete('http://localhost:3001/api/profile', {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },

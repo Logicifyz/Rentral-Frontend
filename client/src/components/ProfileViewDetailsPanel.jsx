@@ -17,7 +17,7 @@ const ProfileViewDetailsPanel = () => {
           throw new Error('No token found');
         }
 
-        const response = await axios.get('http://localhost:3000/api/profile', {
+        const response = await axios.get('http://localhost:3001/api/profile', {
           headers: {
             Authorization: `Bearer ${token}`,
           },

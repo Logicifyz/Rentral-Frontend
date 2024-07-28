@@ -11,7 +11,7 @@ const VerificationPanel = ({ userId }) => {
 
     const onSubmit = async (data) => {
         try {
-            const response = await axios.post('http://localhost:3000/api/verification', data ,{
+            const response = await axios.post('http://localhost:3001/api/verification', data ,{
                 headers: {
                     'Content-Type': 'application/json'
                 }

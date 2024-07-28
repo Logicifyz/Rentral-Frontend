@@ -67,7 +67,7 @@ const EditProfile = () => {
   const fetchProfile = useCallback(async () => {
     try {
       const token = user.token;
-      const response = await axios.get('http://localhost:3000/api/profile', {
+      const response = await axios.get('http://localhost:3001/api/profile', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -88,7 +88,7 @@ const EditProfile = () => {
 
   const checkIfExists = async (field, value, userID) => {
     try {
-        const response = await axios.post('http://localhost:3000/api/check-existence', { field, value, userID });
+        const response = await axios.post('http://localhost:3001/api/check-existence', { field, value, userID });
         return response.data.exists;
     } catch (error) {
         console.error(`Error checking ${field}:`, error);
@@ -131,7 +131,7 @@ const EditProfile = () => {
         userID: user.userID
       };
   
-      const response = await axios.put('http://localhost:3000/api/profile', dataToSend, {
+      const response = await axios.put('http://localhost:3001/api/profile', dataToSend, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
