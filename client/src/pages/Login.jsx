@@ -40,7 +40,7 @@ const Login = () => {
 
       const loggedInUser = {
         token,
-        id: user_info.id,
+        userID: user_info.userID,
         email: user_info.email,
         name: user_info.username,
         role: user_info.role,

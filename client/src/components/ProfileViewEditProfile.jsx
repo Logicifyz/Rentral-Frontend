@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import useUserStore from './userStore'; // Adjust the import according to your project structure
@@ -17,10 +17,12 @@ const EditProfile = () => {
     phoneNumber: '',
     gender: '',
     birthdate: ''
-  });
+  }); 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const user = useUserStore((state) => state.user);
+  const updateUser = useUserStore((state) => state.updateUser);
+
 
   const profileSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
@@ -66,7 +68,9 @@ const EditProfile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
+        console.log(user)
         const token = user.token;
+        console.log("Fetching User Token:", user.token)
         const response = await axios.get('http://localhost:3000/api/profile', {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -84,9 +88,33 @@ const EditProfile = () => {
     fetchProfile();
   }, [user.token]);
 
+    const fetchProfile = useCallback(async () => {
+    try {
+      const token = user.token;
+      const response = await axios.get('http://localhost:3000/api/profile', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setProfile(response.data.user);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      setError('Failed to fetch profile');
+    } finally {
+      setLoading(false);
+    }
+  }, [user.token]);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
+
+
   const onSubmit = async (data) => {
     try {
       const token = user.token;
+      console.log('Token:', token); // Check if the token is correct
+  
       const updatedProfile = {
         email: data.email,
         username: data.username,
@@ -98,25 +126,49 @@ const EditProfile = () => {
         phoneNumber: data.phoneNumber,
         bio: data.bio
       };
-
+  
       await profileSchema.validateAsync(updatedProfile, { abortEarly: false });
-
-      const response = await axios.put('http://localhost:3000/api/profile', updatedProfile, {
+      const dataToSend = {
+        ...updatedProfile,
+        userID: user.userID
+      };
+  
+  
+      const response = await axios.put('http://localhost:3000/api/profile', dataToSend, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-
-      console.log('Profile updated successfully:', response.data);
+      const { token: newtoken, user: user_info } = response.data;
+      console.log("tokentokentoken",token)
+      localStorage.setItem('token', token);
+      
+      console.log(user_info)
+      console.log('Profile updated successfully:', user_info);
       setIsEditing(false);
-    } catch (error) {
+
+      const updateUserStore = {
+        token,
+        userID: user_info.userID,
+        email: user_info.email,
+        name: user_info.username,
+        role: user_info.role,
+        verified: user_info.verified
+      };  
+      // Update the user information in the store
+      updateUser(updateUserStore);
+      await fetchProfile(); // Fetch profile again after updating
+
+
+    } 
+    catch (error) {
       if (error.isJoi) {
         const errorMessages = error.details.reduce((acc, curr) => {
           acc[curr.context.key] = curr.message;
           return acc;
         }, {});
         console.error('Validation error:', errorMessages);
-
+  
         // Set errors using setFormError from react-hook-form
         Object.keys(errorMessages).forEach(field => {
           setFormError(field, { type: 'manual', message: errorMessages[field] });
@@ -131,6 +183,7 @@ const EditProfile = () => {
       console.error('Full error object:', error);
     }
   };
+  
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;

@@ -10,6 +10,10 @@ const useUserStore = create((set) => ({
     set({ user: null });
     localStorage.removeItem('user'); // Remove user from localStorage
   },
+  updateUser: (updatedUser) => {
+    set({ user: updatedUser });
+    localStorage.setItem('user', JSON.stringify(updatedUser)); // Update user in localStorage
+  },
 }));
 
 // Initialize the store with data from localStorage on app load
