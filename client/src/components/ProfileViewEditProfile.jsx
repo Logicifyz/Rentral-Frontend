@@ -23,7 +23,6 @@ const EditProfile = () => {
   const user = useUserStore((state) => state.user);
   const updateUser = useUserStore((state) => state.updateUser);
 
-
   const profileSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
       'string.email': 'Email must be a valid email address.',
@@ -65,30 +64,7 @@ const EditProfile = () => {
     })
   });
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        console.log(user)
-        const token = user.token;
-        console.log("Fetching User Token:", user.token)
-        const response = await axios.get('http://localhost:3000/api/profile', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        setProfile(response.data.user); // Set the entire response.data object to profile state
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        setError('Failed to fetch profile');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [user.token]);
-
-    const fetchProfile = useCallback(async () => {
+  const fetchProfile = useCallback(async () => {
     try {
       const token = user.token;
       const response = await axios.get('http://localhost:3000/api/profile', {
@@ -96,6 +72,7 @@ const EditProfile = () => {
           Authorization: `Bearer ${token}`,
         },
       });
+      console.log("Fetched Response From DB: ", response.data.user)
       setProfile(response.data.user);
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -109,12 +86,19 @@ const EditProfile = () => {
     fetchProfile();
   }, [fetchProfile]);
 
+  const checkIfExists = async (field, value, userID) => {
+    try {
+        const response = await axios.post('http://localhost:3000/api/check-existence', { field, value, userID });
+        return response.data.exists;
+    } catch (error) {
+        console.error(`Error checking ${field}:`, error);
+        return false;
+    }
+};
 
   const onSubmit = async (data) => {
     try {
-      const token = user.token;
-      console.log('Token:', token); // Check if the token is correct
-  
+      const token = user.token;  
       const updatedProfile = {
         email: data.email,
         username: data.username,
@@ -128,23 +112,34 @@ const EditProfile = () => {
       };
   
       await profileSchema.validateAsync(updatedProfile, { abortEarly: false });
+
+      const usernameExists = await checkIfExists('username', data.username,user.userID);
+      const emailExists = await checkIfExists('email', data.email,user.userID);
+
+      if (usernameExists) {
+        setFormError('username', { type: 'manual', message: 'Username already exists.' });
+        return;
+      }
+
+      if (emailExists) {
+        setFormError('email', { type: 'manual', message: 'Email already exists.' });
+        return;
+      }
+
       const dataToSend = {
         ...updatedProfile,
         userID: user.userID
       };
-  
   
       const response = await axios.put('http://localhost:3000/api/profile', dataToSend, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      const { token: newtoken, user: user_info } = response.data;
-      console.log("tokentokentoken",token)
+      const { token: newToken, user: user_info } = response.data;
       localStorage.setItem('token', token);
       
-      console.log(user_info)
-      console.log('Profile updated successfully:', user_info);
+      console.log("Saved Info From Update: ",user_info);
       setIsEditing(false);
 
       const updateUserStore = {
@@ -158,8 +153,6 @@ const EditProfile = () => {
       // Update the user information in the store
       updateUser(updateUserStore);
       await fetchProfile(); // Fetch profile again after updating
-
-
     } 
     catch (error) {
       if (error.isJoi) {
@@ -184,7 +177,6 @@ const EditProfile = () => {
     }
   };
   
-
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
 
@@ -224,15 +216,15 @@ const EditProfile = () => {
               <p className="text-gray-600">{profile.gender}</p>
             </div>
             <div className="w-full md:w-1/2 px-4 mb-4">
-              <h3 className="text-lg font-medium text-gray-700">Birthday</h3>
-              <p className="text-gray-600">{profile.birthdate}</p>
+              <h3 className="text-lg font-medium text-gray-700">Birthdate</h3>
+              <p className="text-gray-600">{new Date(profile.birthdate).toLocaleDateString()}</p>
             </div>
           </div>
           <button
-            className="mt-4 bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600"
             onClick={() => setIsEditing(true)}
+            className="mt-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700"
           >
-            Update Details
+            Edit
           </button>
         </div>
       ) : (
@@ -240,188 +232,126 @@ const EditProfile = () => {
           <h2 className="text-xl font-semibold mb-3">Edit Profile</h2>
           <hr className="border-t border-gray-300 mb-4" />
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="mb-4">
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
-                Username
-              </label>
-              <input
-                type="text"
-                id="username"
-                defaultValue={profile.username}
-                {...register('username', {
-                  required: 'Username is required.',
-                  minLength: {
-                    value: 3,
-                    message: 'Username must be at least 3 characters long.'
-                  },
-                  maxLength: {
-                    value: 30,
-                    message: 'Username must be at most 30 characters long.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.username ? 'border-red-500' : ''}`}
-              />
-              {errors.username && <p className="text-red-500 text-sm mt-1">{errors.username.message}</p>}
+            <div className="flex flex-wrap -mx-4">
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">Username</label>
+                <input
+                  {...register('username')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.username}
+                />
+                {errors.username && (
+                  <p className="text-red-500 text-sm mt-2">{errors.username.message}</p>
+                )}
+              </div>
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">First Name</label>
+                <input
+                  {...register('firstName')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.firstName}
+                />
+                {errors.firstName && (
+                  <p className="text-red-500 text-sm mt-2">{errors.firstName.message}</p>
+                )}
+              </div>
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">Last Name</label>
+                <input
+                  {...register('lastName')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.lastName}
+                />
+                {errors.lastName && (
+                  <p className="text-red-500 text-sm mt-2">{errors.lastName.message}</p>
+                )}
+              </div>
+              <div className="w-full px-4 mb-4">
+                <label className="block text-gray-700">Bio</label>
+                <textarea
+                  {...register('bio')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.bio}
+                />
+                {errors.bio && (
+                  <p className="text-red-500 text-sm mt-2">{errors.bio.message}</p>
+                )}
+              </div>
+              <div className="w-full px-4 mb-4">
+                <label className="block text-gray-700">Community</label>
+                <input
+                  {...register('community')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.community}
+                />
+                {errors.community && (
+                  <p className="text-red-500 text-sm mt-2">{errors.community.message}</p>
+                )}
+              </div>
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">Email</label>
+                <input
+                  {...register('email')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.email}
+                />
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-2">{errors.email.message}</p>
+                )}
+              </div>
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">Phone Number</label>
+                <input
+                  {...register('phoneNumber')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.phoneNumber}
+                />
+                {errors.phoneNumber && (
+                  <p className="text-red-500 text-sm mt-2">{errors.phoneNumber.message}</p>
+                )}
+              </div>
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">Gender</label>
+                <select
+                  {...register('gender')}
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={profile.gender}
+                >
+                  <option value="">Select Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+                {errors.gender && (
+                  <p className="text-red-500 text-sm mt-2">{errors.gender.message}</p>
+                )}
+              </div>
+              <div className="w-full md:w-1/2 px-4 mb-4">
+                <label className="block text-gray-700">Birthdate</label>
+                <input
+                  {...register('birthdate')}
+                  type="date"
+                  className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  defaultValue={new Date(profile.birthdate).toISOString().split('T')[0]}
+                />
+                {errors.birthdate && (
+                  <p className="text-red-500 text-sm mt-2">{errors.birthdate.message}</p>
+                )}
+              </div>
             </div>
-            <div className="mb-4">
-              <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
-                First Name
-              </label>
-              <input
-                type="text"
-                id="firstName"
-                defaultValue={profile.firstName}
-                {...register('firstName', {
-                  required: 'First name is required.',
-                  maxLength: {
-                    value: 50,
-                    message: 'First name must be at most 50 characters long.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.firstName ? 'border-red-500' : ''}`}
-              />
-              {errors.firstName && <p className="text-red-500 text-sm mt-1">{errors.firstName.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
-                Last Name
-              </label>
-              <input
-                type="text"
-                id="lastName"
-                defaultValue={profile.lastName}
-                {...register('lastName', {
-                  required: 'Last name is required.',
-                  maxLength: {
-                    value: 50,
-                    message: 'Last name must be at most 50 characters long.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.lastName ? 'border-red-500' : ''}`}
-              />
-              {errors.lastName && <p className="text-red-500 text-sm mt-1">{errors.lastName.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="bio" className="block text-sm font-medium text-gray-700 mb-1">
-                Bio
-              </label>
-              <textarea
-                id="bio"
-                defaultValue={profile.bio}
-                {...register('bio', {
-                  maxLength: {
-                    value: 200,
-                    message: 'Bio must be at most 200 characters long.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.bio ? 'border-red-500' : ''}`}
-                rows={3}
-              />
-              {errors.bio && <p className="text-red-500 text-sm mt-1">{errors.bio.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="community" className="block text-sm font-medium text-gray-700 mb-1">
-                Community
-              </label>
-              <input
-                type="text"
-                id="community"
-                defaultValue={profile.community}
-                {...register('community', {
-                  required: 'Community is required.',
-                  maxLength: {
-                    value: 50,
-                    message: 'Community must be at most 50 characters long.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.community ? 'border-red-500' : ''}`}
-              />
-              {errors.community && <p className="text-red-500 text-sm mt-1">{errors.community.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                defaultValue={profile.email}
-                {...register('email', {
-                  required: 'Email is required.',
-                  pattern: {
-                    value: /\S+@\S+\.\S+/,
-                    message: 'Email must be a valid email address.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.email ? 'border-red-500' : ''}`}
-              />
-              {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700 mb-1">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                id="phoneNumber"
-                defaultValue={profile.phoneNumber}
-                {...register('phoneNumber', {
-                  required: 'Phone number is required.',
-                  maxLength: {
-                    value: 15,
-                    message: 'Phone number must be at most 15 characters long.'
-                  }
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.phoneNumber ? 'border-red-500' : ''}`}
-              />
-              {errors.phoneNumber && <p className="text-red-500 text-sm mt-1">{errors.phoneNumber.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-1">
-                Gender
-              </label>
-              <select
-                id="gender"
-                defaultValue={profile.gender}
-                {...register('gender', {
-                  required: 'Gender is required.'
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.gender ? 'border-red-500' : ''}`}
-              >
-                <option value="">Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
-              </select>
-              {errors.gender && <p className="text-red-500 text-sm mt-1">{errors.gender.message}</p>}
-            </div>
-            <div className="mb-4">
-              <label htmlFor="birthdate" className="block text-sm font-medium text-gray-700 mb-1">
-                Birthday
-              </label>
-              <input
-                type="date"
-                id="birthdate"
-                defaultValue={profile.birthdate}
-                {...register('birthdate', {
-                  required: 'Birthdate is required.'
-                })}
-                className={`w-full border border-gray-300 rounded-md px-3 py-2 ${errors.birthdate ? 'border-red-500' : ''}`}
-              />
-              {errors.birthdate && <p className="text-red-500 text-sm mt-1">{errors.birthdate.message}</p>}
-            </div>
-            <div className="flex">
-              <button type="submit" className="bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mr-2">
-                Save Changes
-              </button>
-              <button
-                type="button"
-                className="bg-gray-500 text-white py-2 px-4 rounded-md hover:bg-gray-600"
-                onClick={() => setIsEditing(false)}
-              >
-                Cancel
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="mt-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditing(false)}
+              className="mt-4 ml-4 bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700"
+            >
+              Cancel
+            </button>
           </form>
         </div>
       )}
