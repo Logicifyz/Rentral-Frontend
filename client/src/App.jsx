@@ -5,6 +5,7 @@ import ReviewListPage from './components/ReviewListPage';
 import CreateReviewPage from './components/CreateReviewPage';
 import EditReviewPage from './components/EditReviewPage';
 import Header from './components/Header';
+import Footer from './components/Footer';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/create" element={<CreateReviewPage />} />
           <Route path="/edit/:id" element={<EditReviewPage />} />
         </Routes>
+        <Footer />
       </div>
     </Router>
   );

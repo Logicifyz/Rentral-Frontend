@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import StarRating from './StarRating';
 
 function ReviewCard({ review, onDelete }) {
   return (
@@ -16,19 +17,19 @@ function ReviewCard({ review, onDelete }) {
       <h2 className="text-xl font-semibold mb-2">{review.title}</h2>
       <p className="text-gray-600 mb-4">{review.description}</p>
       <div className="flex justify-between items-center">
-        <span className="text-yellow-500">Rating: {review.rating}/5</span>
+        <StarRating rating={review.rating} />
         <span className="text-gray-500">Type: {review.reviewed_type}</span>
       </div>
       <div className="mt-4 flex justify-end">
         <Link 
           to={`/edit/${review.id}`}
-          className="bg-blue-500 text-white px-4 py-2 rounded mr-2 hover:bg-blue-600"
+          className="bg-green-800 text-white px-4 py-2 rounded mr-2 hover:bg-green-700 transition duration-300"
         >
           Edit
         </Link>
         <button 
           onClick={() => onDelete(review.id)}
-          className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+          className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-500 transition duration-300"
         >
           Delete
         </button>

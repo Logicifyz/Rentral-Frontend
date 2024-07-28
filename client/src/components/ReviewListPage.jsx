@@ -34,7 +34,7 @@ function ReviewListPage() {
         <h1 className="text-3xl font-bold">Reviews</h1>
         <Link 
           to="/create" 
-          className="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+          className="bg-green-800 hover:bg-green-700 transition duration-300 text-white py-2 px-4 rounded focus:outline-none focus:shadow-outline"
         >
           Create New Review
         </Link>

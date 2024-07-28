@@ -1,4 +1,6 @@
+// src/components/ReviewForm.jsx
 import React, { useState, useEffect } from 'react';
+import StarRating from './StarRating';
 
 function ReviewForm({ review, onSubmit }) {
   const [formData, setFormData] = useState({
@@ -24,17 +26,26 @@ function ReviewForm({ review, onSubmit }) {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleRatingChange = (newRating) => {
+    setFormData(prev => ({ ...prev, rating: newRating }));
+  };
+
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    setImage(file);
-
     if (file) {
+      if (file.size > 10 * 1024 * 1024) { // 10MB limit
+        alert('File is too large. Please choose an image smaller than 10MB.');
+        e.target.value = ''; // Clear the file input
+        return;
+      }
+      setImage(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result);
       };
       reader.readAsDataURL(file);
     } else {
+      setImage(null);
       setImagePreview(null);
     }
   };
@@ -46,12 +57,7 @@ function ReviewForm({ review, onSubmit }) {
     if (image) {
       submitData.append('image', image);
     }
-    try {
-      await onSubmit(submitData);
-    } catch (error) {
-      console.error('Error submitting form:', error);
-      alert(`Failed to ${review ? 'edit' : 'create'} review. ${error.message}`);
-    }
+    await onSubmit(submitData);
   };
 
   return (
@@ -81,19 +87,19 @@ function ReviewForm({ review, onSubmit }) {
         ></textarea>
       </div>
       <div className="mb-4">
-        <label htmlFor="rating" className="block text-gray-700 font-bold mb-2">Rating</label>
-        <select
-          id="rating"
-          name="rating"
-          value={formData.rating}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {[1, 2, 3, 4, 5].map(num => (
-            <option key={num} value={num}>{num}</option>
+        <label className="block text-gray-700 font-bold mb-2">Rating</label>
+        <div className="flex items-center">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              onClick={() => handleRatingChange(star)}
+              className={`text-2xl ${star <= formData.rating ? 'text-yellow-400' : 'text-gray-300'} focus:outline-none`}
+            >
+              ★
+            </button>
           ))}
-        </select>
+        </div>
       </div>
       <div className="mb-4">
         <label htmlFor="image" className="block text-gray-700 font-bold mb-2">Image</label>
@@ -113,7 +119,7 @@ function ReviewForm({ review, onSubmit }) {
       )}
       <button 
         type="submit"
-        className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 mt-4"
+        className="bg-green-800 text-white px-6 py-2 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 mt-4 transition duration-300"
       >
         {review ? 'Update Review' : 'Create Review'}
       </button>
