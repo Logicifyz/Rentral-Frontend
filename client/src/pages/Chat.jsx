@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import classNames from 'classnames';
 import axios from 'axios';
+import { io } from 'socket.io-client';
 import useUserStore from '../components/userStore';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,6 +23,38 @@ const Chat = () => {
     }
   }, [user, navigate]);
 
+  useEffect(() => {
+    if (!user) return;
+
+    const socket = io('http://localhost:3001', {
+      auth: { token: user.token },
+    });
+
+    socket.on('connect', () => {
+      console.log('Connected to WebSocket server');
+    });
+
+    socket.on('receive_message', (message) => {
+      updateChatWithNewMessage(message);
+    });
+
+    socket.on('delete_message', ({ id }) => {
+      updateChatWithDeletedMessage(id);
+    });
+
+    socket.on('update_message', (updatedMessage) => {
+      updateChatWithUpdatedMessage(updatedMessage);
+    });
+
+    socket.on('disconnect', () => {
+      console.log('Disconnected from WebSocket server');
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user, selectedChat]);
+
   const fetchChats = async () => {
     if (!user.token) {
       console.error('No user token found');
@@ -30,7 +63,7 @@ const Chat = () => {
 
     try {
       const response = await axios.get('http://localhost:3001/api/messages', {
-        headers: { Authorization: `Bearer ${user.token}` }
+        headers: { Authorization: `Bearer ${user.token}` },
       });
       setChats(response.data);
     } catch (error) {
@@ -41,9 +74,12 @@ const Chat = () => {
   const handleSelectChat = async (chat) => {
     setSelectedChat(chat);
     try {
-      const response = await axios.get(`http://localhost:3001/api/messages/conversation/${chat.receiver.id}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const response = await axios.get(
+        `http://localhost:3001/api/messages/conversation/${chat.receiver.id}`,
+        {
+          headers: { Authorization: `Bearer ${user.token}` },
+        }
+      );
       setSelectedChat((prevChat) => ({
         ...prevChat,
         messages: response.data,
@@ -57,32 +93,88 @@ const Chat = () => {
     if (!selectedChat || !newMessage.trim()) return;
     const receiverId = selectedChat.receiver.id;
     try {
-      const response = await axios.post('http://localhost:3001/api/messages', {
-        content: newMessage,
-        receiver_id: receiverId,
-      }, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const response = await axios.post(
+        'http://localhost:3001/api/messages',
+        {
+          content: newMessage,
+          receiver_id: receiverId,
+        },
+        {
+          headers: { Authorization: `Bearer ${user.token}` },
+        }
+      );
       const newMessageObject = response.data.newMessage;
-      setSelectedChat((prevChat) => ({
-        ...prevChat,
-        messages: [...(prevChat.messages || []), newMessageObject],
-      }));
+      console.log('Sent message:', newMessageObject);
+
+      // Do not update state here, let WebSocket handle the update
+
       setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
     }
   };
 
+  const updateChatWithNewMessage = (message) => {
+    setChats((prevChats) => {
+      const updatedChats = prevChats.map((chat) => {
+        if (
+          chat.receiver.id === message.sender_id ||
+          chat.receiver.id === message.receiver_id
+        ) {
+          return {
+            ...chat,
+            messages: [...(chat.messages || []), message],
+          };
+        }
+        return chat;
+      });
+      return updatedChats;
+    });
+
+    if (selectedChat && (selectedChat.receiver.id === message.sender_id || selectedChat.receiver.id === message.receiver_id)) {
+      setSelectedChat((prevChat) => ({
+        ...prevChat,
+        messages: [...(prevChat.messages || []), message],
+      }));
+    }
+  };
+
+  const updateChatWithDeletedMessage = (id) => {
+    setSelectedChat((prevChat) => ({
+      ...prevChat,
+      messages: prevChat.messages.filter((msg) => msg.id !== id),
+    }));
+    setChats((prevChats) =>
+      prevChats.map((chat) => ({
+        ...chat,
+        messages: chat.messages.filter((msg) => msg.id !== id),
+      }))
+    );
+  };
+
+  const updateChatWithUpdatedMessage = (updatedMessage) => {
+    setSelectedChat((prevChat) => ({
+      ...prevChat,
+      messages: prevChat.messages.map((msg) =>
+        msg.id === updatedMessage.id ? updatedMessage : msg
+      ),
+    }));
+    setChats((prevChats) =>
+      prevChats.map((chat) => ({
+        ...chat,
+        messages: chat.messages.map((msg) =>
+          msg.id === updatedMessage.id ? updatedMessage : msg
+        ),
+      }))
+    );
+  };
+
   const deleteMessage = async (messageId) => {
     try {
       await axios.delete(`http://localhost:3001/api/messages/${messageId}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
+        headers: { Authorization: `Bearer ${user.token}` },
       });
-      setSelectedChat((prevChat) => ({
-        ...prevChat,
-        messages: prevChat.messages.filter((msg) => msg.id !== messageId),
-      }));
+      updateChatWithDeletedMessage(messageId);
     } catch (error) {
       console.error('Error deleting message:', error);
     }
@@ -90,14 +182,15 @@ const Chat = () => {
 
   const updateMessage = async (messageId, newText) => {
     try {
-      const response = await axios.put(`http://localhost:3001/api/messages/${messageId}`, { content: newText }, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const response = await axios.put(
+        `http://localhost:3001/api/messages/${messageId}`,
+        { content: newText },
+        {
+          headers: { Authorization: `Bearer ${user.token}` },
+        }
+      );
       const updatedMessage = response.data.updatedMessage;
-      setSelectedChat((prevChat) => ({
-        ...prevChat,
-        messages: prevChat.messages.map((msg) => (msg.id === updatedMessage.id ? updatedMessage : msg)),
-      }));
+      updateChatWithUpdatedMessage(updatedMessage);
       setEditingMessageId(null);
       setEditingText('');
     } catch (error) {
@@ -106,10 +199,11 @@ const Chat = () => {
   };
 
   const renderLatestMessage = (chat) => {
-    if (!chat.latest_message) {
+    if (!chat.messages || chat.messages.length === 0) {
       return '';
     }
-    return `${chat.latest_message.sender.username}: ${chat.latest_message.content}`;
+    const latestMessage = chat.messages[chat.messages.length - 1];
+    return `${latestMessage.sender?.username || 'Unknown'}: ${latestMessage.content}`;
   };
 
   const startEditingMessage = (message) => {
@@ -131,23 +225,22 @@ const Chat = () => {
     <div className="flex h-screen">
       <div className="w-1/3 bg-gray-200 p-4 overflow-y-auto">
         <h2 className="text-2xl font-bold mb-4">Chats</h2>
-        {chats.map((chat) => (
+        {chats.map((chat, index) => (
           <div
-            key={chat.id}
+            key={chat.id || index}
             className={classNames('p-4 mb-4 cursor-pointer', {
               'bg-gray-300': selectedChat && selectedChat.id === chat.id,
               'bg-gray-100': !selectedChat || selectedChat.id !== chat.id,
             })}
             onClick={() => handleSelectChat(chat)}
           >
-            <h3 className="text-lg font-semibold">{chat.receiver.username}</h3>
+            <h3 className="text-lg font-semibold">{chat.receiver?.username || 'Unknown'}</h3>
             <p className="text-sm">{renderLatestMessage(chat)}</p>
             <p className="text-xs text-gray-500">
-              {chat.latest_message && chat.latest_message.createdAt
-                ? format(new Date(chat.latest_message.createdAt), 'PPpp')
+              {chat.messages && chat.messages.length > 0
+                ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'PPpp')
                 : ''}
             </p>
-            {/* Example of unread messages count */}
             {chat.unread_count > 0 && (
               <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs absolute top-0 right-0">
                 {chat.unread_count}
@@ -160,60 +253,80 @@ const Chat = () => {
         {selectedChat ? (
           <>
             <div className="flex-grow overflow-y-auto">
-              {selectedChat.messages && selectedChat.messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={classNames('p-2 my-2 rounded-md break-words', {
-                    'bg-blue-100 self-end': message.sender.id === user.id,
-                    'bg-gray-100 self-start': message.sender.id !== user.id,
-                  })}
-                >
-                  {editingMessageId === message.id ? (
-                    <>
-                      <input
-                        type="text"
-                        value={editingText}
-                        onChange={handleEditingTextChange}
-                        className="p-1 border rounded"
-                      />
-                      <button onClick={handleUpdateMessage} className="ml-2 text-blue-500 text-xs">Save</button>
-                      <button onClick={() => setEditingMessageId(null)} className="ml-2 text-red-500 text-xs">Cancel</button>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-sm">{message.content}</p>
-                      <p className="text-xs text-gray-500">
-                        {message.createdAt ? format(new Date(message.createdAt), 'PPpp') : ''}
-                      </p>
-                      {message.sender.id === user.id && (
-                        <div className="flex space-x-2">
-                          <button onClick={() => deleteMessage(message.id)} className="text-red-500 text-xs">Delete</button>
-                          <button onClick={() => startEditingMessage(message)} className="text-blue-500 text-xs">Edit</button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              ))}
+              {selectedChat.messages &&
+                selectedChat.messages.map((message, index) => (
+                  <div
+                    key={message.id || index}
+                    className={classNames('p-2 my-2 rounded-md break-words', {
+                      'bg-blue-100 self-end': message.sender_id === user.id,
+                      'bg-gray-100 self-start': message.sender_id !== user.id,
+                    })}
+                  >
+                    {editingMessageId === message.id ? (
+                      <>
+                        <input
+                          type="text"
+                          value={editingText}
+                          onChange={handleEditingTextChange}
+                          className="p-1 border rounded"
+                        />
+                        <button
+                          onClick={handleUpdateMessage}
+                          className="ml-2 text-blue-500 text-xs"
+                        >
+                          Save
+                        </button>
+                        <button
+                          onClick={() => setEditingMessageId(null)}
+                          className="ml-2 text-red-500 text-xs"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm">{message.content}</p>
+                        <p className="text-xs text-gray-500">
+                          {message.createdAt ? format(new Date(message.createdAt), 'PPpp') : ''}
+                        </p>
+                        {message.sender_id === user.id && (
+                          <div className="flex space-x-2">
+                            <button
+                              onClick={() => deleteMessage(message.id)}
+                              className="text-red-500 text-xs"
+                            >
+                              Delete
+                            </button>
+                            <button
+                              onClick={() => startEditingMessage(message)}
+                              className="text-blue-500 text-xs"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ))}
             </div>
-            <div className="mt-4 flex">
+            <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="mt-4 flex">
               <input
                 type="text"
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
-                className="flex-grow p-2 border border-gray-300 rounded-l-md"
-                placeholder="Type your message here"
+                className="p-2 border rounded flex-grow"
               />
               <button
-                onClick={sendMessage}
-                className="bg-blue-500 text-white px-4 py-2 rounded-r-md"
+                type="submit"
+                className="ml-2 bg-blue-500 text-white px-4 py-2 rounded"
               >
                 Send
               </button>
-            </div>
+            </form>
           </>
         ) : (
-          <p className="text-center text-gray-500">Select a chat to view messages</p>
+          <p className="text-gray-500">Select a chat to start messaging</p>
         )}
       </div>
     </div>
