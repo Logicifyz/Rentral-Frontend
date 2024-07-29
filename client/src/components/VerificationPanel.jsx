@@ -1,17 +1,19 @@
-// VerificationPanel.jsx
 import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { set, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import useUserStore from '../components/userStore'; // Adjust import based on actual file structure
 
-const VerificationPanel = ({ userId }) => {
+const VerificationPanel = () => {
     const { register, handleSubmit, formState: { errors } } = useForm();
     const [message, setMessage] = useState('');
     const navigate = useNavigate();
+    const user = useUserStore((state) => state.user);
+    const clearUser = useUserStore((state) => state.clearUser);
 
     const onSubmit = async (data) => {
         try {
-            const response = await axios.post('http://localhost:3001/api/verification', data ,{
+            const response = await axios.post('http://localhost:3001/api/verification', data, {
                 headers: {
                     'Content-Type': 'application/json'
                 }
@@ -35,9 +37,28 @@ const VerificationPanel = ({ userId }) => {
         }
     };
 
+    const handleCancel = async () => {
+        try {
+            console.log('Canceling verification for user:', user.userID);
+            await axios.post('http://localhost:3001/api/cancelverification', { userId: user.userID }, {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            clearUser(); // Clear user data from store
+            navigate('/home'); // Redirect to home or any other page after canceling
+        } catch (error) {
+            console.error('Error:', error.message);
+            setMessage('Failed to cancel verification. Please try again.');
+        }
+    };
+
     return (
         <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75">
-            <div className="max-w-md w-full p-6 bg-white rounded shadow-lg">
+            <div className="relative max-w-md w-full p-6 bg-white rounded shadow-lg">
+                <button onClick={handleCancel} className="absolute top-2 right-2">
+                    <img src="/public/cancel-icon.png" alt="Cancel" className="h-6 w-6" />
+                </button>
                 <h2 className="text-2xl mb-4">User Verification</h2>
                 <div className="mt-4 text-black">An email has been sent to your account.</div>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -63,3 +84,4 @@ const VerificationPanel = ({ userId }) => {
 };
 
 export default VerificationPanel;
+
