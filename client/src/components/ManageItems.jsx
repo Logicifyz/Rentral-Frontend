@@ -232,7 +232,7 @@ const ManageItems = () => {
           />
           <input
             type="number"
-            placeholder="Price"
+            placeholder="Price/Hr"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             className="border rounded p-2 w-full"
@@ -247,14 +247,23 @@ const ManageItems = () => {
           required
         />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          <input
-            type="text"
-            placeholder="Category"
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="border rounded p-2 w-full"
             required
-          />
+          >
+            <option value="" disabled>Select Category</option>
+            <option value="Devices">Devices</option>
+            <option value="Gaming">Gaming</option>
+            <option value="Mobility">Mobility</option>
+            <option value="Cooking appliance">Cooking appliance</option>
+            <option value="Home appliances">Home appliances</option>
+            <option value="Utility Tools">Utility Tools</option>
+            <option value="Hobbies and Toys">Hobbies and Toys</option>
+            <option value="Sports equipment">Sports equipment</option>
+            <option value="Pet Supplies">Pet Supplies</option>
+          </select>
           <select
             value={community}
             onChange={(e) => setCommunity(e.target.value)}

@@ -20,7 +20,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions }) => {
       <div className="p-4 bg-white flex-grow flex flex-col justify-between">
         <div>
           <h2 className="text-lg font-semibold">{item.name}</h2>
-          <p className="font-bold">${item.price}</p>
+          <p className="font-bold">${item.price}/hr</p>
         </div>
         {showActions && (
           <div className="mt-2 flex justify-between">
