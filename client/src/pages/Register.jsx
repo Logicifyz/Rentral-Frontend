@@ -79,7 +79,7 @@ const Register = () => {
         phoneNumber: formData.phoneNumber
       };
 
-      const response = await axios.post('http://localhost:3000/api/register', gooddata, {
+      const response = await axios.post('http://localhost:3001/api/register', gooddata, {
         headers: {
           'Content-Type': 'application/json'
         }

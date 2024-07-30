@@ -38,9 +38,13 @@ function App() {
         <Route path="/report" element={<Report />} />
         <Route path="/gallery" element={<ItemList />} />
         <Route path="/items/:listing_id" element={<ItemDetails />} />
+        <Route path="/manage" element={<ManageItems />} />
+        <Route path="/report-management" element={<ReportManagement />} />
+        
+
 
         {/* Protected Routes */}
-        {user && user.role !== null ? (
+        {/* {user && user.role !== null ? (
           <>
             <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Navigate to="/" />} />
             <Route path="/report-management" element={isStaff() ? <ReportManagement /> : <Navigate to="/" />} />
@@ -48,10 +52,10 @@ function App() {
           </>
         ) : (
           <Route path="*" element={<Navigate to="/" />} />
-        )}
+        )} */}
 
         {/* Routes with Header */}
-        <Route path="*" element={<WithHeader />} />
+        {/* <Route path="*" element={<WithHeader />} /> */}
         <Route path="*" element={<NotFound />} /> {/* Catch all unmatched routes */}
       </Routes>
       <Footer />

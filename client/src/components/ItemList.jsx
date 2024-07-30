@@ -9,6 +9,11 @@ const ItemList = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
+  const [priceOrder, setPriceOrder] = useState('');
+  const [priceRange, setPriceRange] = useState(['', '']);
+  const [locationFilter, setLocationFilter] = useState('');
+  const [conditionFilter, setConditionFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const location = useLocation();
 
   useEffect(() => {
@@ -46,9 +51,31 @@ const ItemList = () => {
     }
   };
 
-  const filteredItems = items.filter(item =>
-    item.name.toLowerCase().includes(searchTerm.toLowerCase().trim())
-  );
+  const handlePriceRangeChange = (index, value) => {
+    const newRange = [...priceRange];
+    newRange[index] = Math.max(0, Math.min(999999999999, Number(value) || ''));
+    setPriceRange(newRange);
+  };
+
+  const filteredItems = items
+    .filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase().trim()))
+    .filter(item => !locationFilter || item.community === locationFilter)
+    .filter(item => !conditionFilter || item.condition === conditionFilter)
+    .filter(item => !categoryFilter || item.category === categoryFilter)
+    .filter(item => {
+      const minPrice = priceRange[0] === '' ? 0 : priceRange[0];
+      const maxPrice = priceRange[1] === '' ? 999999999999 : priceRange[1];
+      return item.price >= minPrice && item.price <= maxPrice;
+    })
+    .sort((a, b) => {
+      if (priceOrder === 'lowToHigh') {
+        return a.price - b.price;
+      } else if (priceOrder === 'highToLow') {
+        return b.price - a.price;
+      } else {
+        return 0;
+      }
+    });
 
   const closeErrorModal = () => {
     setShowErrorModal(false);
@@ -64,6 +91,104 @@ const ItemList = () => {
         onChange={(e) => setSearchTerm(e.target.value)}
         className="border rounded p-2 w-full mb-4"
       />
+
+      <div className="flex flex-wrap gap-4 mb-4">
+        <div className="flex items-end space-x-4 w-full md:w-auto">
+          <div className="flex flex-col w-48">
+            <label className="block mb-2">Filter by Price</label>
+            <select
+              value={priceOrder}
+              onChange={(e) => setPriceOrder(e.target.value)}
+              className="border rounded p-2 w-full mb-2"
+            >
+              <option value="">Select Order</option>
+              <option value="lowToHigh">Low to High</option>
+              <option value="highToLow">High to Low</option>
+            </select>
+          </div>
+          <div className="flex flex-col w-56">
+            <label className="block mb-2">Price Range</label>
+            <div className="flex space-x-2">
+              <div className="relative w-full">
+                <span className="absolute left-2 top-2 text-gray-500">$</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="999999999999"
+                  placeholder="min"
+                  value={priceRange[0]}
+                  onChange={(e) => handlePriceRangeChange(0, e.target.value)}
+                  className="border rounded pl-6 p-2 w-full"
+                />
+              </div>
+              <span className="self-center">-</span>
+              <div className="relative w-full">
+                <span className="absolute left-2 top-2 text-gray-500">$</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="999999999999"
+                  placeholder="max"
+                  value={priceRange[1]}
+                  onChange={(e) => handlePriceRangeChange(1, e.target.value)}
+                  className="border rounded pl-6 p-2 w-full"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col flex-1 w-48">
+          <label className="block mb-2">Filter by Location</label>
+          <select
+            value={locationFilter}
+            onChange={(e) => setLocationFilter(e.target.value)}
+            className="border rounded p-2 w-full"
+          >
+            <option value="">Select Location</option>
+            <option value="Ang Mo Kio">Ang Mo Kio</option>
+            <option value="Hougang">Hougang</option>
+            <option value="Serangoon">Serangoon</option>
+            <option value="SengKang">SengKang</option>
+            <option value="Bedok">Bedok</option>
+            <option value="Yishun">Yishun</option>
+          </select>
+        </div>
+        <div className="flex flex-col flex-1 w-48">
+          <label className="block mb-2">Filter by Condition</label>
+          <select
+            value={conditionFilter}
+            onChange={(e) => setConditionFilter(e.target.value)}
+            className="border rounded p-2 w-full"
+          >
+            <option value="">Select Condition</option>
+            <option value="New">New</option>
+            <option value="Lightly Used">Lightly Used</option>
+            <option value="Used">Used</option>
+            <option value="Heavily Used">Heavily Used</option>
+          </select>
+        </div>
+
+        <div className="flex flex-col flex-1 w-48">
+          <label className="block mb-2">Filter by Category</label>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="border rounded p-2 w-full"
+          >
+            <option value="">Select Category</option>
+            <option value="Devices">Devices</option>
+            <option value="Gaming">Gaming</option>
+            <option value="Mobility">Mobility</option>
+            <option value="Cooking appliance">Cooking appliance</option>
+            <option value="Home appliances">Home appliances</option>
+            <option value="Utility Tools">Utility Tools</option>
+            <option value="Hobbies and Toys">Hobbies and Toys</option>
+            <option value="Sports equipment">Sports equipment</option>
+            <option value="Pet Supplies">Pet Supplies</option>
+          </select>
+        </div>
+      </div>
 
       {loading && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
@@ -86,7 +211,6 @@ const ItemList = () => {
           <p>No items available</p>
         )}
       </div>
-
       {showErrorModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
