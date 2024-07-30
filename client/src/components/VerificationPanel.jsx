@@ -8,8 +8,16 @@ const VerificationPanel = ({ userId }) => {
     const navigate = useNavigate();
     const clearUser = useUserStore((state) => state.clearUser);
     const user = useUserStore((state) => state.user);
-    const userID = user.userID;
+
+    // Check if the user object is defined and has a userID
+    const userID = user && user.userID;
+
     const handleSendVerificationLink = async () => {
+        if (!userID) {
+            setMessage('User ID not found.');
+            return;
+        }
+
         try {
             const response = await axios.post('http://localhost:3001/api/send-verification-link', { userID }, {
                 headers: {
@@ -29,14 +37,19 @@ const VerificationPanel = ({ userId }) => {
     };
 
     const handleCancel = async () => {
+        if (!userID) {
+            setMessage('User ID not found.');
+            return;
+        }
+
         try {
-            console.log('Canceling verification for user:', userId);
-            await axios.post('http://localhost:3001/api/cancelverification', { userId }, {
+            console.log('Canceling verification for user:', userID);
+            await axios.post('http://localhost:3001/api/cancel-verification', { userID }, {
                 headers: {
                     'Content-Type': 'application/json'
                 }
             });
-            clearUser(); // Clear user data from store
+            clearUser(); // Clear user state
             navigate('/home'); // Redirect to home or any other page after canceling
         } catch (error) {
             console.error('Error:', error.message);
@@ -48,7 +61,7 @@ const VerificationPanel = ({ userId }) => {
         <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75">
             <div className="relative max-w-md w-full p-6 bg-white rounded shadow-lg">
                 <button onClick={handleCancel} className="absolute top-2 right-2">
-                    <img src="/public/cancel-icon.png" alt="Cancel" className="h-6 w-6" />
+                    <img src="/public/x.png" alt="Cancel" className="h-6 w-6" />
                 </button>
                 <h2 className="text-2xl mb-4">User Verification</h2>
                 <div className="mt-4 text-black">Send verification email to your email?</div>
