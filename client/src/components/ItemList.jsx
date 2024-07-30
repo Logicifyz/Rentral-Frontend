@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 import ItemCard from './ItemCard';
+import ReportModal from './ReportModal';
 
 const ItemList = () => {
   const [items, setItems] = useState([]);
@@ -14,6 +15,8 @@ const ItemList = () => {
   const [locationFilter, setLocationFilter] = useState('');
   const [conditionFilter, setConditionFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [reportListingId, setReportListingId] = useState(null);
+
   const location = useLocation();
 
   useEffect(() => {
@@ -205,12 +208,20 @@ const ItemList = () => {
               key={item.listing_id}
               item={item}
               showActions={false}
+              onReport={(listingId) => setReportListingId(listingId)}
             />
           ))
         ) : (
           <p>No items available</p>
         )}
       </div>
+
+      <ReportModal
+        isOpen={!!reportListingId}
+        onClose={() => setReportListingId(null)}
+        listingId={reportListingId}
+      />
+
       {showErrorModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">

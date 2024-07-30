@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 const ReportModal = ({ isOpen, onClose, listingId }) => {
-  const [newReport, setNewReport] = useState({ listingId, userId: '', reason: '', description: '' });
+  const [newReport, setNewReport] = useState({ listingId: '', userId: '', reason: '', description: '' });
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -11,20 +12,40 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
   };
 
   const handleCreateReport = async () => {
+    setError('');
+    setMessage('');
+
+    // Input validation
+    if (!Number.isInteger(Number(newReport.listingId))) {
+      setError('Listing ID must be an integer.');
+      return;
+    }
+    if (!newReport.userId.trim()) {
+      setError('User ID is required.');
+      return;
+    }
+    if (!newReport.reason.trim()) {
+      setError('Reason is required.');
+      return;
+    }
+
     try {
-      const response = await axios.post('http://localhost:3001/report', newReport);
+      const response = await axios.post('http://localhost:3001/report', { ...newReport, listingId });
       setMessage('Report Submitted!');
+      setNewReport({ listingId: '', userId: '', reason: '', description: '' });
       setTimeout(() => {
         onClose();
         setMessage('');
       }, 2000);
     } catch (error) {
       console.error('Error creating report:', error);
-      setMessage('Failed to create report.');
+      setError('Failed to submit report. Please try again.');
     }
   };
 
-  return isOpen ? (
+  if (!isOpen) return null;
+
+  return (
     <div className="fixed inset-0 flex items-center justify-center z-50">
       <div className="fixed inset-0 bg-gray-700 opacity-75"></div>
       <div className="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto relative">
@@ -32,15 +53,8 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
           &times;
         </button>
         <h2 className="text-2xl font-semibold mb-4">Submit a Report</h2>
+        {error && <p className="mb-4 text-red-500">{error}</p>}
         <p className="mt-6 text-base leading-7 text-gray-600">Why are you reporting this listing?</p>
-        <input
-          type="text"
-          name="listingId"
-          value={newReport.listingId}
-          onChange={handleInputChange}
-          placeholder="Listing ID"
-          className="mb-4 p-2 border border-gray-200 rounded w-full"
-        />
         <input
           type="text"
           name="userId"
@@ -77,10 +91,10 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
         >
           Submit
         </button>
-        {message && <p className="mt-4 text-red-500">{message}</p>}
+        {message && <p className="mt-4 text-green-500">{message}</p>}
       </div>
     </div>
-  ) : null;
+  );
 };
 
 export default ReportModal;

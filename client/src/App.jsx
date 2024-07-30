@@ -8,7 +8,6 @@ import ProfileView from './pages/ProfileView';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
 import PasswordResetForm from "./components/PasswordResetForm";
 import Header from "./components/Header";
-import Report from "./components/Report";
 import ReportManagement from './components/ReportManagement';
 import Home from './components/Home'; // Import a default Home component
 import NotFound from "./components/NotFound";
@@ -35,7 +34,6 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
-        <Route path="/report" element={<Report />} />
         <Route path="/gallery" element={<ItemList />} />
         <Route path="/items/:listing_id" element={<ItemDetails />} />
         <Route path="/manage" element={<ManageItems />} />
