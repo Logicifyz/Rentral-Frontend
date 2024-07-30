@@ -10,6 +10,7 @@ import useUserStore from './components/userStore'; // Adjust import as per your 
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
 import PasswordResetForm from "./components/PasswordResetForm.jsx"; // Import PasswordResetForm component
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
+import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 
 
 function App() {
@@ -52,7 +53,7 @@ function WithHeader() {
       <Header />
       <main>
         <Routes>
-          <Route path="/profile" element={<ProfileView />} />
+          <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
         </Routes>
       </main>
     </>
