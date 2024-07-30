@@ -1,12 +1,14 @@
+// App.jsx
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Register from "./pages/Register.jsx";
 import Login from "./pages/Login.jsx";
 import Staffonly from "./pages/Staffonly.jsx"; // Adjust filename as needed
 import ProfileView from './pages/ProfileView.jsx';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
-import PasswordResetForm from "./components/PasswordResetForm.jsx";
+import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
+import PasswordResetForm from "./components/PasswordResetForm.jsx"; // Import PasswordResetForm component
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -27,12 +29,13 @@ function App() {
         {/* Routes without Header */}
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
+        <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
+        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
         {/* Conditional routing based on user existence and role */}
-        {user && user.role !== null ? (
-          <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Route component={() => <Navigate to="/" />} />} />
+        {user && user.role !==  null ? (
+          <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Navigate to="/" />} />
         ) : (
-          <Route component={() => <Navigate to="/" />} /> // Redirect to home page if user or role is null
+          <Route path="*" element={<Navigate to="/" />} /> // Redirect to home page if user or role is null
         )}
       </Routes>
     </Router>
