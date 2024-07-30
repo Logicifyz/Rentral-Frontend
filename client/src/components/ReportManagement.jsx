@@ -3,6 +3,8 @@ import axios from "axios";
 
 const ReportManagement = () => {
   const [reports, setReports] = useState([]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [reportToDelete, setReportToDelete] = useState(null);
 
   useEffect(() => {
     fetchReports();
@@ -26,24 +28,27 @@ const ReportManagement = () => {
     }
   };
 
-  const handleDeleteReport = async (reportId) => {
+  const handleDeleteReport = async () => {
     try {
-      await axios.delete(`http://localhost:3001/report/${reportId}`);
-      setReports(reports.filter((report) => report.reportId !== reportId));
+      await axios.delete(`http://localhost:3001/report/${reportToDelete}`);
+      setReports(reports.filter((report) => report.reportId !== reportToDelete));
+      setShowDeleteModal(false);
+      setReportToDelete(null);
     } catch (error) {
       console.error("Error deleting report:", error);
     }
   };
 
-  const handleResolveReport = async (reportId) => {
+  const handleResolveReport = async (reportId, currentStatus) => {
     try {
+      const newStatus = currentStatus === "Resolved" ? "Pending" : "Resolved";
       const response = await axios.put(
         `http://localhost:3001/report/${reportId}`,
-        { status: "Resolved" }
+        { status: newStatus }
       );
       setReports(
         reports.map((report) =>
-          report.reportId === reportId ? response.data : report
+          report.reportId === reportId ? { ...report, status: newStatus } : report
         )
       );
     } catch (error) {
@@ -57,6 +62,16 @@ const ReportManagement = () => {
         report.reportId === reportId ? { ...report, expanded: !report.expanded } : report
       )
     );
+  };
+
+  const showDeleteConfirmation = (reportId) => {
+    setReportToDelete(reportId);
+    setShowDeleteModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setReportToDelete(null);
   };
 
   return (
@@ -99,13 +114,15 @@ const ReportManagement = () => {
                   </p>
                   <div className="mt-2 flex justify-end">
                     <button
-                      onClick={() => handleResolveReport(report.reportId)}
-                      className="bg-green-800 text-white py-1 px-3 rounded hover:bg-green-600 mr-2"
+                      onClick={() => handleResolveReport(report.reportId, report.status)}
+                      className={`py-1 px-3 rounded mr-2 ${
+                        report.status === "Resolved" ? "bg-yellow-600 hover:bg-yellow-700" : "bg-green-800 hover:bg-green-600"
+                      } text-white`}
                     >
-                      Resolve
+                      {report.status === "Resolved" ? "Re-Open" : "Resolve"}
                     </button>
                     <button
-                      onClick={() => handleDeleteReport(report.reportId)}
+                      onClick={() => showDeleteConfirmation(report.reportId)}
                       className="bg-red-600 text-white py-1 px-3 rounded hover:bg-red-700"
                     >
                       Delete
@@ -118,6 +135,30 @@ const ReportManagement = () => {
         </ul>
       ) : (
         <p>No reports found.</p>
+      )}
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-gray-700 opacity-75"></div>
+          <div className="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto relative">
+            <h2 className="text-2xl font-semibold mb-4">Confirm Deletion</h2>
+            <p>Are you sure you want to delete this report?</p>
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={closeDeleteModal}
+                className="bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700 mr-2"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteReport}
+                className="bg-red-600 text-white py-2 px-4 rounded hover:bg-red-700"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

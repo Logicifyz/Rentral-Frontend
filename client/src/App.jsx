@@ -27,48 +27,51 @@ function App() {
 
   return (
     <Router>
-      <Header />
       <Routes>
         {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
-        <Route path="/gallery" element={<ItemList />} />
-        <Route path="/items/:listing_id" element={<ItemDetails />} />
-        <Route path="/manage" element={<ManageItems />} />
-        <Route path="/report-management" element={<ReportManagement />} />
-        
-
-
+        <Route path="/" element={<Layout><Home /></Layout>} />
+        <Route path="/register" element={<Layout><Register /></Layout>} />
+        <Route path="/login" element={<Layout><Login /></Layout>} />
+        <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
+        <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
+        <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
+    
         {/* Protected Routes */}
-        {/* {user && user.role !== null ? (
+        {user && user.role !== null ? (
           <>
-            <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Navigate to="/" />} />
-            <Route path="/report-management" element={isStaff() ? <ReportManagement /> : <Navigate to="/" />} />
-            <Route path="/manage" element={isStaff() ? <ManageItems /> : <Navigate to="/" />} />
+            <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
+            <Route path="/report-management" element={<ProtectedLayout><ReportManagement /></ProtectedLayout>} />
+            <Route path="/manage" element={<ProtectedLayout><ManageItems /></ProtectedLayout>} />
+            <Route path="/profile" element={<ProtectedLayout><ProfileView /></ProtectedLayout>} />
           </>
         ) : (
           <Route path="*" element={<Navigate to="/" />} />
-        )} */}
+        )}
 
-        {/* Routes with Header */}
-        {/* <Route path="*" element={<WithHeader />} /> */}
-        <Route path="*" element={<NotFound />} /> {/* Catch all unmatched routes */}
+        {/* Catch all unmatched routes */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
-      <Footer />
     </Router>
   );
 }
 
-function WithHeader() {
+// Layout for public routes
+function Layout({ children }) {
   return (
     <>
-      <main>
-        <Routes>
-          <Route path="/profile" element={<ProfileView />} />
-        </Routes>
-      </main>
+      <Header />
+      <main>{children}</main>
+      <Footer />
+    </>
+  );
+}
+
+// Layout for protected routes
+function ProtectedLayout({ children }) {
+  return (
+    <>
+      <Sidebar />
+      <main>{children}</main>
     </>
   );
 }
