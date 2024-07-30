@@ -9,6 +9,8 @@ import ProfileView from './pages/ProfileView.jsx';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
 import PasswordResetForm from "./components/PasswordResetForm.jsx"; // Import PasswordResetForm component
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
+
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -31,6 +33,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+
         {/* Conditional routing based on user existence and role */}
         {user && user.role !==  null ? (
           <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Navigate to="/" />} />
