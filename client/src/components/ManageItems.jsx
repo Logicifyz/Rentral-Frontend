@@ -327,7 +327,7 @@ const ManageItems = () => {
         </div>
       )}
 
-      <h2 className="text-xl font-bold mb-4 text-center">Search Items</h2>
+      {/* <h2 className="text-xl font-bold mb-4 text-center">Search Items</h2>
       <input
         type="text"
         placeholder="Search by name"
@@ -351,7 +351,7 @@ const ManageItems = () => {
         ) : (
           <p className="text-left">No items available</p>
         )}
-      </div>
+      </div> */}
 
       {showErrorModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
