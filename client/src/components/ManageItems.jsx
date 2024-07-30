@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ItemCard from './ItemCard';
+import useUserStore from '../components/userStore'; // Import user store
 
 const ManageItems = () => {
   const [items, setItems] = useState([]);
@@ -22,6 +23,8 @@ const ManageItems = () => {
   const [loading, setLoading] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
 
+  const user = useUserStore((state) => state.user); // Get logged-in user
+
   useEffect(() => {
     fetchItems();
   }, []);
@@ -29,7 +32,9 @@ const ManageItems = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('http://localhost:3001/items');
+      const response = await axios.get('http://localhost:3001/items/user', {
+        headers: { Authorization: `Bearer ${user.token}` } // Include the token in the headers
+      });
       const itemsWithBase64Images = response.data.map(item => {
         if (item.image) {
           const base64String = btoa(
@@ -53,7 +58,7 @@ const ManageItems = () => {
       setShowErrorModal(true);
       return;
     }
-
+  
     const formData = new FormData();
     formData.append('name', name);
     formData.append('description', description);
@@ -62,12 +67,13 @@ const ManageItems = () => {
     formData.append('community', community);
     formData.append('condition', condition);
     formData.append('image', image);
-
+  
     setLoading(true);
     try {
       await axios.post('http://localhost:3001/items', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${user.token}` // Include the token in the headers
         }
       });
       resetForm();
@@ -82,6 +88,7 @@ const ManageItems = () => {
       setLoading(false);
     }
   };
+  
 
   const updateItem = async () => {
     if (!name || !description || !price || !category || !community || !condition) {
@@ -89,7 +96,7 @@ const ManageItems = () => {
       setShowErrorModal(true);
       return;
     }
-
+  
     const formData = new FormData();
     formData.append('name', name);
     formData.append('description', description);
@@ -102,12 +109,13 @@ const ManageItems = () => {
     } else if (currentImage) {
       formData.append('image', dataURLtoBlob(`data:image/jpeg;base64,${currentImage}`));
     }
-
+  
     setLoading(true);
     try {
       await axios.patch(`http://localhost:3001/items/${editingItemId}`, formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${user.token}` // Include the token in the headers
         }
       });
       resetForm();
@@ -122,15 +130,18 @@ const ManageItems = () => {
       setLoading(false);
     }
   };
+  
 
   const deleteItem = async () => {
     if (!itemToDelete) {
       return;
     }
-
+  
     setLoading(true);
     try {
-      await axios.delete(`http://localhost:3001/items/${itemToDelete}`);
+      await axios.delete(`http://localhost:3001/items/${itemToDelete}`, {
+        headers: { Authorization: `Bearer ${user.token}` } // Include the token in the headers
+      });
       fetchItems(); // Refresh items list
       setSuccessMessage('Item deleted successfully!');
       setShowSuccessModal(true);
@@ -144,6 +155,7 @@ const ManageItems = () => {
       setItemToDelete(null);
     }
   };
+  
 
   const confirmDeleteItem = (id) => {
     if (id === editingItemId) {

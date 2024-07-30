@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ItemCard from './ItemCard';
 import ReportModal from './ReportModal';
+import useUserStore from '../components/userStore'; // Import the user store
 
 const ItemList = () => {
   const [items, setItems] = useState([]);
@@ -18,6 +19,9 @@ const ItemList = () => {
   const [reportListingId, setReportListingId] = useState(null);
 
   const location = useLocation();
+  const navigate = useNavigate();
+  const user = useUserStore((state) => state.user); // Get logged-in user
+  const setUser = useUserStore((state) => state.setUser); // Get function to set user in store
 
   useEffect(() => {
     fetchItems();
@@ -34,17 +38,23 @@ const ItemList = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('http://localhost:3001/items');
-      const itemsWithBase64Images = response.data.map(item => {
-        if (item.image) {
-          const base64String = btoa(
-            new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
-          );
-          return { ...item, image: base64String };
-        }
-        return item;
-      });
-      setItems(itemsWithBase64Images);
+      const response = await axios.get('http://localhost:3001/items/all');
+
+      if (response.data && Array.isArray(response.data)) {
+        const itemsWithBase64Images = response.data.map(item => {
+          if (item.image) {
+            const base64String = btoa(
+              new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+            );
+            return { ...item, image: base64String };
+          }
+          return item;
+        });
+        setItems(itemsWithBase64Images);
+      } else {
+        console.error('Response data is not an array:', response.data);
+        throw new Error('Invalid response format');
+      }
     } catch (error) {
       console.error('Error fetching items:', error);
       setErrorMessage('Error fetching items!');
@@ -96,52 +106,51 @@ const ItemList = () => {
       />
 
       <div className="flex flex-wrap gap-4 mb-4">
-        <div className="flex items-end space-x-4 w-full md:w-auto">
-          <div className="flex flex-col w-48">
-            <label className="block mb-2">Filter by Price</label>
-            <select
-              value={priceOrder}
-              onChange={(e) => setPriceOrder(e.target.value)}
-              className="border rounded p-2 w-full mb-2"
-            >
-              <option value="">Select Order</option>
-              <option value="lowToHigh">Low to High</option>
-              <option value="highToLow">High to Low</option>
-            </select>
-          </div>
-          <div className="flex flex-col w-56">
-            <label className="block mb-2">Price Range</label>
-            <div className="flex space-x-2">
-              <div className="relative w-full">
-                <span className="absolute left-2 top-2 text-gray-500">$</span>
-                <input
-                  type="number"
-                  min="0"
-                  max="999999999999"
-                  placeholder="min"
-                  value={priceRange[0]}
-                  onChange={(e) => handlePriceRangeChange(0, e.target.value)}
-                  className="border rounded pl-6 p-2 w-full"
-                />
-              </div>
-              <span className="self-center">-</span>
-              <div className="relative w-full">
-                <span className="absolute left-2 top-2 text-gray-500">$</span>
-                <input
-                  type="number"
-                  min="0"
-                  max="999999999999"
-                  placeholder="max"
-                  value={priceRange[1]}
-                  onChange={(e) => handlePriceRangeChange(1, e.target.value)}
-                  className="border rounded pl-6 p-2 w-full"
-                />
-              </div>
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Filter by Price</label>
+          <select
+            value={priceOrder}
+            onChange={(e) => setPriceOrder(e.target.value)}
+            className="border rounded p-2 w-full mb-2"
+          >
+            <option value="">Select Order</option>
+            <option value="lowToHigh">Low to High</option>
+            <option value="highToLow">High to Low</option>
+          </select>
+        </div>
+        
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Price Range</label>
+          <div className="flex space-x-2">
+            <div className="relative w-full">
+              <span className="absolute left-2 top-2 text-gray-500">$</span>
+              <input
+                type="number"
+                min="0"
+                max="999999999999"
+                placeholder="min"
+                value={priceRange[0]}
+                onChange={(e) => handlePriceRangeChange(0, e.target.value)}
+                className="border rounded pl-6 p-2 w-full"
+              />
+            </div>
+            <span className="self-center">-</span>
+            <div className="relative w-full">
+              <span className="absolute left-2 top-2 text-gray-500">$</span>
+              <input
+                type="number"
+                min="0"
+                max="999999999999"
+                placeholder="max"
+                value={priceRange[1]}
+                onChange={(e) => handlePriceRangeChange(1, e.target.value)}
+                className="border rounded pl-6 p-2 w-full"
+              />
             </div>
           </div>
         </div>
-
-        <div className="flex flex-col flex-1 w-48">
+        
+        <div className="flex flex-col w-60">
           <label className="block mb-2">Filter by Location</label>
           <select
             value={locationFilter}
@@ -157,7 +166,8 @@ const ItemList = () => {
             <option value="Yishun">Yishun</option>
           </select>
         </div>
-        <div className="flex flex-col flex-1 w-48">
+        
+        <div className="flex flex-col w-60">
           <label className="block mb-2">Filter by Condition</label>
           <select
             value={conditionFilter}
@@ -172,7 +182,7 @@ const ItemList = () => {
           </select>
         </div>
 
-        <div className="flex flex-col flex-1 w-48">
+        <div className="flex flex-col w-60">
           <label className="block mb-2">Filter by Category</label>
           <select
             value={categoryFilter}
@@ -180,9 +190,10 @@ const ItemList = () => {
             className="border rounded p-2 w-full"
           >
             <option value="">Select Category</option>
-            <option value="Devices">Devices</option>
-            <option value="Gaming">Gaming</option>
-            <option value="Mobility">Mobility</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Books">Books</option>
             <option value="Cooking appliance">Cooking appliance</option>
             <option value="Home appliances">Home appliances</option>
             <option value="Utility Tools">Utility Tools</option>

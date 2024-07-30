@@ -11,12 +11,14 @@ const ItemDetails = () => {
       try {
         const response = await axios.get(`http://localhost:3001/items/${listing_id}`);
         const itemData = response.data;
+
         if (itemData.image) {
           const base64String = btoa(
             new Uint8Array(itemData.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
           );
           itemData.image = base64String;
         }
+
         setItem(itemData);
       } catch (error) {
         console.error('Error fetching item:', error);
@@ -51,7 +53,7 @@ const ItemDetails = () => {
     <div className="container mx-auto p-4">
       <div className="bg-white shadow-md rounded-lg p-6">
         <div className="mb-4">
-          {renderImage(item.image)}
+          {item.image ? renderImage(item.image) : <div>No image available</div>}
         </div>
         <div className="mb-4">
           <h1 className="text-2xl font-bold mb-2">{item.name}</h1>
