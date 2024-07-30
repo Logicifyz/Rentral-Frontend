@@ -1,4 +1,3 @@
-// components/PasswordResetForm.jsx
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -10,6 +9,7 @@ const PasswordResetForm = () => {
   const navigate = useNavigate();
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [tokenError, setTokenError] = useState(''); // State for token error
   const newPassword = watch("newPassword", "");
 
   const onSubmit = async (data) => {
@@ -21,7 +21,15 @@ const PasswordResetForm = () => {
       alert('Password reset successfully.');
       navigate('/login');
     } catch (error) {
-      setError('newPassword', { type: 'manual', message: 'Failed to reset password.' });
+      if (error.response && error.response.data) {
+        if (error.response.data.message === 'Invalid or expired reset token') {
+          setTokenError('Invalid or expired reset token. Please request a new password reset.');
+        } else {
+          setTokenError('Failed to reset password. Please try again.');
+        }
+      } else {
+        setTokenError('An unexpected error occurred. Please try again.');
+      }
     }
   };
 
@@ -60,6 +68,9 @@ const PasswordResetForm = () => {
               {errors.confirmPassword && <p className="absolute text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
             </div>
           </div>
+          {tokenError && (
+            <p className="text-sm text-red-600 mt-1">{tokenError}</p>
+          )}
           <div className="flex space-x-4">
             <button type="submit" className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#275B3A] focus:outline-none">
               Reset Password
