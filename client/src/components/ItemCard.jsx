@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const ItemCard = ({ item, onEdit, onDelete, showActions, onReport }) => {
+const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, showReport }) => {
   const renderImage = (base64String) => {
     return `data:image/jpeg;base64,${base64String}`;
   };
@@ -21,7 +21,11 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport }) => {
         <div>
           <h2 className="text-lg font-semibold">{item.name}</h2>
           <p className="font-bold">${item.price}</p>
-          <button onClick={() => onReport(item.listing_id)} className="text-red-500 text-2xl">!!</button>
+          {showReport && (
+            <button onClick={() => onReport(item.listing_id)} className="text-red-500 text-2xl">
+              !!
+            </button>
+          )}
         </div>
         {showActions && (
           <div className="mt-2 flex justify-between">

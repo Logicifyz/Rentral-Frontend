@@ -208,6 +208,7 @@ const ItemList = () => {
               key={item.listing_id}
               item={item}
               showActions={false}
+              showReport={true}
               onReport={(listingId) => setReportListingId(listingId)}
             />
           ))
