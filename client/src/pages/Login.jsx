@@ -8,7 +8,6 @@ import VerificationPanel from '../components/VerificationPanel'; // Import the V
 import SendPasswordResetEmail from '../components/SendPasswordResetEmail'; // Import the SendPasswordResetEmail component
 
 const Login = () => {
-  // Initialize react-hook-form for form handling
   const { register, handleSubmit, formState: { errors }, setError } = useForm();
   const navigate = useNavigate();
   const setUser = useUserStore((state) => state.setUser);
@@ -18,8 +17,6 @@ const Login = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [generalError, setGeneralError] = useState(null);
 
-
-  // Define the validation schema using Joi
   const LoginSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
       'string.email': 'Email must be a valid email address.',
@@ -31,23 +28,18 @@ const Login = () => {
     }),
   });
 
-  // Handle form submission
   const onSubmit = async (data) => {
     try {
-      // Validate the data against the Joi schema
       data = await LoginSchema.validateAsync(data, { abortEarly: false });
 
-      // Make an API request to the login endpoint
-      const response = await axios.post('http://localhost:3001/api/users/login', data, {
+      const response = await axios.post('http://localhost:3001/api/login', data, {
         headers: {
           'Content-Type': 'application/json'
         }
       });
 
-      // Destructure the response data
       const { token, user: user_info } = response.data;
 
-      // Create a user object with the received data
       const loggedInUser = {
         token,
         userID: user_info.userID,
@@ -115,7 +107,7 @@ const Login = () => {
               <label htmlFor="email" className="sr-only">Email address</label>
               <input
                 id="email"
-                {...register('email', { required: 'Email is required.' })} // Register input with react-hook-form
+                {...register('email', { required: 'Email is required.' })}
                 type="email"
                 className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
                 placeholder="Enter your email"
@@ -126,15 +118,15 @@ const Login = () => {
               <label htmlFor="password" className="sr-only">Password</label>
               <input
                 id="password"
-                {...register('password', { required: 'Password is required.' })} // Register input with react-hook-form
-                type={passwordVisible ? "text" : "password"} // Toggle password visibility
+                {...register('password', { required: 'Password is required.' })}
+                type={passwordVisible ? "text" : "password"}
                 className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
                 placeholder="Enter your password"
               />
               <button
                 type="button"
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
-                onClick={() => setPasswordVisible(!passwordVisible)} // Toggle password visibility
+                onClick={() => setPasswordVisible(!passwordVisible)}
               >
                 <img
                   src={passwordVisible ? '/show.png' : '/hide.png'}
@@ -145,10 +137,10 @@ const Login = () => {
               {errors.password && <p className="absolute text-sm text-red-600 mt-1">{errors.password.message}</p>}
             </div>
           </div>
-
+          
           {/* General error message section */}
           {generalError && <p className="text-sm text-red-600 mt-4">{generalError}</p>}
-
+  
           <div className="flex items-center justify-between">
             <div className="text-sm">
               <button
@@ -165,7 +157,7 @@ const Login = () => {
               </Link>
             </div>
           </div>
-
+  
           <div className="flex space-x-4">
             <button
               type="submit"
@@ -175,9 +167,7 @@ const Login = () => {
             </button>
             <button
               type="button"
-
               onClick={() => navigate('/')}
-
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gray-400 focus:outline-none"
             >
               Cancel
