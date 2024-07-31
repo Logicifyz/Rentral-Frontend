@@ -3,7 +3,6 @@ import axios from 'axios';
 import ItemCard from './ItemCard';
 import EditItemModal from './EditItemModal';
 import useUserStore from '../components/userStore'; // Import user store
-
 const ProfileViewListings = () => {
   const [items, setItems] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
