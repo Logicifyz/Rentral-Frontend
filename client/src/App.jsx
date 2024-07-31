@@ -35,13 +35,13 @@ function App() {
         <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
-    
+        <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         {/* Protected Routes */}
         {user && user.role !== null ? (
           <>
             <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
             <Route path="/report-management" element={<ProtectedLayout><ReportManagement /></ProtectedLayout>} />
-            <Route path="/manage" element={<ProtectedLayout><ManageItems /></ProtectedLayout>} />
+            
             <Route path="/profile" element={<ProtectedLayout><ProfileView /></ProtectedLayout>} />
           </>
         ) : (

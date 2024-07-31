@@ -20,6 +20,8 @@ const ItemDetails = () => {
         }
 
         setItem(itemData);
+        console.log(itemData)
+        console.log(item)
       } catch (error) {
         console.error('Error fetching item:', error);
       }

@@ -18,9 +18,9 @@ const StaffOnly = () => {
   };
 
   return (
-    <div>
+    <div className="flex">
       <Sidebar setView={setView} />
-      <div className="w-2/3 p-4">
+      <div className="w-2/3 p-4 ml-64">
         {renderView()}
       </div>
     </div>
