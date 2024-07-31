@@ -1,17 +1,28 @@
 // App.jsx
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import Header from "./components/Header.jsx";
-import Register from "./pages/Register.jsx";
-import Login from "./pages/Login.jsx";
-import Staffonly from "./pages/Staffonly.jsx"; // Adjust filename as needed
-import ProfileView from './pages/ProfileView.jsx';
+
+
+
+import "./App.css";
+import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import Staffonly from "./pages/Staffonly"; // Adjust filename as needed
+import ProfileView from './pages/ProfileView';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
+import PasswordResetForm from "./components/PasswordResetForm";
+import Header from "./components/Header";
+import ReportManagement from './components/ReportManagement';
+import Home from './components/Home'; // Import a default Home component
+import NotFound from "./components/NotFound";
+import Footer from "./components/Footer";
+import Sidebar from "./components/StaffSideBar";
+import ItemList from './components/ItemList';
+import ManageItems from './components/ManageItems';
+import ItemDetails from './components/ItemDetail';
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
-import PasswordResetForm from "./components/PasswordResetForm.jsx"; // Import PasswordResetForm component
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
-
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -24,38 +35,68 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Routes with Header */}
-        <Route path="*" element={<WithHeader />}>
-          {/* Add more routes here */}
-        </Route>
 
-        {/* Routes without Header */}
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
+        {/* Public Routes */}
+        <Route path="/" element={<Layout><Home /></Layout>} />
+        <Route path="/register" element={<Layout><Register /></Layout>} />
+        <Route path="/login" element={<Layout><Login /></Layout>} />
+        <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
+        <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
+        <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
+        <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
-
-        {/* Conditional routing based on user existence and role */}
-        {user && user.role !==  null ? (
-          <Route path="/staffonly" element={isStaff() ? <Staffonly /> : <Navigate to="/" />} />
+        {/* Protected Routes */}
+        {user ? (
+          isStaff() ? (
+            <>
+              {/* Staff-only Routes */}
+              <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
+              {/* Redirect non-staff users to NotFound */}
+              <Route path="/profile" element={<Navigate to="/notfound" />} />
+            </>
+          ) : (
+            <>
+              {/* Non-staff Routes */}
+              <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
+              {/* Redirect staff users to NotFound */}
+              <Route path="/staffonly" element={<Navigate to="/" />} />
+            </>
+          )
         ) : (
-          <Route path="*" element={<Navigate to="/" />} /> // Redirect to home page if user or role is null
+          <>
+            {/* Redirect unauthorized users to the Home page */}
+            <Route path="/profile" element={<Navigate to="/" />} />
+            <Route path="/staffonly" element={<Navigate to="/" />} />
+          </>
         )}
+
+        {/* Catch all unmatched routes */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );
 }
 
-function WithHeader() {
+// Layout for public routes
+function Layout({ children }) {
   return (
     <>
       <Header />
-      <main>
-        <Routes>
-          <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
-        </Routes>
-      </main>
+
+      <main>{children}</main>
+      <Footer />
+    </>
+  );
+}
+
+// Layout for protected routes
+function ProtectedLayout({ children }) {
+  return (
+    <>
+      <Sidebar />
+      <main>{children}</main>
     </>
   );
 }

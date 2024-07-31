@@ -77,3 +77,4 @@ const VerificationPanel = ({ userId }) => {
 };
 
 export default VerificationPanel;
+
