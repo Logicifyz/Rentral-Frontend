@@ -1,10 +1,23 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import useUserStore from '../components/userStore'; // Import user store
 
 const ReportModal = ({ isOpen, onClose, listingId }) => {
-  const [newReport, setNewReport] = useState({ listingId: '', userId: '', reason: '', description: '' });
+  const [newReport, setNewReport] = useState({ listingId: '', userID: '', reason: '', description: '' });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  
+  const user = useUserStore((state) => state.user); // Get logged-in user
+
+  // Set the userID in newReport state when the user object changes
+  React.useEffect(() => {
+    if (user) {
+      setNewReport((prevReport) => ({
+        ...prevReport,
+        userID: user.userID
+      }));
+    }
+  }, [user]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -16,23 +29,15 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
     setMessage('');
 
     // Input validation
-    if (!Number.isInteger(Number(newReport.listingId))) {
-      setError('Listing ID must be an integer.');
-      return;
-    }
-    if (!newReport.userId.trim()) {
-      setError('User ID is required.');
-      return;
-    }
-    if (!newReport.reason.trim()) {
-      setError('Reason is required.');
+    if (!newReport.reason || !newReport.description) {
+      setError('Reason and Description are required.');
       return;
     }
 
     try {
       const response = await axios.post('http://localhost:3001/report', { ...newReport, listingId });
       setMessage('Report Submitted!');
-      setNewReport({ listingId: '', userId: '', reason: '', description: '' });
+      setNewReport({ listingId: '', userID: user.userID, reason: '', description: '' });
       setTimeout(() => {
         onClose();
         setMessage('');
@@ -55,14 +60,6 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
         <h2 className="text-2xl font-semibold mb-4">Submit a Report</h2>
         {error && <p className="mb-4 text-red-500">{error}</p>}
         <p className="mt-6 text-base leading-7 text-gray-600">Why are you reporting this listing?</p>
-        <input
-          type="text"
-          name="userId"
-          value={newReport.userId}
-          onChange={handleInputChange}
-          placeholder="User ID"
-          className="mb-4 p-2 border border-gray-200 rounded w-full"
-        />
         <div className="mb-4">
           <label className="block text-gray-600 text-sm font-semibold mb-2">Reason</label>
           <select

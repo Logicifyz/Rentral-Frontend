@@ -37,15 +37,28 @@ function App() {
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         {/* Protected Routes */}
-        {user && user.role !== null ? (
-          <>
-            <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
-            <Route path="/report-management" element={<ProtectedLayout><ReportManagement /></ProtectedLayout>} />
-            
-            <Route path="/profile" element={<ProtectedLayout><ProfileView /></ProtectedLayout>} />
-          </>
+        {user ? (
+          isStaff() ? (
+            <>
+              {/* Staff-only Routes */}
+              <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
+              {/* Redirect non-staff users to NotFound */}
+              <Route path="/profile" element={<Navigate to="/notfound" />} />
+            </>
+          ) : (
+            <>
+              {/* Non-staff Routes */}
+              <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
+              {/* Redirect staff users to NotFound */}
+              <Route path="/staffonly" element={<Navigate to="/" />} />
+            </>
+          )
         ) : (
-          <Route path="*" element={<Navigate to="/" />} />
+          <>
+            {/* Redirect unauthorized users to the Home page */}
+            <Route path="/profile" element={<Navigate to="/" />} />
+            <Route path="/staffonly" element={<Navigate to="/" />} />
+          </>
         )}
 
         {/* Catch all unmatched routes */}

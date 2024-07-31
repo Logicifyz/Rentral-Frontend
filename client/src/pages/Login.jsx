@@ -56,7 +56,7 @@ const Login = () => {
       console.log('User:', loggedInUser);
       console.log("user verified:", loggedInUser.verified)
       if (loggedInUser.verified) {
-        navigate('/dashboard'); // Redirect to dashboard if verified
+        navigate('/staffonly'); // Redirect to dashboard if verified
       }
       if (!loggedInUser.verified) {
         setUserId(loggedInUser.id); // Save user ID for verification

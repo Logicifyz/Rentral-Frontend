@@ -12,14 +12,7 @@ const Sidebar = ({ setView }) => {
     <div className="bg-gray-100 h-screen w-64 fixed left-0 top-0 overflow-y-auto">
       <div className="bg-white h-16 border-b border-gray-200 flex items-center px-4">
         <img src="Rentral.png" className="h-8 w-auto" alt="Rentral Logo" />
-        <div className="ml-auto flex items-center space-x-3">
-          <img
-            src="https://i.pinimg.com/originals/90/d1/ac/90d1ac48711f63c6a290238c8382632f.jpg"
-            className="w-9 h-9 rounded-full bg-gray-300"
-            alt="Staff Avatar"
-          />
-          <p className="font-semibold text-sm ">Hello, Staff!</p>
-        </div>
+      
       </div>
       <div className="px-4 py-5">
         <div>
@@ -34,6 +27,7 @@ const Sidebar = ({ setView }) => {
               activeButton === "gallery" ? { color: "#275B3A" } : {}
             }
           >
+            <span className="justify-center items-center flex cursor-pointer">
             <svg
               className="w-5 h-5 mr-4"
               xmlns="http://www.w3.org/2000/svg"
@@ -45,10 +39,11 @@ const Sidebar = ({ setView }) => {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="2"
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+
               />
             </svg>
-            Dashboard
+            </span>
+            <span className='cursor-pointer'>DashBoard</span>
           </a>
           <a
             onClick={() => handleButtonClick("reportmanagement")}
@@ -61,7 +56,7 @@ const Sidebar = ({ setView }) => {
               activeButton === "reportmanagement" ? { color: "#275B3A" } : {}
             }
           >
-            <span className="justify-center items-center flex">
+            <span className="justify-center items-center flex cursor-pointer">
               <svg
                 className="flex-shrink-0 w-5 h-5 mr-4"
                 xmlns="http://www.w3.org/2000/svg"
@@ -70,14 +65,15 @@ const Sidebar = ({ setView }) => {
                 stroke="currentColor"
                 strokeWidth="2"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                />
+                 <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+
+              />
               </svg>
             </span>
-            <span>Reports</span>
+            <span className='cursor-pointer'>Reports</span>
           </a>
         </div>
         <div className="mt-8">

@@ -19,7 +19,7 @@ const VerificationPanel = ({ userId }) => {
 
             if (response.status === 200) {
                 setMessage(response.data.message);
-                navigate('/dashboard'); // Redirect to dashboard after successful verification
+                navigate('/staffonly'); // Redirect to dashboard after successful verification
             } else {
                 throw new Error(response.data.message);
             }

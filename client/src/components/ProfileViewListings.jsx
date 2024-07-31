@@ -25,7 +25,7 @@ const ProfileViewListings = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('http://localhost:3001/items/all', {
+      const response = await axios.get('http://localhost:3001/items/user', {
         headers: { Authorization: `Bearer ${user.token}` } // Include the token in the headers
       });
       const itemsWithBase64Images = response.data.map(item => {
