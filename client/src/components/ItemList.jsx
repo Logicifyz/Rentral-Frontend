@@ -39,17 +39,20 @@ const ItemList = () => {
     setLoading(true);
     try {
       const response = await axios.get('http://localhost:3001/items/all');
-
+  
       if (response.data && Array.isArray(response.data)) {
-        const itemsWithBase64Images = response.data.map(item => {
-          if (item.image) {
-            const base64String = btoa(
-              new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
-            );
-            return { ...item, image: base64String };
-          }
-          return item;
-        });
+        const itemsWithBase64Images = response.data
+          .filter(item => item.userID !== user.userID) // Exclude the current user's items
+          .map(item => {
+            if (item.image) {
+              const base64String = btoa(
+                new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+              );
+              return { ...item, image: base64String };
+            }
+            return item;
+          });
+  
         setItems(itemsWithBase64Images);
       } else {
         console.error('Response data is not an array:', response.data);
@@ -63,6 +66,7 @@ const ItemList = () => {
       setLoading(false);
     }
   };
+  
 
   const handlePriceRangeChange = (index, value) => {
     const newRange = [...priceRange];
