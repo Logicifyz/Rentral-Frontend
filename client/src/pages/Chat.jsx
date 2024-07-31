@@ -166,15 +166,20 @@ const Chat = () => {
   // Function to update a message
   const updateMessage = async (messageId, newText) => {
     try {
-      await axios.put(
+      const response = await axios.put(
         `http://localhost:3001/api/messages/${messageId}`,
         { content: newText },
         {
           headers: { Authorization: `Bearer ${user.token}` }, // Authenticate API request with token
         }
       );
+      const updatedMessage = response.data.updatedMessage;
+
       setEditingMessageId(null); // Clear editing state
       setEditingText(''); // Clear input field
+
+      // Emit update message via WebSocket
+      socketRef.current.emit('update_message', updatedMessage);
     } catch (error) {
       console.error('Error updating message:', error); // Log error if update fails
     }
@@ -190,9 +195,9 @@ const Chat = () => {
   };
 
   // Function to start editing a message
-  const startEditingMessage = (message) => {
-    setEditingMessageId(message.id); // Set the ID of the message being edited
-    setEditingText(message.content); // Set the text of the message being edited
+  const startEditingMessage = (messageId, messageContent) => {
+    setEditingMessageId(messageId); // Set the ID of the message being edited
+    setEditingText(messageContent); // Set the text of the message being edited
   };
 
   // Function to handle text change in editing input
@@ -207,45 +212,114 @@ const Chat = () => {
     }
   };
 
+  const [contextMenu, setContextMenu] = useState({
+    visible: false,
+    x: 0,
+    y: 0,
+    messageId: null,
+    isSender: false,
+    messageContent: ''
+  });
+
+  useEffect(() => {
+    const handleClick = () => {
+      setContextMenu({ ...contextMenu, visible: false });
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => {
+      document.removeEventListener('click', handleClick);
+    };
+  }, [contextMenu]);
+
   return (
-    <div className="flex h-screen">
-      <div className="w-1/3 bg-gray-200 p-4 overflow-y-auto">
-        <h2 className="text-2xl font-bold mb-4">Chats</h2>
+    <div className="flex h-screen bg-gray-100">
+      <div className="w-1/4 bg-white p-4 overflow-y-auto">
+        <h2 className="text-2xl font-bold mb-4">Chat</h2>
+        <div className="relative mb-4">
+          <input
+            type="text"
+            placeholder="Search"
+            className="w-full p-2 border rounded"
+          />
+          <span className="absolute top-2 right-2 text-gray-400">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M8 4a6 6 0 100 12 6 6 0 000-12zM2 8a6 6 0 1110.29 3.71l4.32 4.32a1 1 0 11-1.42 1.42l-4.32-4.32A6 6 0 012 8z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </span>
+        </div>
         {chats.map((chat, index) => (
           <div
             key={chat.room_id || index}
-            className={classNames('p-4 mb-4 cursor-pointer', {
+            className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
               'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
               'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
             })}
             onClick={() => handleSelectChat(chat)}
           >
-            <h3 className="text-lg font-semibold">{chat.receiver?.username || 'Unknown'}</h3>
-            <p className="text-sm">{renderLatestMessage(chat)}</p>
-            <p className="text-xs text-gray-500">
-              {chat.messages && chat.messages.length > 0
-                ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'PPpp')
-                : ''}
-            </p>
+            <img src={chat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+            <div>
+              <h3 className="text-lg font-semibold">{chat.receiver?.username || 'Unknown'}</h3>
+              <p className="text-sm">{renderLatestMessage(chat)}</p>
+              <p className="text-xs text-gray-500">
+                {chat.messages && chat.messages.length > 0
+                  ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
+                  : ''}
+              </p>
+            </div>
             {chat.unread_count > 0 && (
-              <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs absolute top-0 right-0">
+              <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
                 {chat.unread_count}
               </span>
             )}
           </div>
         ))}
       </div>
-      <div className="w-2/3 bg-white p-4 flex flex-col h-full">
+      <div className="w-3/4 p-4 flex flex-col bg-white">
         {selectedChat ? (
           <>
-            <div className="flex-grow overflow-y-auto">
+            <div className="flex items-center mb-4">
+              <img src={selectedChat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+              <div>
+                <h2 className="text-xl font-bold">{selectedChat.receiver?.username}</h2>
+                <p className="text-sm text-gray-500">Online 3 hours ago</p>
+              </div>
+              <div className="ml-auto flex items-center">
+                <img src="https://via.placeholder.com/100" alt="Item" className="w-12 h-12 rounded-full mr-4" />
+                <div>
+                  <h3 className="text-lg font-bold">Air Fryer</h3>
+                  <p className="text-sm text-gray-500">$15 / Day</p>
+                </div>
+              </div>
+            </div>
+            <div className="flex-grow overflow-y-auto p-4 border rounded relative">
               {(selectedChat.messages || []).map((message, index) => (
                 <div
                   key={message.id || index}
-                  className={classNames('p-2 my-2 rounded-md break-words', {
-                    'bg-blue-100 self-end': message.sender_id === user.userID,
-                    'bg-gray-100 self-start': message.sender_id !== user.userID,
+                  className={classNames('p-2 my-2 rounded-md break-words max-w-xs relative', {
+                    'bg-green-200 ml-auto': message.sender_id === user.userID,
+                    'bg-gray-200 mr-auto': message.sender_id !== user.userID,
                   })}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setContextMenu({
+                      visible: true,
+                      x: e.pageX,
+                      y: e.pageY,
+                      messageId: message.id,
+                      isSender: message.sender_id === user.userID,
+                      messageContent: message.content,
+                    });
+                  }}
                 >
                   {editingMessageId === message.id ? (
                     <>
@@ -253,7 +327,7 @@ const Chat = () => {
                         type="text"
                         value={editingText}
                         onChange={handleEditingTextChange}
-                        className="p-1 border rounded"
+                        className="p-1 border rounded w-full"
                       />
                       <button
                         onClick={handleUpdateMessage}
@@ -270,26 +344,10 @@ const Chat = () => {
                     </>
                   ) : (
                     <>
-                      <p className="text-sm">{message.content}</p>
+                      <p className="text-sm whitespace-pre-line">{message.content}</p>
                       <p className="text-xs text-gray-500">
                         {message.createdAt ? format(new Date(message.createdAt), 'PPpp') : ''}
                       </p>
-                      {message.sender_id === user.userID && (
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={() => deleteMessage(message.id)}
-                            className="text-red-500 text-xs"
-                          >
-                            Delete
-                          </button>
-                          <button
-                            onClick={() => startEditingMessage(message)}
-                            className="text-blue-500 text-xs"
-                          >
-                            Edit
-                          </button>
-                        </div>
-                      )}
                     </>
                   )}
                 </div>
@@ -304,7 +362,7 @@ const Chat = () => {
               />
               <button
                 type="submit"
-                className="ml-2 bg-blue-500 text-white px-4 py-2 rounded"
+                className="ml-2 bg-green-500 text-white px-4 py-2 rounded"
               >
                 Send
               </button>
@@ -312,6 +370,30 @@ const Chat = () => {
           </>
         ) : (
           <p className="text-gray-500">Select a chat to start messaging</p>
+        )}
+
+        {contextMenu.visible && (
+          <div
+            className="absolute bg-white border rounded shadow-lg"
+            style={{ top: contextMenu.y, left: contextMenu.x }}
+          >
+            {contextMenu.isSender && (
+              <>
+                <button
+                  onClick={() => startEditingMessage(contextMenu.messageId, contextMenu.messageContent)}
+                  className="block px-4 py-2 text-left w-full text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => deleteMessage(contextMenu.messageId)}
+                  className="block px-4 py-2 text-left w-full text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
         )}
       </div>
     </div>
