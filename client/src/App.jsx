@@ -1,11 +1,12 @@
 // App.jsx
 import React from "react";
 
+
+
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
-import Chat from "./pages/Chat.jsx";
 import Staffonly from "./pages/Staffonly"; // Adjust filename as needed
 import ProfileView from './pages/ProfileView';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
@@ -25,8 +26,9 @@ import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 
 function App() {
-  const user = useUserStore(state => state.user);
+  const user = useUserStore(state => state.user); // Fetch user state from the store
 
+  // Function to check if the user is staff
   const isStaff = () => {
     return user !== null && user.role === 'staff';
   };
@@ -34,7 +36,7 @@ function App() {
   return (
     <Router>
       <Routes>
-    
+
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
@@ -48,7 +50,6 @@ function App() {
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
-         <Route path="/chat" element={<Chat />} />
 
         {/* Protected Routes */}
         {user ? (
