@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ItemCard from './ItemCard';
-import ReportModal from './ReportModal';
+import ReportModal from './ReportModal'; // Import ReportModal
 import useUserStore from '../components/userStore'; // Import the user store
 
 const ItemList = () => {
@@ -108,37 +108,56 @@ const ItemList = () => {
       />
 
       <div className="flex flex-wrap gap-4 mb-4">
-        {/* Filter Controls */}
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Filter by Price</label>
           <select
             value={priceOrder}
             onChange={(e) => setPriceOrder(e.target.value)}
-            className="border rounded p-2"
+            className="border rounded p-2 w-full mb-2"
           >
-            <option value="">Sort by price</option>
-            <option value="lowToHigh">Price: Low to High</option>
-            <option value="highToLow">Price: High to Low</option>
+            <option value="">Select Order</option>
+            <option value="lowToHigh">Low to High</option>
+            <option value="highToLow">High to Low</option>
           </select>
-
-          <input
-            type="number"
-            placeholder="Min price"
-            value={priceRange[0]}
-            onChange={(e) => handlePriceRangeChange(0, e.target.value)}
-            className="border rounded p-2"
-          />
-          <input
-            type="number"
-            placeholder="Max price"
-            value={priceRange[1]}
-            onChange={(e) => handlePriceRangeChange(1, e.target.value)}
-            className="border rounded p-2"
-          />
-
+        </div>
+        
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Price Range</label>
+          <div className="flex space-x-2">
+            <div className="relative w-full">
+              <span className="absolute left-2 top-2 text-gray-500">$</span>
+              <input
+                type="number"
+                min="0"
+                max="999999999999"
+                placeholder="min"
+                value={priceRange[0]}
+                onChange={(e) => handlePriceRangeChange(0, e.target.value)}
+                className="border rounded pl-6 p-2 w-full"
+              />
+            </div>
+            <span className="self-center">-</span>
+            <div className="relative w-full">
+              <span className="absolute left-2 top-2 text-gray-500">$</span>
+              <input
+                type="number"
+                min="0"
+                max="999999999999"
+                placeholder="max"
+                value={priceRange[1]}
+                onChange={(e) => handlePriceRangeChange(1, e.target.value)}
+                className="border rounded pl-6 p-2 w-full"
+              />
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Filter by Location</label>
           <select
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
-            className="border rounded p-2"
+            className="border rounded p-2 w-full"
           >
             <option value="">Select Location</option>
             <option value="Admiralty">Admiralty</option>
@@ -440,11 +459,14 @@ const ItemList = () => {
             <option value="Yuhua East">Yuhua East</option>
             <option value="Yuhua West">Yuhua West</option>
           </select>
-
+        </div>
+        
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Filter by Condition</label>
           <select
             value={conditionFilter}
             onChange={(e) => setConditionFilter(e.target.value)}
-            className="border rounded p-2"
+            className="border rounded p-2 w-full"
           >
             <option value="">Select Condition</option>
             <option value="New">New</option>
@@ -452,16 +474,20 @@ const ItemList = () => {
             <option value="Used">Used</option>
             <option value="Heavily Used">Heavily Used</option>
           </select>
+        </div>
 
+        <div className="flex flex-col w-60">
+          <label className="block mb-2">Filter by Category</label>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="border rounded p-2"
+            className="border rounded p-2 w-full"
           >
             <option value="">Select Category</option>
-            <option value="Devices">Devices</option>
-            <option value="Gaming">Gaming</option>
-            <option value="Mobility">Mobility</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Books">Books</option>
             <option value="Cooking appliance">Cooking appliance</option>
             <option value="Home appliances">Home appliances</option>
             <option value="Utility Tools">Utility Tools</option>
@@ -488,17 +514,24 @@ const ItemList = () => {
         </div>
       )}
 
-      {reportListingId && <ReportModal listingId={reportListingId} onClose={() => setReportListingId(null)} />}
+      {reportListingId && (
+        <ReportModal
+          isOpen={!!reportListingId}
+          onClose={() => setReportListingId(null)}
+          listingId={reportListingId}
+        />
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredItems.length > 0 ? (
           filteredItems.map(item => (
             <ItemCard
-              key={item._id}
+              key={item.listing_id} // Ensure this is unique
               item={item}
-              onReport={() => setReportListingId(item._id)}
-              isLoggedIn={!!user} // Pass user login status to ItemCard
-              showActions={false} // Adjust as needed
+              onReport={() => setReportListingId(item.listing_id)}
+              isLoggedIn={!!user}
+              showActions={false}
+              userId={user ? user.userID : null}
             />
           ))
         ) : (
