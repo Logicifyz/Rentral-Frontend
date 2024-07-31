@@ -3,6 +3,7 @@ import Sidebar from "../components/StaffSideBar";
 import ReportManagement from '../components/ReportManagement';
 import ItemList from '../components/ItemList';
 import ItemDetails from '../components/ItemDetail';
+import UserList from '../components/StaffSideUsersList';
 
 const StaffOnly = () => {
   const [view, setView] = useState('listings');
@@ -16,6 +17,8 @@ const StaffOnly = () => {
         return <ReportManagement />;
       case 'itemDetails':
         return <ItemDetails listing_id={listingId} />;
+      case 'userlist': // Add case for UserList
+        return <UserList />;
       default:
         return <ReportManagement />;
     }

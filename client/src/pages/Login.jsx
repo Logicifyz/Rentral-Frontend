@@ -13,9 +13,9 @@ const Login = () => {
   const setUser = useUserStore((state) => state.setUser);
   const [showVerificationPanel, setShowVerificationPanel] = useState(false);
   const [userId, setUserId] = useState(null);
-  const [showPasswordForgetForm, setShowPasswordForgetForm] = useState(false); // State to toggle password reset form
-  const [passwordVisible, setPasswordVisible] = useState(false); // State to toggle password visibility
-  const [generalError, setGeneralError] = useState(null); // State to store general error messages
+  const [showPasswordForgetForm, setShowPasswordForgetForm] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [generalError, setGeneralError] = useState(null);
 
   const LoginSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
@@ -46,46 +46,50 @@ const Login = () => {
         email: user_info.email,
         name: user_info.username,
         role: user_info.role,
-        verified: user_info.verified
+        verified: user_info.verified,
+        activation: user_info.activation
       };
 
-      setUser(loggedInUser); // Set logged-in user using Zustand
+      setUser(loggedInUser);
 
-      // Optionally, you can store user in localStorage
       localStorage.setItem('user', JSON.stringify(loggedInUser));
-
+      
       console.log('Login successful:', response.data);
       console.log('User:', loggedInUser);
-      console.log("user verified:", loggedInUser.verified)
+
       if (loggedInUser.verified) {
-        navigate('/staffonly'); // Redirect to dashboard if verified
-      }
-      if (!loggedInUser.verified) {
-        setUserId(loggedInUser.id); // Save user ID for verification
-        setShowVerificationPanel(true); // Show verification panel if not verified
-        console.log('User not verified, showing verification panel'); // Debug log
+        navigate('/staffonly');
+      } else {
+        setUserId(loggedInUser.userID);
+        setShowVerificationPanel(true);
+        console.log('User not verified, showing verification panel');
+        console.log('User Activation', loggedInUser.activation)
       }
     } catch (error) {
       setGeneralError(null); // Reset general error message on new submit
+
       if (error.isJoi) {
-        // Handle Joi validation errors
         error.details.forEach(err => {
           setError(err.context.key, { message: err.message });
         });
-      } else if (error.response && error.response.status === 401) {
-        // Handle 401 Unauthorized (Invalid credentials) error
-        setGeneralError('Invalid email or password.');
-      } else if (error.response && error.response.status === 403) {
-        // Handle account locked error (using status code 423 Locked)
-        setGeneralError('Your account is locked. Please try again later.');
       } else if (error.response) {
-        // Handle other server response errors
-        console.error('Server responded with error:', error.response.data);
+        if (error.response.status === 401) {
+          setGeneralError('Invalid email or password.');
+        } else if (error.response.status === 403) {
+          if (error.response.data.message === 'User account has been deactivated') {
+            setGeneralError('Your account has been deactivated.');
+          } else {
+            setGeneralError('Your account is locked. Please try again later.');
+          }
+        } else {
+          setGeneralError('An error occurred. Please try again later.');
+          console.error('Server responded with error:', error.response.data);
+        }
       } else if (error.request) {
-        // Handle no response from server
+        setGeneralError('No response received from the server. Please try again later.');
         console.error('No response received from server:', error.request);
       } else {
-        // Handle other errors
+        setGeneralError('Error setting up request. Please try again later.');
         console.error('Error setting up request:', error.message);
       }
     }
@@ -141,7 +145,7 @@ const Login = () => {
             <div className="text-sm">
               <button
                 type="button"
-                onClick={() => setShowPasswordForgetForm(true)} // Show the password reset form on click
+                onClick={() => setShowPasswordForgetForm(true)}
                 className="font-medium text-red-600 hover:text-red-500"
               >
                 Forgot your password?
@@ -163,7 +167,7 @@ const Login = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/')} // Navigate to the home page on click
+              onClick={() => navigate('/')}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gray-400 focus:outline-none"
             >
               Cancel
@@ -171,7 +175,7 @@ const Login = () => {
           </div>
         </form>
         {showVerificationPanel && <VerificationPanel userId={userId} />}
-        {showPasswordForgetForm && <SendPasswordResetEmail onClose={() => setShowPasswordForgetForm(false)} />} {/* Render the SendPasswordResetEmail component */}
+        {showPasswordForgetForm && <SendPasswordResetEmail onClose={() => setShowPasswordForgetForm(false)} />}
       </div>
     </div>
   );
