@@ -1,9 +1,34 @@
-import React from 'react'
+import React, { useState } from 'react';
+import Sidebar from "../components/StaffSideBar";
+import ReportManagement from '../components/ReportManagement';
+import ItemList from '../components/ItemList';
+import ItemDetails from '../components/ItemDetail';
 
-function staffonly() {
+const StaffOnly = () => {
+  const [view, setView] = useState('listings');
+  const [listingId, setListingId] = useState(null);
+
+  const renderView = () => {
+    switch (view) {
+      case 'gallery':
+        return <ItemList setView={setView} setListingId={setListingId} />;
+      case 'reportmanagement':
+        return <ReportManagement />;
+      case 'itemDetails':
+        return <ItemDetails listing_id={listingId} />;
+      default:
+        return <ReportManagement />;
+    }
+  };
+
   return (
-    <div>staffonly</div>
-  )
-}
+    <div className="flex">
+      <Sidebar setView={setView} />
+      <div className="w-2/3 p-4 ml-64">
+        {renderView()}
+      </div>
+    </div>
+  );
+};
 
-export default staffonly
+export default StaffOnly;

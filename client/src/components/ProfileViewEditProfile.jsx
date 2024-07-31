@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import useUserStore from './userStore'; // Adjust the import according to your project structure
 import Joi from 'joi';
+import ImageUploadPanel from './ImageUploadPanel';
 
 const EditProfile = () => {
   const { register, handleSubmit, formState: { errors }, setError: setFormError } = useForm(); // Rename setError to setFormError or similar
@@ -152,7 +153,7 @@ const EditProfile = () => {
       };  
       // Update the user information in the store
       updateUser(updateUserStore);
-      await fetchProfile(); // Fetch profile again after updating
+      window.location.reload();
     } 
     catch (error) {
       if (error.isJoi) {
@@ -185,6 +186,7 @@ const EditProfile = () => {
       {!isEditing ? (
         <div className="w-full bg-white rounded-lg shadow-lg p-6">
           <h2 className="text-xl font-semibold mb-3">Edit Profile</h2>
+          <ImageUploadPanel />
           <hr className="border-t border-gray-300 mb-4" />
           <div className="flex flex-wrap -mx-4">
             <div className="w-full md:w-1/2 px-4 mb-4">

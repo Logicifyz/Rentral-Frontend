@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import Joi from 'joi';
 import { useNavigate } from 'react-router-dom';
+import tlds from '../components/tlds.json';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -10,14 +11,18 @@ const Register = () => {
     mode: 'onBlur',
     reValidateMode: 'onChange'
   });
+
   const [formErrors, setFormErrors] = useState({}); // State to hold form errors
-  const [serverError, setServerError] = useState(null); // State to hold server error
+  const [serverError, setServerError] = useState(''); // State to hold server error
+  const [passwordVisible, setPasswordVisible] = useState(false); // State to toggle password visibility
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false); // State to toggle confirm password visibility
+
 
   const password = useRef({});
   password.current = watch('password', '');
 
   const registrationSchema = Joi.object({
-    email: Joi.string().email({ tlds: { allow: false } }).required().messages({
+    email: Joi.string().email({ tlds: { allow: tlds } }).required().messages({
       'string.email': 'Email must be a valid email address.',
       'any.required': 'Email is required.'
     }),
@@ -61,7 +66,13 @@ const Register = () => {
       'string.max': 'Phone number must be at most 15 characters long.'
     })
   });
+  const togglePasswordVisibility = () => {
+    setShowNewPassword(prevState => !prevState);
+  };
 
+  const toggleConfirmPasswordVisibility = () => {
+    setShowConfirmPassword(prevState => !prevState);
+  };
   const onSubmit = async (data) => {
     try {
       const formData = { ...data };
@@ -89,27 +100,32 @@ const Register = () => {
       navigate('/login');
     } catch (error) {
       let errorList = {};
+      setServerError(''); // Reset server error on new submission
 
       if (error.isJoi) {
+        // Handle Joi validation errors
         errorList = error.details.reduce((acc, curr) => {
           acc[curr.context.key] = curr.message;
           return acc;
         }, {});
-        console.error('Validation error:', errorList);
         setFormErrors(errorList); // Update state with validation errors
-      } else if (error.response && error.response.status === 409) {
-        setServerError('Email already exists. Please use a different email.'); // Handle specific server error (email already exists)
       } else if (error.response) {
-        console.error('Server responded with error:', error.response.data);
-        setServerError('Email already exists'); // Handle generic server error
+        // Handle server-side errors
+        if (error.response.status === 409) {
+          const errorMessages = error.response.data.message;
+          if (errorMessages === 'Email already exists.') {
+            errorList.email = 'Email already exists.';
+          } else if (errorMessages === 'Username already exists.') {
+            errorList.username = 'Username already exists.';
+          }
+        }
+        setServerError('Server error: ' + (error.response.data.message || 'An unexpected error occurred.'));
       } else if (error.request) {
-        console.error('No response received from server:', error.request);
         setServerError('No response received from server. Please try again later.'); // Handle no response error
       } else {
-        console.error('Error setting up request:', error.message);
         setServerError('An unexpected error occurred. Please try again later.'); // Handle unexpected errors
       }
-
+      console.log("erorrlist:", errorList)
       console.error('Full error object:', error);
     }
   };
@@ -130,7 +146,6 @@ const Register = () => {
               <label htmlFor="email-address" className="block text-sm font-medium text-gray-700">Email address</label>
               <input id="email-address" {...register('email')} type="email" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your email address" />
               {formErrors.email && <p className="text-sm text-red-600 mt-1">{formErrors.email}</p>}
-              {serverError && <p className="text-sm text-red-600 mt-1">{serverError}</p>}
             </div>
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700">Username</label>
@@ -172,19 +187,56 @@ const Register = () => {
               <input id="phoneNumber" {...register('phoneNumber')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your phone number" />
               {formErrors.phoneNumber && <p className="text-sm text-red-600 mt-1">{formErrors.phoneNumber}</p>}
             </div>
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
-              <input id="password" {...register('password')} type="password" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your password" />
-              {formErrors.password && <p className="text-sm text-red-600 mt-1">{formErrors.password}</p>}
-            </div>
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Confirm password</label>
-              <input id="confirmPassword" {...register('confirmPassword', {
-                validate: value => value === password.current || 'Passwords do not match.'
-              })} type="password" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`} placeholder="Confirm your password" />
-              {errors.confirmPassword && <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
-            </div>
+
+              <div className="relative">
+        <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+        <input
+          id="password"
+          {...register('password', { required: 'Password is required' })}
+          type={passwordVisible ? "text" : "password"}
+          className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
+          placeholder="Enter your password"
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+          onClick={() => setPasswordVisible(!passwordVisible)}
+        >
+          <img
+            src={passwordVisible ? '/show.png' : '/hide.png'}
+            alt={passwordVisible ? 'Hide password' : 'Show password'}
+            className="h-5 w-5"
+          />
+        </button>
+        {errors.password && <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>}
+      </div>
+
+      <div className="relative">
+        <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Confirm password</label>
+        <input
+          id="confirmPassword"
+          {...register('confirmPassword', {
+            validate: value => value === password.current || 'Passwords do not match.'
+          })}
+          type={confirmPasswordVisible ? "text" : "password"}
+          className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`}
+          placeholder="Confirm your password"
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+          onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
+        >
+          <img
+            src={confirmPasswordVisible ? '/show.png' : '/hide.png'}
+            alt={confirmPasswordVisible ? 'Hide password' : 'Show password'}
+            className="h-5 w-5"
+          />
+        </button>
+        {errors.confirmPassword && <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
+      </div>
           </div>
+          {serverError && <p className="text-sm text-red-600 mt-1">{serverError}</p>}
           <div className="flex space-x-4">
             <button type="submit" className="w-full bg-275B3A text-white font-bold py-3 px-4 rounded-md" style={{ backgroundColor: '#275B3A' }}>Register</button>
             <button type="button" onClick={() => navigate('/')} className="w-full bg-gray-400 text-white font-bold py-3 px-4 rounded-md">Cancel</button>
@@ -193,10 +245,6 @@ const Register = () => {
       </div>
     </div>
   );
-  
-  
-  
-}
+};
+
 export default Register;
-
-

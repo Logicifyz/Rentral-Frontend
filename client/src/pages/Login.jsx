@@ -3,9 +3,9 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Joi from 'joi';
-import useUserStore from '../components/userStore'; 
-import VerificationPanel from '../components/VerificationPanel'; 
-import PasswordForgetForm from '../components/PasswordForgetForm'; 
+import useUserStore from '../components/userStore'; // Adjust the path
+import VerificationPanel from '../components/VerificationPanel'; // Import the VerificationPanel component
+import SendPasswordResetEmail from '../components/SendPasswordResetEmail'; // Import the SendPasswordResetEmail component
 
 const Login = () => {
   // Initialize react-hook-form for form handling
@@ -71,9 +71,10 @@ const Login = () => {
 
       // Redirect to dashboard if verified, otherwise show verification panel
       if (loggedInUser.verified) {
-        navigate('/dashboard'); // Redirect to dashboard if verified
-      } else {
-        setUserId(loggedInUser.userID); // Save user ID for verification
+        navigate('/staffonly'); // Redirect to dashboard if verified
+      }
+      if (!loggedInUser.verified) {
+        setUserId(loggedInUser.id); // Save user ID for verification
         setShowVerificationPanel(true); // Show verification panel if not verified
         console.log('User not verified, showing verification panel'); // Debug log
       }
@@ -89,6 +90,9 @@ const Login = () => {
       } else if (error.response && error.response.status === 401) {
         // Handle 401 Unauthorized (Invalid credentials) error
         setGeneralError('Invalid email or password.');
+      } else if (error.response && error.response.status === 403) {
+        // Handle account locked error (using status code 423 Locked)
+        setGeneralError('Your account is locked. Please try again later.');
       } else if (error.response) {
         // Handle other server response errors
         console.error('Server responded with error:', error.response.data);
@@ -181,8 +185,8 @@ const Login = () => {
             </button>
           </div>
         </form>
-        {showVerificationPanel && <VerificationPanel userId={userId} />} {/* Render the VerificationPanel component */}
-        {showPasswordForgetForm && <PasswordForgetForm onClose={() => setShowPasswordForgetForm(false)} />} {/* Render the PasswordForgetForm component */}
+        {showVerificationPanel && <VerificationPanel userId={userId} />}
+        {showPasswordForgetForm && <SendPasswordResetEmail onClose={() => setShowPasswordForgetForm(false)} />} {/* Render the SendPasswordResetEmail component */}
       </div>
     </div>
   );

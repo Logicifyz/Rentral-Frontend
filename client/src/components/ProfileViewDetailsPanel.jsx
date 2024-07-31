@@ -43,6 +43,10 @@ const ProfileViewDetailsPanel = () => {
     return <div>{error}</div>;
   }
 
+  if (!profile) {
+    return <div>No profile data available</div>;
+  }
+
   return (
     <div className="flex p-4 bg-white rounded-lg h-96 shadow">
       <div className="w-1/3">
