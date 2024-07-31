@@ -1,4 +1,8 @@
+// App.jsx
 import React from "react";
+
+
+
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
@@ -16,6 +20,9 @@ import Sidebar from "./components/StaffSideBar";
 import ItemList from './components/ItemList';
 import ManageItems from './components/ManageItems';
 import ItemDetails from './components/ItemDetail';
+import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
+import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -28,6 +35,7 @@ function App() {
   return (
     <Router>
       <Routes>
+
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
@@ -36,6 +44,9 @@ function App() {
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
+        <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
+        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         {/* Protected Routes */}
         {user ? (
           isStaff() ? (
@@ -73,6 +84,7 @@ function Layout({ children }) {
   return (
     <>
       <Header />
+
       <main>{children}</main>
       <Footer />
     </>

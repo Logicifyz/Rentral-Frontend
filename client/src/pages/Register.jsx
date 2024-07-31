@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import Joi from 'joi';
 import { useNavigate } from 'react-router-dom';
+import tlds from '../components/tlds.json';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -10,14 +11,18 @@ const Register = () => {
     mode: 'onBlur',
     reValidateMode: 'onChange'
   });
-  const [formErrors, setFormErrors] = useState({}); // State to hold form errors
-  const [serverError, setServerError] = useState(null); // State to hold server error
 
-  const password = React.useRef({});
+  const [formErrors, setFormErrors] = useState({}); // State to hold form errors
+  const [serverError, setServerError] = useState(''); // State to hold server error
+  const [passwordVisible, setPasswordVisible] = useState(false); // State to toggle password visibility
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false); // State to toggle confirm password visibility
+
+
+  const password = useRef({});
   password.current = watch('password', '');
 
   const registrationSchema = Joi.object({
-    email: Joi.string().email({ tlds: { allow: false } }).required().messages({
+    email: Joi.string().email({ tlds: { allow: tlds } }).required().messages({
       'string.email': 'Email must be a valid email address.',
       'any.required': 'Email is required.'
     }),
@@ -61,7 +66,13 @@ const Register = () => {
       'string.max': 'Phone number must be at most 15 characters long.'
     })
   });
+  const togglePasswordVisibility = () => {
+    setShowNewPassword(prevState => !prevState);
+  };
 
+  const toggleConfirmPasswordVisibility = () => {
+    setShowConfirmPassword(prevState => !prevState);
+  };
   const onSubmit = async (data) => {
     try {
       const formData = { ...data };
@@ -89,27 +100,32 @@ const Register = () => {
       navigate('/login');
     } catch (error) {
       let errorList = {};
+      setServerError(''); // Reset server error on new submission
 
       if (error.isJoi) {
+        // Handle Joi validation errors
         errorList = error.details.reduce((acc, curr) => {
           acc[curr.context.key] = curr.message;
           return acc;
         }, {});
-        console.error('Validation error:', errorList);
         setFormErrors(errorList); // Update state with validation errors
-      } else if (error.response && error.response.status === 409) {
-        setServerError('Email already exists. Please use a different email.'); // Handle specific server error (email already exists)
       } else if (error.response) {
-        console.error('Server responded with error:', error.response.data);
-        setServerError('Email already exists'); // Handle generic server error
+        // Handle server-side errors
+        if (error.response.status === 409) {
+          const errorMessages = error.response.data.message;
+          if (errorMessages === 'Email already exists.') {
+            errorList.email = 'Email already exists.';
+          } else if (errorMessages === 'Username already exists.') {
+            errorList.username = 'Username already exists.';
+          }
+        }
+        setServerError('Server error: ' + (error.response.data.message || 'An unexpected error occurred.'));
       } else if (error.request) {
-        console.error('No response received from server:', error.request);
         setServerError('No response received from server. Please try again later.'); // Handle no response error
       } else {
-        console.error('Error setting up request:', error.message);
         setServerError('An unexpected error occurred. Please try again later.'); // Handle unexpected errors
       }
-
+      console.log("erorrlist:", errorList)
       console.error('Full error object:', error);
     }
   };
@@ -117,35 +133,38 @@ const Register = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl w-full bg-white rounded-lg shadow-lg overflow-hidden space-y-8 p-10">
-        <div>
-          <h2 className="text-center text-3xl font-extrabold text-gray-900">Register</h2>
+        <div className="text-center">
+          <h2 className="text-3xl font-extrabold text-gray-900">Register</h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Already have an account?{' '}
+            <a href="/login" className="text-green-600 hover:text-green-500">Log in</a>
+          </p>
         </div>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label htmlFor="email-address" className="block text-sm font-medium text-gray-700">Email address</label>
-              <input id="email-address" {...register('email')} type="email" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your email address" />
+              <input id="email-address" {...register('email')} type="email" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your email address" />
               {formErrors.email && <p className="text-sm text-red-600 mt-1">{formErrors.email}</p>}
-              {serverError && <p className="text-sm text-red-600 mt-1">{serverError}</p>}
             </div>
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700">Username</label>
-              <input id="username" {...register('username')} type="text" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your username" />
+              <input id="username" {...register('username')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.username ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your username" />
               {formErrors.username && <p className="text-sm text-red-600 mt-1">{formErrors.username}</p>}
             </div>
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">First name</label>
-              <input id="firstName" {...register('firstName')} type="text" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your first name" />
+              <input id="firstName" {...register('firstName')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your first name" />
               {formErrors.firstName && <p className="text-sm text-red-600 mt-1">{formErrors.firstName}</p>}
             </div>
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">Last name</label>
-              <input id="lastName" {...register('lastName')} type="text" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your last name" />
+              <input id="lastName" {...register('lastName')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your last name" />
               {formErrors.lastName && <p className="text-sm text-red-600 mt-1">{formErrors.lastName}</p>}
             </div>
             <div>
               <label htmlFor="gender" className="block text-sm font-medium text-gray-700">Gender</label>
-              <select id="gender" {...register('gender')} required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm">
+              <select id="gender" {...register('gender')} required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.gender ? 'border-red-500' : 'border-gray-300'}`}>
                 <option value="">Select Gender</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
@@ -155,34 +174,72 @@ const Register = () => {
             </div>
             <div>
               <label htmlFor="birthdate" className="block text-sm font-medium text-gray-700">Birthdate</label>
-              <input id="birthdate" {...register('birthdate')} type="date" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" />
+              <input id="birthdate" {...register('birthdate')} type="date" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.birthdate ? 'border-red-500' : 'border-gray-300'}`} />
               {formErrors.birthdate && <p className="text-sm text-red-600 mt-1">{formErrors.birthdate}</p>}
             </div>
             <div>
               <label htmlFor="community" className="block text-sm font-medium text-gray-700">Community</label>
-              <input id="community" {...register('community')} type="text" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your community" />
+              <input id="community" {...register('community')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.community ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your community" />
               {formErrors.community && <p className="text-sm text-red-600 mt-1">{formErrors.community}</p>}
             </div>
             <div>
               <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">Phone number</label>
-              <input id="phoneNumber" {...register('phoneNumber')} type="text" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your phone number" />
+              <input id="phoneNumber" {...register('phoneNumber')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your phone number" />
               {formErrors.phoneNumber && <p className="text-sm text-red-600 mt-1">{formErrors.phoneNumber}</p>}
             </div>
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
-              <input id="password" {...register('password')} type="password" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Enter your password" />
-              {formErrors.password && <p className="text-sm text-red-600 mt-1">{formErrors.password}</p>}
-            </div>
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Confirm password</label>
-              <input id="confirmPassword" {...register('confirmPassword', {
-                validate: value => value === password.current || 'Passwords do not match.'
-              })} type="password" required className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" placeholder="Confirm your password" />
-              {errors.confirmPassword && <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
-            </div>
+
+              <div className="relative">
+        <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+        <input
+          id="password"
+          {...register('password', { required: 'Password is required' })}
+          type={passwordVisible ? "text" : "password"}
+          className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
+          placeholder="Enter your password"
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+          onClick={() => setPasswordVisible(!passwordVisible)}
+        >
+          <img
+            src={passwordVisible ? '/show.png' : '/hide.png'}
+            alt={passwordVisible ? 'Hide password' : 'Show password'}
+            className="h-5 w-5"
+          />
+        </button>
+        {errors.password && <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>}
+      </div>
+
+      <div className="relative">
+        <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Confirm password</label>
+        <input
+          id="confirmPassword"
+          {...register('confirmPassword', {
+            validate: value => value === password.current || 'Passwords do not match.'
+          })}
+          type={confirmPasswordVisible ? "text" : "password"}
+          className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`}
+          placeholder="Confirm your password"
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+          onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
+        >
+          <img
+            src={confirmPasswordVisible ? '/show.png' : '/hide.png'}
+            alt={confirmPasswordVisible ? 'Hide password' : 'Show password'}
+            className="h-5 w-5"
+          />
+        </button>
+        {errors.confirmPassword && <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
+      </div>
           </div>
-          <div>
-            <button type="submit" className="w-full bg-275B3A text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" style={{ backgroundColor: '#275B3A' }}>Register</button>
+          {serverError && <p className="text-sm text-red-600 mt-1">{serverError}</p>}
+          <div className="flex space-x-4">
+            <button type="submit" className="w-full bg-275B3A text-white font-bold py-3 px-4 rounded-md" style={{ backgroundColor: '#275B3A' }}>Register</button>
+            <button type="button" onClick={() => navigate('/')} className="w-full bg-gray-400 text-white font-bold py-3 px-4 rounded-md">Cancel</button>
           </div>
         </form>
       </div>

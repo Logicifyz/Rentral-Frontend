@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 
+// Default images
+const defaultProfilePicture = './defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
+const defaultBannerImage = './defaultbannerpic.jpeg'; // Replace with the actual path to the default banner image
+
 const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
   const [activeButton, setActiveButton] = useState('listings');
 
@@ -12,15 +16,24 @@ const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
     <div className="relative m-10">
       <div
         className="h-80 w-full bg-cover bg-center rounded-md"
-        style={{ backgroundImage: `url(${bannerImage})` }}
+        style={{ 
+          backgroundImage: `url(${bannerImage || defaultBannerImage})`, 
+          backgroundSize: 'cover', // Ensures the image covers the area
+          backgroundPosition: 'center' // Centers the image
+        }}
       >
         {/* Empty div to create the banner */}
       </div>
       <div className="absolute top-52 left-8">
         <img
-          src={profilePicture}
+          src={profilePicture || defaultProfilePicture}
           alt="Profile"
           className="h-45 w-45 rounded-full border-4 border-white object-cover"
+          style={{
+            height: '250px', // 45 * 4 = 180px
+            width: '250px', // 45 * 4 = 180px
+            objectFit: 'cover', // Ensures the image covers the area
+          }}
         />
       </div>
       <div className="mt-20 text-center">

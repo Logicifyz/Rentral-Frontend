@@ -5,7 +5,7 @@ import axios from 'axios';
 import Joi from 'joi';
 import useUserStore from '../components/userStore'; // Adjust the path
 import VerificationPanel from '../components/VerificationPanel'; // Import the VerificationPanel component
-import PasswordForgetForm from '../components/PasswordForgetForm'; // Adjust the path
+import SendPasswordResetEmail from '../components/SendPasswordResetEmail'; // Import the SendPasswordResetEmail component
 
 const Login = () => {
   const { register, handleSubmit, formState: { errors }, setError } = useForm();
@@ -14,6 +14,8 @@ const Login = () => {
   const [showVerificationPanel, setShowVerificationPanel] = useState(false);
   const [userId, setUserId] = useState(null);
   const [showPasswordForgetForm, setShowPasswordForgetForm] = useState(false); // State to toggle password reset form
+  const [passwordVisible, setPasswordVisible] = useState(false); // State to toggle password visibility
+  const [generalError, setGeneralError] = useState(null); // State to store general error messages
 
   const LoginSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }).required().messages({
@@ -64,6 +66,7 @@ const Login = () => {
         console.log('User not verified, showing verification panel'); // Debug log
       }
     } catch (error) {
+      setGeneralError(null); // Reset general error message on new submit
       if (error.isJoi) {
         // Handle Joi validation errors
         error.details.forEach(err => {
@@ -71,7 +74,10 @@ const Login = () => {
         });
       } else if (error.response && error.response.status === 401) {
         // Handle 401 Unauthorized (Invalid credentials) error
-        setError('email', { type: 'manual', message: 'Invalid email or password.' });
+        setGeneralError('Invalid email or password.');
+      } else if (error.response && error.response.status === 403) {
+        // Handle account locked error (using status code 423 Locked)
+        setGeneralError('Your account is locked. Please try again later.');
       } else if (error.response) {
         // Handle other server response errors
         console.error('Server responded with error:', error.response.data);
@@ -92,31 +98,45 @@ const Login = () => {
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Sign in to your account</h2>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
-          <div className="rounded-md shadow-sm -space-y-px">
-            <div>
+          <div className="space-y-4">
+            <div className="relative">
               <label htmlFor="email" className="sr-only">Email address</label>
               <input
                 id="email"
                 {...register('email', { required: 'Email is required.' })}
                 type="email"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${errors.email ? 'border-red-500' : 'border-gray-300'} placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:z-10 sm:text-sm`}
-                placeholder="Email address"
+                className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                placeholder="Enter your email"
               />
+              {errors.email && <p className="absolute text-sm text-red-600 mt-1">{errors.email.message}</p>}
             </div>
-            <div>
+            <div className="relative">
               <label htmlFor="password" className="sr-only">Password</label>
               <input
                 id="password"
                 {...register('password', { required: 'Password is required.' })}
-                type="password"
-                className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${errors.password || (errors.email && errors.email.type === 'manual') ? 'border-red-500' : 'border-gray-300'} placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:z-10 sm:text-sm`}
-                placeholder="Password"
+                type={passwordVisible ? "text" : "password"}
+                className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
+                placeholder="Enter your password"
               />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+                onClick={() => setPasswordVisible(!passwordVisible)}
+              >
+                <img
+                  src={passwordVisible ? '/show.png' : '/hide.png'}
+                  alt={passwordVisible ? 'Hide password' : 'Show password'}
+                  className="h-5 w-5"
+                />
+              </button>
+              {errors.password && <p className="absolute text-sm text-red-600 mt-1">{errors.password.message}</p>}
             </div>
           </div>
-          {errors.email && <p className="mt-2 text-sm text-red-600">{errors.email.message}</p>}
-          {errors.password && <p className="mt-2 text-sm text-red-600">{errors.password.message}</p>}
-
+          
+          {/* General error message section */}
+          {generalError && <p className="text-sm text-red-600 mt-4">{generalError}</p>}
+  
           <div className="flex items-center justify-between">
             <div className="text-sm">
               <button
@@ -133,18 +153,25 @@ const Login = () => {
               </Link>
             </div>
           </div>
-
-          <div>
+  
+          <div className="flex space-x-4">
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#275B3A] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-              >
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#275B3A] focus:outline-none"
+            >
               Sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/')} // Navigate to the home page on click
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gray-400 focus:outline-none"
+            >
+              Cancel
             </button>
           </div>
         </form>
         {showVerificationPanel && <VerificationPanel userId={userId} />}
-        {showPasswordForgetForm && <PasswordForgetForm onClose={() => setShowPasswordForgetForm(false)} />} {/* Render the PasswordForgetForm component */}
+        {showPasswordForgetForm && <SendPasswordResetEmail onClose={() => setShowPasswordForgetForm(false)} />} {/* Render the SendPasswordResetEmail component */}
       </div>
     </div>
   );
