@@ -80,23 +80,17 @@ const Login = () => {
     } catch (error) {
       setGeneralError(null); // Reset general error message on new submit
 
-      // Handle different types of errors
       if (error.isJoi) {
-        // Handle Joi validation errors
         error.details.forEach(err => {
           setError(err.context.key, { message: err.message });
         });
       } else if (error.response && error.response.status === 401) {
-        // Handle 401 Unauthorized (Invalid credentials) error
         setGeneralError('Invalid email or password.');
       } else if (error.response) {
-        // Handle other server response errors
         console.error('Server responded with error:', error.response.data);
       } else if (error.request) {
-        // Handle no response from server
         console.error('No response received from server:', error.request);
       } else {
-        // Handle other errors
         console.error('Error setting up request:', error.message);
       }
     }
