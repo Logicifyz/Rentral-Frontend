@@ -75,6 +75,9 @@ const Login = () => {
       } else if (error.response && error.response.status === 401) {
         // Handle 401 Unauthorized (Invalid credentials) error
         setGeneralError('Invalid email or password.');
+      } else if (error.response && error.response.status === 403) {
+        // Handle account locked error (using status code 423 Locked)
+        setGeneralError('Your account is locked. Please try again later.');
       } else if (error.response) {
         // Handle other server response errors
         console.error('Server responded with error:', error.response.data);

@@ -23,7 +23,7 @@ const VerifyEmailPage = () => {
             }
         } catch (error) {
             console.error('Error:', error.message);
-            setMessage('Failed to verify email. Please try again.');
+            setMessage('Failed to verify email. Invalid verification token.');
         }
     };
 
