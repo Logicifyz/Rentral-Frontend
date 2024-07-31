@@ -268,7 +268,7 @@ const Chat = () => {
           >
             <img src={chat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
             <div>
-              <h3 className="text-lg font-semibold">{chat.receiver?.username || 'Unknown'}</h3>
+              <h3 className="text-lg font-semibold">{chat.user1.userID === user.userID ? chat.user2.username : chat.user1.username}</h3>
               <p className="text-sm">{renderLatestMessage(chat)}</p>
               <p className="text-xs text-gray-500">
                 {chat.messages && chat.messages.length > 0
@@ -301,57 +301,72 @@ const Chat = () => {
                 </div>
               </div>
             </div>
-            <div className="flex-grow overflow-y-auto p-4 border rounded relative">
-              {(selectedChat.messages || []).map((message, index) => (
-                <div
-                  key={message.id || index}
-                  className={classNames('p-2 my-2 rounded-md break-words max-w-xs relative', {
-                    'bg-green-200 ml-auto': message.sender_id === user.userID,
-                    'bg-gray-200 mr-auto': message.sender_id !== user.userID,
-                  })}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    setContextMenu({
-                      visible: true,
-                      x: e.pageX,
-                      y: e.pageY,
-                      messageId: message.id,
-                      isSender: message.sender_id === user.userID,
-                      messageContent: message.content,
-                    });
-                  }}
-                >
-                  {editingMessageId === message.id ? (
-                    <>
-                      <input
-                        type="text"
-                        value={editingText}
-                        onChange={handleEditingTextChange}
-                        className="p-1 border rounded w-full"
-                      />
-                      <button
-                        onClick={handleUpdateMessage}
-                        className="ml-2 text-blue-500 text-xs"
-                      >
-                        Save
-                      </button>
-                      <button
-                        onClick={() => setEditingMessageId(null)}
-                        className="ml-2 text-red-500 text-xs"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-sm whitespace-pre-line">{message.content}</p>
-                      <p className="text-xs text-gray-500">
-                        {message.createdAt ? format(new Date(message.createdAt), 'PPpp') : ''}
-                      </p>
-                    </>
-                  )}
-                </div>
-              ))}
+            <div className="flex-grow overflow-y-auto p-4 border rounded relative flex flex-col space-y-2">
+              {(selectedChat.messages || []).map((message, index) => {
+                const currentDate = format(new Date(message.createdAt), 'MMMM d, yyyy');
+                const previousDate = index > 0 ? format(new Date(selectedChat.messages[index - 1].createdAt), 'MMMM d, yyyy') : null;
+                const showDate = currentDate !== previousDate;
+  
+                return (
+                  <React.Fragment key={message.id || index}>
+                    {showDate && (
+                      <div className="text-center text-gray-500 my-4">
+                        {currentDate}
+                      </div>
+                    )}
+                    <div
+                      className={classNames('p-3 my-2 rounded-md inline-block max-w-max relative', {
+                        // Styling for the sender's messages
+                        'bg-[#79BB91] text-white ml-auto': message.sender_id === user.userID,
+                        // Styling for the receiver's messages
+                        'bg-[#275B3A] text-white mr-auto': message.sender_id !== user.userID,
+                      })}
+                      style={{ maxWidth: '75%' }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        setContextMenu({
+                          visible: true,
+                          x: e.pageX,
+                          y: e.pageY,
+                          messageId: message.id,
+                          isSender: message.sender_id === user.userID,
+                          messageContent: message.content,
+                        });
+                      }}
+                    >
+                      {editingMessageId === message.id ? (
+                        <>
+                          <input
+                            type="text"
+                            value={editingText}
+                            onChange={handleEditingTextChange}
+                            className="p-1 border rounded w-full"
+                          />
+                          <button
+                            onClick={handleUpdateMessage}
+                            className="ml-2 text-blue-500 text-xs"
+                          >
+                            Save
+                          </button>
+                          <button
+                            onClick={() => setEditingMessageId(null)}
+                            className="ml-2 text-red-500 text-xs"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm whitespace-pre-line break-words">{message.content}</p>
+                          <p className="text-xs text-gray-300 ml-2">
+                            {message.createdAt ? format(new Date(message.createdAt), 'hh:mm a') : ''}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </React.Fragment>
+                );
+              })}
             </div>
             <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="mt-4 flex">
               <input
@@ -362,7 +377,7 @@ const Chat = () => {
               />
               <button
                 type="submit"
-                className="ml-2 bg-green-500 text-white px-4 py-2 rounded"
+                className="ml-2 bg-green-900 text-white px-4 py-2 rounded"
               >
                 Send
               </button>
@@ -371,7 +386,7 @@ const Chat = () => {
         ) : (
           <p className="text-gray-500">Select a chat to start messaging</p>
         )}
-
+  
         {contextMenu.visible && (
           <div
             className="absolute bg-white border rounded shadow-lg"
