@@ -27,7 +27,7 @@ const ProfileViewListings = () => {
     try {
       const response = await axios.get('http://localhost:3001/items/user', {
         headers: { Authorization: `Bearer ${user.token}` } // Include the token in the headers
-      });
+      }); 
       const itemsWithBase64Images = response.data.map(item => {
         if (item.image) {
           const base64String = btoa(
