@@ -1,28 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { format } from 'date-fns'; // Library for date formatting
-import classNames from 'classnames'; // Library for conditional class names
-import axios from 'axios'; // Library for making HTTP requests
-import { io } from 'socket.io-client'; // Library for WebSocket connections
-import useUserStore from '../components/userStore'; // Custom hook for user state
-import { useNavigate } from 'react-router-dom'; // Hook for navigation
+import { format } from 'date-fns'; 
+import classNames from 'classnames'; 
+import axios from 'axios'; 
+import { io } from 'socket.io-client';
+import useUserStore from '../components/userStore'; 
+import { useNavigate } from 'react-router-dom'; 
 
-// Main Chat component
+
 const Chat = () => {
-  const [chats, setChats] = useState([]); // State to store chat list
-  const [selectedChat, setSelectedChat] = useState(null); // State to store the currently selected chat
-  const [newMessage, setNewMessage] = useState(''); // State to store the new message input
-  const [editingMessageId, setEditingMessageId] = useState(null); // State to store the ID of the message being edited
-  const [editingText, setEditingText] = useState(''); // State to store the text of the message being edited
-  const user = useUserStore((state) => state.user); // Retrieve the current user from the user store
-  const navigate = useNavigate(); // Hook to programmatically navigate
-  const socketRef = useRef(null); // Ref to store the WebSocket connection
+  const [chats, setChats] = useState([]); 
+  const [selectedChat, setSelectedChat] = useState(null); 
+  const [newMessage, setNewMessage] = useState(''); 
+  const [editingMessageId, setEditingMessageId] = useState(null); 
+  const [editingText, setEditingText] = useState(''); 
+  const user = useUserStore((state) => state.user); 
+  const navigate = useNavigate();
+  const socketRef = useRef(null);
 
-  // Effect to check user authentication and fetch chats
+  
   useEffect(() => {
     if (!user) {
-      navigate('/login'); // Redirect to login if user is not authenticated
+      navigate('/login'); 
     } else {
-      fetchChats(); // Fetch chats if user is authenticated
+      fetchChats(); 
     }
   }, [user, navigate]);
 
@@ -30,14 +30,13 @@ const Chat = () => {
   useEffect(() => {
     if (!user || !selectedChat) return;
 
-    // Initialize WebSocket connection
     socketRef.current = io('http://localhost:3001', {
-      auth: { token: user.token }, // Authenticate with token
+      auth: { token: user.token }, 
     });
 
     socketRef.current.on('connect', () => {
       console.log('Connected to WebSocket server');
-      socketRef.current.emit('join_room', selectedChat.room_id); // Join the chat room
+      socketRef.current.emit('join_room', selectedChat.room_id);
     });
 
     socketRef.current.on('receive_message', (message) => {
@@ -51,7 +50,7 @@ const Chat = () => {
     socketRef.current.on('delete_message', ({ id }) => {
       setSelectedChat((prevChat) => ({
         ...prevChat,
-        messages: prevChat.messages.filter((msg) => msg.id !== id), // Remove deleted message from selected chat
+        messages: prevChat.messages.filter((msg) => msg.id !== id), 
       }));
     });
 
@@ -59,26 +58,26 @@ const Chat = () => {
       setSelectedChat((prevChat) => ({
         ...prevChat,
         messages: prevChat.messages.map((msg) =>
-          msg.id === updatedMessage.id ? updatedMessage : msg // Replace updated message in selected chat
+          msg.id === updatedMessage.id ? updatedMessage : msg 
         ),
       }));
     });
 
     socketRef.current.on('connect_error', (error) => {
-      console.error('WebSocket connection error:', error); // Log connection error
+      console.error('WebSocket connection error:', error); 
     });
 
     socketRef.current.on('disconnect', (reason) => {
-      console.log('Disconnected from WebSocket server:', reason); // Log disconnection
+      console.log('Disconnected from WebSocket server:', reason); 
     });
 
     return () => {
-      socketRef.current.emit('leave_room', selectedChat.room_id); // Leave the chat room
-      socketRef.current.disconnect(); // Disconnect from WebSocket server
+      socketRef.current.emit('leave_room', selectedChat.room_id); 
+      socketRef.current.disconnect(); 
     };
   }, [user, selectedChat]);
 
-  // Function to fetch chats from the API
+  // Functions to handle chat operations 
   const fetchChats = async () => {
     if (!user.token) {
       console.error('No user token found');
@@ -87,29 +86,26 @@ const Chat = () => {
 
     try {
       const response = await axios.get('http://localhost:3001/api/messages', {
-        headers: { Authorization: `Bearer ${user.token}` }, // Authenticate API request with token
+        headers: { Authorization: `Bearer ${user.token}` }, 
       });
       setChats(response.data); // Update state with fetched chats
     } catch (error) {
-      console.error('Error fetching chats:', error); // Log error if fetch fails
+      console.error('Error fetching chats:', error); 
     }
   };
 
-  // Function to handle chat selection and fetch messages
   const handleSelectChat = async (chat) => {
-    console.log('Selected chat:', chat); // Debugging: Log selectedChat
     setSelectedChat({ ...chat, messages: [] }); // Set the selected chat with default empty messages array
 
     try {
       const response = await axios.get(
         `http://localhost:3001/api/messages/conversation/${chat.room_id}`,
         {
-          headers: { Authorization: `Bearer ${user.token}` }, // Authenticate API request with token
+          headers: { Authorization: `Bearer ${user.token}` }, 
         }
       );
-      const fetchedChat = response.data;
 
-      console.log('Fetched chat:', fetchedChat); // Debugging: Log fetched chat
+      const fetchedChat = response.data;
 
       setSelectedChat({
         ...fetchedChat,
@@ -122,11 +118,10 @@ const Chat = () => {
         socketRef.current.emit('join_room', chat.room_id);
       }
     } catch (error) {
-      console.error('Error fetching messages:', error); // Log error if fetch fails
+      console.error('Error fetching messages:', error); 
     }
   };
 
-  // Function to send a new message
   const sendMessage = async () => {
     if (!selectedChat || !newMessage.trim()) return;
     const roomId = selectedChat.room_id;
@@ -142,24 +137,23 @@ const Chat = () => {
           receiver_id: selectedChat.receiver.userID, // Send to receiver in the selected chat
         },
         {
-          headers: { Authorization: `Bearer ${user.token}` }, // Authenticate API request with token
+          headers: { Authorization: `Bearer ${user.token}` }, 
         }
       );
 
       setNewMessage(''); // Clear input field
     } catch (error) {
-      console.error('Error sending message:', error); // Log error if send fails
+      console.error('Error sending message:', error); 
     }
   };
 
-  // Function to delete a message
   const deleteMessage = async (messageId) => {
     try {
       await axios.delete(`http://localhost:3001/api/messages/${messageId}`, {
-        headers: { Authorization: `Bearer ${user.token}` }, // Authenticate API request with token
+        headers: { Authorization: `Bearer ${user.token}` }, 
       });
     } catch (error) {
-      console.error('Error deleting message:', error); // Log error if delete fails
+      console.error('Error deleting message:', error); 
     }
   };
 
@@ -170,7 +164,7 @@ const Chat = () => {
         `http://localhost:3001/api/messages/${messageId}`,
         { content: newText },
         {
-          headers: { Authorization: `Bearer ${user.token}` }, // Authenticate API request with token
+          headers: { Authorization: `Bearer ${user.token}` }, 
         }
       );
       const updatedMessage = response.data.updatedMessage;
@@ -178,20 +172,19 @@ const Chat = () => {
       setEditingMessageId(null); // Clear editing state
       setEditingText(''); // Clear input field
 
-      // Emit update message via WebSocket
       socketRef.current.emit('update_message', updatedMessage);
     } catch (error) {
-      console.error('Error updating message:', error); // Log error if update fails
+      console.error('Error updating message:', error); 
     }
   };
 
-  // Function to render the latest message in chat list
+  // Function to render the latest message in chat list 
   const renderLatestMessage = (chat) => {
     if (!chat.messages || chat.messages.length === 0) {
       return '';
     }
     const latestMessage = chat.messages[chat.messages.length - 1];
-    return `${latestMessage.sender?.username || 'Unknown'}: ${latestMessage.content}`; // Display the latest message in chat list
+    return `${latestMessage.sender?.username || 'Unknown'}: ${latestMessage.content}`; 
   };
 
   // Function to start editing a message
@@ -341,10 +334,15 @@ const Chat = () => {
                             value={editingText}
                             onChange={handleEditingTextChange}
                             className="p-1 border rounded w-full"
+                            style={{
+                              backgroundColor: '#72A986',
+                              border: '1px solid #72A986',
+                              boxShadow: 'inset 0 1px 5px rgba(0, 0, 0, 0.1)' // Custom inner shadow for editing input
+                            }}
                           />
                           <button
                             onClick={handleUpdateMessage}
-                            className="ml-2 text-blue-500 text-xs"
+                            className="ml-2 text-blue-700 text-xs"
                           >
                             Save
                           </button>

@@ -1,12 +1,11 @@
-// Import necessary libraries and components
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Joi from 'joi';
-import useUserStore from '../components/userStore'; // Custom hook to manage user state
-import VerificationPanel from '../components/VerificationPanel'; // Component for user verification
-import PasswordForgetForm from '../components/PasswordForgetForm'; // Component for password reset
+import useUserStore from '../components/userStore'; 
+import VerificationPanel from '../components/VerificationPanel'; 
+import PasswordForgetForm from '../components/PasswordForgetForm'; 
 
 const Login = () => {
   // Initialize react-hook-form for form handling
@@ -175,7 +174,7 @@ const Login = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/')} // Navigate to the home page on click
+              onClick={() => navigate('/')} 
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gray-400 focus:outline-none"
             >
               Cancel
