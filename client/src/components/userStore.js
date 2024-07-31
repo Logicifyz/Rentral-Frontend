@@ -7,7 +7,7 @@ const useUserStore = create((set) => ({
     localStorage.setItem('user', JSON.stringify(loggedInUser)); // Store user in localStorage
   },
   clearUser: () => {
-    set({ user: null });
+    set({ user: null }); 
     localStorage.removeItem('user'); // Remove user from localStorage
   },
   updateUser: (updatedUser) => {

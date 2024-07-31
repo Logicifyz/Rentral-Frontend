@@ -3,22 +3,21 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Joi from 'joi';
-import useUserStore from '../components/userStore'; 
-import VerificationPanel from '../components/VerificationPanel'; 
-import PasswordForgetForm from '../components/PasswordForgetForm'; 
+import useUserStore from '../components/userStore'; // Adjust the path
+import VerificationPanel from '../components/VerificationPanel'; // Import the VerificationPanel component
+import SendPasswordResetEmail from '../components/SendPasswordResetEmail'; // Import the SendPasswordResetEmail component
 
 const Login = () => {
   // Initialize react-hook-form for form handling
   const { register, handleSubmit, formState: { errors }, setError } = useForm();
-  const navigate = useNavigate(); // Hook to programmatically navigate
-  const setUser = useUserStore((state) => state.setUser); // Zustand store to manage user state
+  const navigate = useNavigate();
+  const setUser = useUserStore((state) => state.setUser);
+  const [showVerificationPanel, setShowVerificationPanel] = useState(false);
+  const [userId, setUserId] = useState(null);
+  const [showPasswordForgetForm, setShowPasswordForgetForm] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [generalError, setGeneralError] = useState(null);
 
-  // State variables for UI elements
-  const [showVerificationPanel, setShowVerificationPanel] = useState(false); // State to show/hide verification panel
-  const [userId, setUserId] = useState(null); // State to store user ID for verification
-  const [showPasswordForgetForm, setShowPasswordForgetForm] = useState(false); // State to toggle password reset form
-  const [passwordVisible, setPasswordVisible] = useState(false); // State to toggle password visibility
-  const [generalError, setGeneralError] = useState(null); // State to store general error messages
 
   // Define the validation schema using Joi
   const LoginSchema = Joi.object({
@@ -55,27 +54,24 @@ const Login = () => {
         email: user_info.email,
         name: user_info.username,
         role: user_info.role,
-        verified: user_info.verified
+        verified: user_info.verified,
+        activation: user_info.activation
       };
 
-      // Set the user state in Zustand
       setUser(loggedInUser);
 
-      // Optionally, store the user in localStorage
       localStorage.setItem('user', JSON.stringify(loggedInUser));
-
-      // Debug logs
+      
       console.log('Login successful:', response.data);
       console.log('User:', loggedInUser);
-      console.log("user verified:", loggedInUser.verified);
 
-      // Redirect to dashboard if verified, otherwise show verification panel
       if (loggedInUser.verified) {
-        navigate('/dashboard'); // Redirect to dashboard if verified
+        navigate('/staffonly');
       } else {
-        setUserId(loggedInUser.userID); // Save user ID for verification
-        setShowVerificationPanel(true); // Show verification panel if not verified
-        console.log('User not verified, showing verification panel'); // Debug log
+        setUserId(loggedInUser.userID);
+        setShowVerificationPanel(true);
+        console.log('User not verified, showing verification panel');
+        console.log('User Activation', loggedInUser.activation)
       }
     } catch (error) {
       setGeneralError(null); // Reset general error message on new submit
@@ -84,13 +80,24 @@ const Login = () => {
         error.details.forEach(err => {
           setError(err.context.key, { message: err.message });
         });
-      } else if (error.response && error.response.status === 401) {
-        setGeneralError('Invalid email or password.');
       } else if (error.response) {
-        console.error('Server responded with error:', error.response.data);
+        if (error.response.status === 401) {
+          setGeneralError('Invalid email or password.');
+        } else if (error.response.status === 403) {
+          if (error.response.data.message === 'User account has been deactivated') {
+            setGeneralError('Your account has been deactivated.');
+          } else {
+            setGeneralError('Your account is locked. Please try again later.');
+          }
+        } else {
+          setGeneralError('An error occurred. Please try again later.');
+          console.error('Server responded with error:', error.response.data);
+        }
       } else if (error.request) {
+        setGeneralError('No response received from the server. Please try again later.');
         console.error('No response received from server:', error.request);
       } else {
+        setGeneralError('Error setting up request. Please try again later.');
         console.error('Error setting up request:', error.message);
       }
     }
@@ -146,7 +153,7 @@ const Login = () => {
             <div className="text-sm">
               <button
                 type="button"
-                onClick={() => setShowPasswordForgetForm(true)} // Show the password reset form on click
+                onClick={() => setShowPasswordForgetForm(true)}
                 className="font-medium text-red-600 hover:text-red-500"
               >
                 Forgot your password?
@@ -168,15 +175,17 @@ const Login = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/')} 
+
+              onClick={() => navigate('/')}
+
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gray-400 focus:outline-none"
             >
               Cancel
             </button>
           </div>
         </form>
-        {showVerificationPanel && <VerificationPanel userId={userId} />} {/* Render the VerificationPanel component */}
-        {showPasswordForgetForm && <PasswordForgetForm onClose={() => setShowPasswordForgetForm(false)} />} {/* Render the PasswordForgetForm component */}
+        {showVerificationPanel && <VerificationPanel userId={userId} />}
+        {showPasswordForgetForm && <SendPasswordResetEmail onClose={() => setShowPasswordForgetForm(false)} />}
       </div>
     </div>
   );
