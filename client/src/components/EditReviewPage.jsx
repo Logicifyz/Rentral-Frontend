@@ -1,78 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import ReviewForm from '../components/ReviewForm';
+import axios from 'axios';
+import ReviewForm from './ReviewForm';
 
-function EditReviewPage() {
-  const [review, setReview] = useState(null);
-  const [error, setError] = useState(null);
+const EditReviewPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [review, setReview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    const fetchReview = async () => {
+      try {
+        const response = await axios.get(`http://localhost:3000/api/reviews/${id}`);
+        setReview(response.data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch review');
+        setLoading(false);
+      }
+    };
     fetchReview();
   }, [id]);
 
-  const fetchReview = async () => {
-    try {
-      const response = await fetch(`http://localhost:3000/api/reviews/${id}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch review');
-      }
-      const data = await response.json();
-      setReview(data);
-    } catch (error) {
-      console.error('Error fetching review:', error);
-      setError(error.message);
-    }
+  const handleSubmitSuccess = () => {
+    // Show a success message
+    alert('Review updated successfully!');
+    // Redirect to the reviews list page
+    navigate('/reviews');
   };
 
-  const handleUpdate = async (formData) => {
-    try {
-      const response = await fetch(`http://localhost:3000/api/reviews/${id}`, {
-        method: 'PUT',
-        body: formData,
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to update review');
-      }
-      const updatedReview = await response.json();
-      navigate('/');
-    } catch (error) {
-      console.error('Error updating review:', error);
-      throw error;
-    }
-  };
+  if (loading) {
+    return <div className="text-center mt-8">Loading...</div>;
+  }
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) { // 10MB limit
-        alert('File is too large. Please choose an image smaller than 10MB.');
-        e.target.value = ''; // Clear the file input
-        return;
-      }
-      setImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      setImage(null);
-      setImagePreview(null);
-    }
-  };
-
-  if (error) return <div className="text-red-500">Error: {error}</div>;
-  if (!review) return <div>Loading...</div>;
+  if (error) {
+    return <div className="text-center mt-8 text-red-500">{error}</div>;
+  }
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-6">Edit Review</h1>
-      <ReviewForm review={review} onSubmit={handleUpdate} />
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="text-3xl font-bold text-center mb-8">Edit Review</h1>
+      {review && (
+        <ReviewForm
+          reviewId={id}
+          initialData={review}
+          onSubmitSuccess={handleSubmitSuccess}
+        />
+      )}
     </div>
   );
-}
+};
 
 export default EditReviewPage;

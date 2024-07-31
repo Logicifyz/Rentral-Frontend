@@ -1,22 +1,23 @@
 import React from 'react';
-import ReviewCard from './ReviewCard';
+import ReviewItem from './ReviewItem';
 
-function ReviewList({ reviews, onDelete }) {
-  if (!Array.isArray(reviews)) {
-    return null; // or you can return some fallback UI
-  }
-
+const ReviewList = ({ reviews, onEdit, onDelete }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {reviews.map(review => (
-        <ReviewCard 
-          key={review.id} 
-          review={review} 
-          onDelete={onDelete} 
-        />
-      ))}
+    <div className="space-y-4">
+      {reviews.length > 0 ? (
+        reviews.map(review => (
+          <ReviewItem
+            key={review.reviewID}
+            review={review}
+            onEdit={() => onEdit(review)}
+            onDelete={() => onDelete(review.reviewID)}
+          />
+        ))
+      ) : (
+        <p className="text-center text-gray-500">No reviews available.</p>
+      )}
     </div>
   );
-}
+};
 
 export default ReviewList;
