@@ -6,18 +6,17 @@ import { io } from 'socket.io-client';
 import useUserStore from '../components/userStore'; 
 import { useNavigate } from 'react-router-dom'; 
 
-
 const Chat = () => {
   const [chats, setChats] = useState([]); 
   const [selectedChat, setSelectedChat] = useState(null); 
   const [newMessage, setNewMessage] = useState(''); 
   const [editingMessageId, setEditingMessageId] = useState(null); 
   const [editingText, setEditingText] = useState(''); 
+  const [onlineUsers, setOnlineUsers] = useState([]); 
   const user = useUserStore((state) => state.user); 
   const navigate = useNavigate();
   const socketRef = useRef(null);
 
-  
   useEffect(() => {
     if (!user) {
       navigate('/login'); 
@@ -26,9 +25,8 @@ const Chat = () => {
     }
   }, [user, navigate]);
 
-  // Effect to initialize WebSocket connection and set up event handlers
   useEffect(() => {
-    if (!user || !selectedChat) return;
+    if (!user) return;
 
     socketRef.current = io('http://localhost:3001', {
       auth: { token: user.token }, 
@@ -36,14 +34,17 @@ const Chat = () => {
 
     socketRef.current.on('connect', () => {
       console.log('Connected to WebSocket server');
-      socketRef.current.emit('join_room', selectedChat.room_id);
+    });
+
+    socketRef.current.on('online_users', (users) => {
+      setOnlineUsers(users);
     });
 
     socketRef.current.on('receive_message', (message) => {
       console.log('Received message via WebSocket:', message);
       setSelectedChat((prevChat) => ({
         ...prevChat,
-        messages: [...(prevChat.messages || []), message], // Add new message to selected chat
+        messages: [...(prevChat.messages || []), message],
       }));
     });
 
@@ -72,12 +73,10 @@ const Chat = () => {
     });
 
     return () => {
-      socketRef.current.emit('leave_room', selectedChat.room_id); 
-      socketRef.current.disconnect(); 
+      socketRef.current.disconnect();
     };
-  }, [user, selectedChat]);
+  }, [user]);
 
-  // Functions to handle chat operations 
   const fetchChats = async () => {
     if (!user.token) {
       console.error('No user token found');
@@ -88,14 +87,14 @@ const Chat = () => {
       const response = await axios.get('http://localhost:3001/api/messages', {
         headers: { Authorization: `Bearer ${user.token}` }, 
       });
-      setChats(response.data); // Update state with fetched chats
+      setChats(response.data); 
     } catch (error) {
       console.error('Error fetching chats:', error); 
     }
   };
 
   const handleSelectChat = async (chat) => {
-    setSelectedChat({ ...chat, messages: [] }); // Set the selected chat with default empty messages array
+    setSelectedChat({ ...chat, messages: [] });
 
     try {
       const response = await axios.get(
@@ -109,11 +108,10 @@ const Chat = () => {
 
       setSelectedChat({
         ...fetchedChat,
-        messages: fetchedChat.Messages, // Set messages from fetched chat
-        receiver: fetchedChat.user1.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1, // Set receiver based on userID
+        messages: fetchedChat.Messages,
+        receiver: fetchedChat.user1.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
       });
 
-      // Join the WebSocket room for the selected chat
       if (socketRef.current) {
         socketRef.current.emit('join_room', chat.room_id);
       }
@@ -134,14 +132,14 @@ const Chat = () => {
         'http://localhost:3001/api/messages',
         {
           content: newMessage,
-          receiver_id: selectedChat.receiver.userID, // Send to receiver in the selected chat
+          receiver_id: selectedChat.receiver.userID,
         },
         {
           headers: { Authorization: `Bearer ${user.token}` }, 
         }
       );
 
-      setNewMessage(''); // Clear input field
+      setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error); 
     }
@@ -157,7 +155,6 @@ const Chat = () => {
     }
   };
 
-  // Function to update a message
   const updateMessage = async (messageId, newText) => {
     try {
       const response = await axios.put(
@@ -169,8 +166,8 @@ const Chat = () => {
       );
       const updatedMessage = response.data.updatedMessage;
 
-      setEditingMessageId(null); // Clear editing state
-      setEditingText(''); // Clear input field
+      setEditingMessageId(null);
+      setEditingText('');
 
       socketRef.current.emit('update_message', updatedMessage);
     } catch (error) {
@@ -178,7 +175,6 @@ const Chat = () => {
     }
   };
 
-  // Function to render the latest message in chat list 
   const renderLatestMessage = (chat) => {
     if (!chat.messages || chat.messages.length === 0) {
       return '';
@@ -187,21 +183,18 @@ const Chat = () => {
     return `${latestMessage.sender?.username || 'Unknown'}: ${latestMessage.content}`; 
   };
 
-  // Function to start editing a message
   const startEditingMessage = (messageId, messageContent) => {
-    setEditingMessageId(messageId); // Set the ID of the message being edited
-    setEditingText(messageContent); // Set the text of the message being edited
+    setEditingMessageId(messageId);
+    setEditingText(messageContent);
   };
 
-  // Function to handle text change in editing input
   const handleEditingTextChange = (e) => {
-    setEditingText(e.target.value); // Update state with new text
+    setEditingText(e.target.value);
   };
 
-  // Function to update message on save
   const handleUpdateMessage = () => {
     if (editingText.trim()) {
-      updateMessage(editingMessageId, editingText); // Update message if new text is valid
+      updateMessage(editingMessageId, editingText);
     }
   };
 
@@ -250,32 +243,39 @@ const Chat = () => {
             </svg>
           </span>
         </div>
-        {chats.map((chat, index) => (
-          <div
-            key={chat.room_id || index}
-            className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
-              'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
-              'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
-            })}
-            onClick={() => handleSelectChat(chat)}
-          >
-            <img src={chat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
-            <div>
-              <h3 className="text-lg font-semibold">{chat.user1.userID === user.userID ? chat.user2.username : chat.user1.username}</h3>
-              <p className="text-sm">{renderLatestMessage(chat)}</p>
-              <p className="text-xs text-gray-500">
-                {chat.messages && chat.messages.length > 0
-                  ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
-                  : ''}
-              </p>
+        {chats.map((chat, index) => {
+          const otherUser = chat.user1.userID === user.userID ? chat.user2 : chat.user1;
+          const userStatus = onlineUsers.includes(otherUser.userID) ? 'online' : 'offline';
+          return (
+            <div
+              key={chat.room_id || index}
+              className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
+                'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
+                'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
+              })}
+              onClick={() => handleSelectChat(chat)}
+            >
+              <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+              <div>
+                <h3 className="text-lg font-semibold">{otherUser.username}</h3>
+                <p className="text-sm">{renderLatestMessage(chat)}</p>
+                <p className="text-xs text-gray-500">
+                  {chat.messages && chat.messages.length > 0
+                    ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
+                    : ''}
+                </p>
+                <p className={`text-xs ${userStatus === 'online' ? 'text-green-500' : 'text-red-500'}`}>
+                  {userStatus}
+                </p>
+              </div>
+              {chat.unread_count > 0 && (
+                <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
+                  {chat.unread_count}
+                </span>
+              )}
             </div>
-            {chat.unread_count > 0 && (
-              <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
-                {chat.unread_count}
-              </span>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="w-3/4 p-4 flex flex-col bg-white">
         {selectedChat ? (
@@ -284,7 +284,7 @@ const Chat = () => {
               <img src={selectedChat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
               <div>
                 <h2 className="text-xl font-bold">{selectedChat.receiver?.username}</h2>
-                <p className="text-sm text-gray-500">Online 3 hours ago</p>
+                <p className="text-sm text-gray-500">{onlineUsers.includes(selectedChat.receiver?.userID) ? 'Online' : 'Offline'}</p>
               </div>
               <div className="ml-auto flex items-center">
                 <img src="https://via.placeholder.com/100" alt="Item" className="w-12 h-12 rounded-full mr-4" />
@@ -309,9 +309,7 @@ const Chat = () => {
                     )}
                     <div
                       className={classNames('p-3 my-2 rounded-md inline-block max-w-max relative', {
-                        // Styling for the sender's messages
                         'bg-[#79BB91] text-white ml-auto': message.sender_id === user.userID,
-                        // Styling for the receiver's messages
                         'bg-[#275B3A] text-white mr-auto': message.sender_id !== user.userID,
                       })}
                       style={{ maxWidth: '75%' }}
@@ -337,7 +335,7 @@ const Chat = () => {
                             style={{
                               backgroundColor: '#72A986',
                               border: '1px solid #72A986',
-                              boxShadow: 'inset 0 1px 5px rgba(0, 0, 0, 0.1)' // Custom inner shadow for editing input
+                              boxShadow: 'inset 0 1px 5px rgba(0, 0, 0, 0.1)'
                             }}
                           />
                           <button
