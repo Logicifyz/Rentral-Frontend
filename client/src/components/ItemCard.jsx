@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn }) => {
+const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, userId }) => {
   const navigate = useNavigate();
 
   const renderImage = (base64String) => {
@@ -9,9 +9,9 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn })
   };
 
   const handleReportClick = (listingId) => {
-    if (isLoggedIn) {
+    if (isLoggedIn && item.userID !== userId) { // Ensure the user is logged in and the listing is not their own
       onReport(listingId);
-    } else {
+    } else if (!isLoggedIn) {
       navigate('/login');
     }
   };
@@ -31,12 +31,14 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn })
         <div>
           <h2 className="text-lg font-semibold">{item.name}</h2>
           <p className="font-bold">${item.price}</p>
-          <button
-            onClick={() => handleReportClick(item.listing_id)}
-            className="text-red-500 text-2xl"
-          >
-            !!
-          </button>
+          {isLoggedIn && item.userID !== userId && ( // Conditionally render the report button
+            <button
+              onClick={() => handleReportClick(item.listing_id)}
+              className="text-red-500 text-2xl"
+            >
+              !!
+            </button>
+          )}
         </div>
         {showActions && (
           <div className="mt-2 flex justify-between">
