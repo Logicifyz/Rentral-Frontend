@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import ReviewList from '../components/ReviewList';
+import ReviewList from './ReviewList';
 
-function ReviewListPage() {
+function ProfileViewReviews() {
   const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
@@ -44,4 +44,4 @@ function ReviewListPage() {
   );
 }
 
-export default ReviewListPage;
+export default ProfileViewReviews;
