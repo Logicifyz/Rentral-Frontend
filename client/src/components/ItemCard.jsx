@@ -1,9 +1,19 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
-const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, showReport }) => {
+const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn }) => {
+  const navigate = useNavigate();
+
   const renderImage = (base64String) => {
     return `data:image/jpeg;base64,${base64String}`;
+  };
+
+  const handleReportClick = (listingId) => {
+    if (isLoggedIn) {
+      onReport(listingId);
+    } else {
+      navigate('/login');
+    }
   };
 
   return (
@@ -21,11 +31,12 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, showReport })
         <div>
           <h2 className="text-lg font-semibold">{item.name}</h2>
           <p className="font-bold">${item.price}</p>
-          {showReport && (
-            <button onClick={() => onReport(item.listing_id)} className="text-red-500 text-2xl">
-              !!
-            </button>
-          )}
+          <button
+            onClick={() => handleReportClick(item.listing_id)}
+            className="text-red-500 text-2xl"
+          >
+            !!
+          </button>
         </div>
         {showActions && (
           <div className="mt-2 flex justify-between">
