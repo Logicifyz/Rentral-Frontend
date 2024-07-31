@@ -153,7 +153,7 @@ const EditProfile = () => {
       };  
       // Update the user information in the store
       updateUser(updateUserStore);
-      await fetchProfile(); // Fetch profile again after updating
+      window.location.reload();
     } 
     catch (error) {
       if (error.isJoi) {

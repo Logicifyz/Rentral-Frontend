@@ -16,6 +16,7 @@ const ProfileView = () => {
   const [profilePic, setProfilePic] = useState('');
   const user = useUserStore((state) => state.user);
 
+  
   useEffect(() => {
     const fetchImages = async () => {
       try {

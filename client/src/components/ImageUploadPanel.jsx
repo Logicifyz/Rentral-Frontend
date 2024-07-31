@@ -5,6 +5,8 @@ import useUserStore from './userStore'; // Adjust the import according to your p
 const ImageUploadPanel = () => {
   const [profilePic, setProfilePic] = useState(null);
   const [bannerPic, setBannerPic] = useState(null);
+  const [profilePicMessage, setProfilePicMessage] = useState('');
+  const [bannerPicMessage, setBannerPicMessage] = useState('');
   const user = useUserStore((state) => state.user);
 
   const handleFileChange = (e) => {
@@ -18,7 +20,8 @@ const ImageUploadPanel = () => {
 
   const handleUpload = async () => {
     if (!profilePic && !bannerPic) {
-      alert('Please select files to upload.');
+      setProfilePicMessage('Please select files to upload.');
+      setBannerPicMessage(''); // Clear any existing message for banner pic
       return;
     }
 
@@ -35,11 +38,14 @@ const ImageUploadPanel = () => {
         },
       });
 
-      console.log(response.data);
-      alert('Images uploaded successfully');
+      setProfilePicMessage('Images uploaded successfully');
+      setBannerPicMessage('');
+      window.location.reload();
     } catch (error) {
-      console.error('Error uploading images:', error);
-      alert('Failed to upload images');
+      console.error('Error uploadin g images:', error);
+      const errorMessage = error.response?.data?.message || 'Failed to upload images';
+      setProfilePicMessage(errorMessage);
+      setBannerPicMessage('');
     }
   };
 
@@ -52,15 +58,15 @@ const ImageUploadPanel = () => {
         },
       });
       if (response.status === 400) {
-        alert(response.data.message);
+        setProfilePicMessage(response.data.message);
       } else {
-        console.log(response.data.message);
-        alert('Profile picture deleted successfully');
+        setProfilePicMessage('Profile picture deleted successfully');
+        window.location.reload();
       }
     } catch (error) {
       console.error('Error deleting profile picture:', error);
       const errorMessage = error.response?.data?.message || 'Failed to delete profile picture';
-      alert(errorMessage);
+      setProfilePicMessage(errorMessage);
     }
   };
 
@@ -73,15 +79,15 @@ const ImageUploadPanel = () => {
         },
       });
       if (response.status === 400) {
-        alert(response.data.message);
+        setBannerPicMessage(response.data.message);
       } else {
-        console.log(response.data.message);
-        alert('Banner picture deleted successfully');
+        setBannerPicMessage('Banner picture deleted successfully');
+        window.location.reload();
       }
     } catch (error) {
       console.error('Error deleting banner picture:', error);
       const errorMessage = error.response?.data?.message || 'Failed to delete banner picture';
-      alert(errorMessage);
+      setBannerPicMessage(errorMessage);
     }
   };
 
@@ -105,6 +111,7 @@ const ImageUploadPanel = () => {
               Delete
             </button>
           </div>
+          <p className="mt-2 text-red-500">{profilePicMessage}</p> {/* Display message for profile pic */}
         </div>
         <div className="w-full md:w-1/2 px-4 mb-4">
           <label className="block text-gray-700">Banner Picture</label>
@@ -122,6 +129,7 @@ const ImageUploadPanel = () => {
               Delete
             </button>
           </div>
+          <p className="mt-2 text-red-500">{bannerPicMessage}</p> {/* Display message for banner pic */}
         </div>
       </div>
       <button
