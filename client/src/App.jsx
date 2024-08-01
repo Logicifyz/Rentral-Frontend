@@ -1,4 +1,8 @@
+// App.jsx
 import React from "react";
+
+
+
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
@@ -21,7 +25,6 @@ import OrderManagement from "./components/OrderManagement.jsx";
 import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 import OthersProfileView from "./pages/OthersProfileView.jsx";
-import Reviews from "./Reviews"; // Import the new Reviews component
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -34,6 +37,7 @@ function App() {
   return (
     <Router>
       <Routes>
+
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
@@ -47,7 +51,7 @@ function App() {
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
-        <Route path="/reviews" element={<Reviews />} /> {/* Add the new Reviews route */}
+
 
         {/* Protected Routes */}
         {user ? (
@@ -87,6 +91,7 @@ function Layout({ children }) {
   return (
     <>
       <Header />
+
       <main>{children}</main>
       <Footer />
     </>
