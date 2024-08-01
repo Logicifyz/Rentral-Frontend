@@ -1,23 +1,9 @@
-import React from 'react';
-import ReviewItem from './ReviewItem';
+import React from 'react'
 
-const ReviewList = ({ reviews, onEdit, onDelete }) => {
+function ProfileViewReviews() {
   return (
-    <div className="space-y-4">
-      {reviews.length > 0 ? (
-        reviews.map(review => (
-          <ReviewItem
-            key={review.reviewID}
-            review={review}
-            onEdit={() => onEdit(review)}
-            onDelete={() => onDelete(review.reviewID)}
-          />
-        ))
-      ) : (
-        <p className="text-center text-gray-500">No reviews available.</p>
-      )}
-    </div>
-  );
-};
+    <div>ProfileViewReviews</div>
+  )
+}
 
-export default ReviewList;
+export default ProfileViewReviews
