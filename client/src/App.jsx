@@ -45,9 +45,8 @@ function App() {
         <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
-        <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
-        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
+        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
@@ -69,6 +68,7 @@ function App() {
               {/* Non-staff Routes */}
               <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
               <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
+              <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
               {/* Redirect staff users to NotFound */}
               <Route path="/staffonly" element={<Navigate to="/" />} />
             </>
