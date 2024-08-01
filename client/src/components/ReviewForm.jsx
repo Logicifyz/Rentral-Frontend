@@ -3,19 +3,22 @@ import React, { useState, useEffect } from 'react';
 const ReviewForm = ({ review, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
     userID: 1, // This should be dynamically set based on the logged-in user
-    listing_id: '', // This should be set based on the item being reviewed
+    listing_id: '1', // This should be set based on the item being reviewed
     rating: 5,
     title: '',
     description: '',
-    image_url: '',
+    image: null,
   });
-  const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (review) {
-      setFormData(review);
-      setImagePreview(review.image_url);
+      setFormData({
+        ...review,
+        image: null, // Reset image to null as we don't want to send the existing image URL
+      });
+      setImagePreview(review.image); // Assuming the image is stored as base64 in the backend
     }
   }, [review]);
 
@@ -23,7 +26,7 @@ const ReviewForm = ({ review, onSubmit, onCancel }) => {
     const { name, value } = e.target;
     setFormData(prevData => ({
       ...prevData,
-      [name]: name === 'rating' ? parseInt(value) : value
+      [name]: name === 'rating' ? parseInt(value, 10) || 0 : value
     }));
   };
 
@@ -31,12 +34,12 @@ const ReviewForm = ({ review, onSubmit, onCancel }) => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
-        alert('File size must be less than 10MB');
+        setError('File size must be less than 10MB');
         return;
       }
-      setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
+        setFormData(prevData => ({ ...prevData, image: reader.result }));
         setImagePreview(reader.result);
       };
       reader.readAsDataURL(file);
@@ -45,27 +48,14 @@ const ReviewForm = ({ review, onSubmit, onCancel }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
     
-    let imageUrl = formData.image_url;
-    if (imageFile) {
-      imageUrl = await convertToBase64(imageFile);
+    try {
+      await onSubmit(formData);
+    } catch (err) {
+      setError(`Error submitting review: ${err.message}`);
+      console.error('Form data:', formData);
     }
-
-    const reviewData = {
-      ...formData,
-      image_url: imageUrl
-    };
-
-    onSubmit(reviewData);
-  };
-
-  const convertToBase64 = (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
-    });
   };
 
   const handleStarClick = (rating) => {
@@ -74,6 +64,8 @@ const ReviewForm = ({ review, onSubmit, onCancel }) => {
 
   return (
     <form onSubmit={handleSubmit} className="bg-white shadow rounded-lg p-4 mb-4">
+      {error && <div className="text-red-500 mb-4">{error}</div>}
+      
       <div className="mb-4">
         <label htmlFor="title" className="block text-gray-700 font-bold mb-2">Title</label>
         <input

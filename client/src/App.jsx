@@ -4,6 +4,7 @@ import ReviewList from './components/ReviewList';
 import ReviewForm from './components/ReviewForm';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import ProfileHeader from './components/ProfileHeader';
 
 function App() {
   const [reviews, setReviews] = useState([]);
@@ -25,13 +26,11 @@ function App() {
 
   const handleAddReview = async (newReview) => {
     try {
-      console.log('Sending review data:', newReview); // Log the data being sent
       const response = await axios.post('/api/reviews', newReview, {
         headers: {
           'Content-Type': 'application/json',
         },
       });
-      console.log('Response:', response.data); // Log the response
       setReviews([...reviews, response.data]);
       setIsFormOpen(false);
     } catch (error) {
@@ -61,6 +60,7 @@ function App() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
+      <ProfileHeader />
       <main className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
@@ -72,14 +72,12 @@ function App() {
                 Add Review
               </button>
             </div>
-           
             {isFormOpen && (
               <ReviewForm
                 onSubmit={handleAddReview}
                 onCancel={() => setIsFormOpen(false)}
               />
             )}
-           
             {editingReview && (
               <ReviewForm
                 review={editingReview}
@@ -87,7 +85,6 @@ function App() {
                 onCancel={() => setEditingReview(null)}
               />
             )}
-           
             <ReviewList
               reviews={reviews}
               onEdit={setEditingReview}
