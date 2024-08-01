@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import ReviewList from './components/ReviewList';
+import ProfileViewReviews from './components/ProfileViewReviews';
 import ReviewForm from './components/ReviewForm';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -85,7 +85,7 @@ function App() {
                 onCancel={() => setEditingReview(null)}
               />
             )}
-            <ReviewList
+            <ProfileViewReviews
               reviews={reviews}
               onEdit={setEditingReview}
               onDelete={handleDeleteReview}
