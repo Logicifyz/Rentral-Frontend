@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import useOtherUserStore from './otheruserStore';
+import useLikeStore from '../components/likeStore';
+import useUserStore from '../components/userStore';
 
 const defaultProfilePicture = '/defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
 
@@ -9,6 +11,8 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
   const [ownerDetails, setOwnerDetails] = useState(null);
   const navigate = useNavigate();
   const setOtherUser = useOtherUserStore((state) => state.setOtherUser);
+  const { likeItem, unlikeItem } = useLikeStore();
+  const user = useUserStore((state) => state.user); // Get logged-in user
 
   useEffect(() => {
     const fetchOwnerDetails = async () => {
@@ -44,6 +48,14 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
     }
   };
 
+  const handleLikeClick = () => {
+    if (isLiked) {
+      unlikeItem(user.userID, item.listing_id);
+    } else {
+      likeItem(user.userID, item);
+    }
+  };
+
   return (
     <div className="border rounded-lg shadow-lg flex flex-col transform transition-transform duration-200 hover:shadow-2xl hover:scale-105 relative" style={{ width: '285px', height: '360px' }}>
       <Link to={`/items/${item.listing_id}`} className="w-full h-2/3 overflow-hidden rounded-t-lg">
@@ -74,7 +86,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
           <div className="flex justify-between items-center">
             {onLike && (
               <button
-                onClick={() => onLike(item)}
+                onClick={handleLikeClick}
                 className={`text-3xl ${isLiked ? 'text-red-500' : 'text-gray-500'}`}
               >
                 {isLiked ? '♥' : '♡'}

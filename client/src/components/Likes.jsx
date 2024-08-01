@@ -7,7 +7,7 @@ import useUserStore from '../components/userStore';
 const Likes = () => {
   const { likedItems, unlikeItem } = useLikeStore();
   const user = useUserStore((state) => state.user); // Get logged-in user
-  const userLikes = likedItems[user.userID] || [];
+  const userLikes = likedItems[user?.userID] || [];
 
   return (
     <div className="container mx-auto p-4">

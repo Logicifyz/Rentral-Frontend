@@ -2,24 +2,21 @@
 import create from 'zustand';
 
 const useLikeStore = create((set) => ({
-  likedItems: {},
+  likedItems: JSON.parse(localStorage.getItem('likedItems')) || {},
   likeItem: (userId, item) => set((state) => {
     const userLikes = state.likedItems[userId] || [];
-    return {
-      likedItems: {
-        ...state.likedItems,
-        [userId]: [...userLikes, item],
-      },
-    };
+    const updatedLikes = { ...state.likedItems, [userId]: [...userLikes, item] };
+    localStorage.setItem('likedItems', JSON.stringify(updatedLikes));
+    return { likedItems: updatedLikes };
   }),
-  unlikeItem: (userId, listingId) => set((state) => {
+  unlikeItem: (userId, itemId) => set((state) => {
     const userLikes = state.likedItems[userId] || [];
-    return {
-      likedItems: {
-        ...state.likedItems,
-        [userId]: userLikes.filter((item) => item.listing_id !== listingId),
-      },
+    const updatedLikes = {
+      ...state.likedItems,
+      [userId]: userLikes.filter(item => item.listing_id !== itemId),
     };
+    localStorage.setItem('likedItems', JSON.stringify(updatedLikes));
+    return { likedItems: updatedLikes };
   }),
 }));
 
