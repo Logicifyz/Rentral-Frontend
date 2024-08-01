@@ -16,6 +16,14 @@ export default function Header() {
     navigate("/");
   };
 
+  const handleListClick = () => {
+    if (user) {
+      navigate("/manage");
+    } else {
+      navigate("/login");
+    }
+  };
+
   return (
     <>
       <header className="sticky top-0 z-50 bg-white shadow-md h-16">
@@ -56,6 +64,14 @@ export default function Header() {
             <Link to="/chat" className="text-sm font-semibold leading-6 text-gray-900">
               Chat
             </Link>
+            {user && (
+              <button
+                onClick={handleListClick}
+                className="text-sm font-semibold leading-6 text-gray-900"
+              >
+                List Item
+              </button>
+            )}
           </PopoverGroup>
           <div className="hidden lg:flex lg:flex-1 lg:justify-end">
             {user ? (
@@ -135,6 +151,14 @@ export default function Header() {
                   >
                     Chat
                   </Link>
+                  {user && (
+                    <button
+                      onClick={handleListClick}
+                      className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                    >
+                      List Item
+                    </button>
+                  )}
                 </div>
                 <div className="py-6">
                   {user ? (
