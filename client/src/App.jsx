@@ -50,7 +50,6 @@ function App() {
         <Route path="/learn" element={<Layout><LearnMore /></Layout>} />
 
         {/* Protected Routes */}
-        <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
         {user ? (
           isStaff() ? (
             <>
@@ -103,6 +102,20 @@ function ProtectedLayout({ children }) {
       <main>{children}</main>
     </>
   );
+}
+
+function WithHeader() {
+  return (
+    <>
+      <Header />
+      <main>
+        <Routes>
+          <Route path="/profile" element={<ProfileView />} />
+          <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
+        </Routes>
+      </main>
+    </>
+  );
 }
 
 export default App;
