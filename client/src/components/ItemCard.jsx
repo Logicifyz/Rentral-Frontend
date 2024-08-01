@@ -1,8 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import useOtherUserStore from './otheruserStore';
+
+const defaultProfilePicture = '/defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
 
 const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, userId, onLike, isLiked }) => {
+  const [ownerDetails, setOwnerDetails] = useState(null);
   const navigate = useNavigate();
+  const setOtherUser = useOtherUserStore((state) => state.setOtherUser);
+
+  useEffect(() => {
+    const fetchOwnerDetails = async () => {
+      try {
+        const response = await axios.post(`http://localhost:3001/items/itemOwner`, { userID: item.userID });
+        console.log('Fetched item owner details:', response.data);
+        setOwnerDetails(response.data);
+      } catch (error) {
+        console.error('Error fetching item owner details:', error);
+      }
+    };
+
+    fetchOwnerDetails();
+  }, [item.userID]);
 
   const renderImage = (base64String) => {
     return `data:image/jpeg;base64,${base64String}`;
@@ -13,6 +33,14 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
       onReport(listingId);
     } else if (!isLoggedIn) {
       navigate('/login');
+    }
+  };
+
+  const handleProfileClick = () => {
+    if (ownerDetails) {
+      setOtherUser(ownerDetails); // Set the other user in the store
+      navigate(`/profile/${ownerDetails.userID}`); // Navigate to the profile page
+      console.log('Navigating to profile:', ownerDetails);
     }
   };
 
@@ -28,6 +56,18 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
         )}
       </Link>
       <div className="p-4 bg-white flex-grow flex flex-col justify-between">
+        {ownerDetails && (
+          <div className="flex items-center mb-2">
+            <button onClick={handleProfileClick} className="flex items-center">
+              <img
+                src={ownerDetails.profilePic || defaultProfilePicture} // Use default picture if profilePic is null or empty
+                alt={ownerDetails.username}
+                className="w-8 h-8 rounded-full mr-2"
+              />
+              <span>{ownerDetails.username}</span>
+            </button>
+          </div>
+        )}
         <div>
           <h2 className="text-lg font-semibold">{item.name}</h2>
           <p className="font-bold">${item.price}</p>
