@@ -24,6 +24,7 @@ import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 import OthersProfileView from "./pages/OthersProfileView.jsx";
 import Chat from "./pages/Chat.jsx";
 import LearnMore from "./pages/Learnmore.jsx";
+import MockChat from "./pages/mockchat.jsx";
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
   // Function to check if the user is staff
@@ -48,6 +49,7 @@ function App() {
         <Route path="/order-management" element={<OrderManagement />} />
         <Route path="/chat" element={<Layout><Chat /></Layout>} />
         <Route path="/learn" element={<Layout><LearnMore /></Layout>} />
+        <Route path="/mockchat" element={<Layout><MockChat /></Layout>} />
 
         {/* Protected Routes */}
         <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
