@@ -27,7 +27,7 @@ const Sidebar = ({ setView }) => {
             <span className="justify-center items-center flex cursor-pointer">
         
               </span>
-              <span className='cursor-pointer'>Listings</span>
+              <span className='cursor-pointer'>Reports</span>
             </a>
             <a
               onClick={() => handleButtonClick("gallery")}
@@ -54,7 +54,7 @@ const Sidebar = ({ setView }) => {
               </svg>
             </span>
             
-            <span className="cursor-pointer">Reports</span>
+            <span className="cursor-pointer">Listings</span>
           </a>
           <a
             onClick={() => handleButtonClick("ordermanagement")}
