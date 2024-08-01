@@ -82,7 +82,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
         )}
         <div>
           <h2 className="text-lg font-semibold">{item.name}</h2>
-          <p className="font-bold">${item.price}</p>
+          <p className="font-bold">${item.price}/Hr</p>
           <div className="flex justify-between items-center">
             {onLike && (
               <button

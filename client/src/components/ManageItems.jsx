@@ -110,7 +110,7 @@ const ManageItems = () => {
               />
               <input
                 type="number"
-                placeholder="Price"
+                placeholder="Price/Hr"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 className="border rounded p-2 w-full"
