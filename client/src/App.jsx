@@ -1,8 +1,5 @@
 // App.jsx
 import React from "react";
-
-
-
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
@@ -26,9 +23,9 @@ import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 import OthersProfileView from "./pages/OthersProfileView.jsx";
 import Chat from "./pages/Chat.jsx";
+
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
-
   // Function to check if the user is staff
   const isStaff = () => {
     return user !== null && user.role === 'staff';
@@ -37,7 +34,6 @@ function App() {
   return (
     <Router>
       <Routes>
-
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
@@ -47,14 +43,12 @@ function App() {
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
-        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />}/> 
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
         <Route path="/chat" element={<Chat />} />
-
-
-
         {/* Protected Routes */}
+        <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
         {user ? (
           isStaff() ? (
             <>
@@ -80,7 +74,6 @@ function App() {
             <Route path="/staffonly" element={<Navigate to="/" />} />
           </>
         )}
-
         {/* Catch all unmatched routes */}
         <Route path="*" element={<NotFound />} />
       </Routes>
