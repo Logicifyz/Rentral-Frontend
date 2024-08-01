@@ -26,6 +26,7 @@ import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 import OthersProfileView from "./pages/OthersProfileView.jsx";
 import Chat from "./pages/Chat.jsx";
+import LearnMore from "./pages/Learnmore.jsx";
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
 
@@ -51,9 +52,8 @@ function App() {
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
-        <Route path="/chat" element={<Chat />} />
-
-
+        <Route path="/chat" element={<Layout><Chat /></Layout>} />
+        <Route path="/learn" element={<Layout><LearnMore /></Layout>} />
 
         {/* Protected Routes */}
         {user ? (

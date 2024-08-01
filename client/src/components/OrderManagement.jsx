@@ -30,7 +30,7 @@ const OrderManagement = () => {
     try {
       await axios.put(`http://localhost:3001/orders/${id}`, { status });
       const updatedOrders = orders.map((order) =>
-        order.id === id ? { ...order, status } : order
+        order.orderid === id ? { ...order, status } : order
       );
       setOrders(updatedOrders);
       setSelectedOrder(null);
@@ -42,7 +42,7 @@ const OrderManagement = () => {
   const handleDelete = async (id) => {
     try {
       await axios.delete(`http://localhost:3001/orders/${id}`);
-      setOrders(orders.filter((order) => order.id !== id));
+      setOrders(orders.filter((order) => order.orderid !== id));
     } catch (error) {
       console.error('Error deleting order:', error);
     }
@@ -51,7 +51,7 @@ const OrderManagement = () => {
   const toggleDetails = (orderId) => {
     setOrders(
       orders.map((order) =>
-        order.id === orderId ? { ...order, expanded: !order.expanded } : order
+        order.orderid === orderId ? { ...order, expanded: !order.expanded } : order
       )
     );
   };
@@ -62,13 +62,13 @@ const OrderManagement = () => {
       {orders.length > 0 ? (
         <ul>
           {orders.map((order) => (
-            <li key={order.id} className="border-b border-gray-300 py-4">
+            <li key={order.orderid} className="border-b border-gray-300 py-4">
               <div
                 className="flex justify-between items-center cursor-pointer"
-                onClick={() => toggleDetails(order.id)}
+                onClick={() => toggleDetails(order.orderid)}
               >
                 <div>
-                  <strong>Order ID:</strong> {order.id}
+                  <strong>Order ID:</strong> {order.orderid}
                   <br />
                   <strong>Listing ID:</strong> {order.listingId}
                   <br />
@@ -95,7 +95,7 @@ const OrderManagement = () => {
                     <strong>Date of Order:</strong>{' '}
                     {new Date(order.dateOfOrder).toLocaleString()}
                   </p>
-                  {selectedOrder === order.id ? (
+                  {selectedOrder === order.orderid ? (
                     <div className="mt-2 flex flex-col space-y-2">
                       <select
                         value={status}
@@ -108,7 +108,7 @@ const OrderManagement = () => {
                       </select>
                       <div className="flex justify-end space-x-2">
                         <button
-                          onClick={() => handleUpdate(order.id)}
+                          onClick={() => handleUpdate(order.orderid)}
                           className="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600"
                         >
                           Update
@@ -124,13 +124,13 @@ const OrderManagement = () => {
                   ) : (
                     <div className="mt-2 flex justify-end space-x-2">
                       <button
-                        onClick={() => setSelectedOrder(order.id)}
+                        onClick={() => setSelectedOrder(order.orderid)}
                         className="bg-yellow-500 text-white py-2 px-4 rounded hover:bg-yellow-600"
                       >
                         Edit
                       </button>
                       <button
-                        onClick={() => handleDelete(order.id)}
+                        onClick={() => handleDelete(order.orderid)}
                         className="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600"
                       >
                         Delete
