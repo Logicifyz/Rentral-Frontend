@@ -1,102 +1,106 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import ProfileViewReviews from './components/ProfileViewReviews';
-import ReviewForm from './components/ReviewForm';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import ProfileHeader from './components/ProfileHeader';
+import React from "react";
+import "./App.css";
+import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import Staffonly from "./pages/Staffonly"; // Adjust filename as needed
+import ProfileView from './pages/ProfileView';
+import useUserStore from './components/userStore'; // Adjust import as per your project structure
+import PasswordResetForm from "./components/PasswordResetForm";
+import Header from "./components/Header";
+import Home from './components/Home'; // Import a default Home component
+import NotFound from "./components/NotFound";
+import Footer from "./components/Footer";
+import Sidebar from "./components/StaffSideBar";
+import ItemList from './components/ItemList';
+import ManageItems from './components/ManageItems';
+import ItemDetails from './components/ItemDetail';
+import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
+import OrderManagement from "./components/OrderManagement.jsx";
+import Orders from "./components/Orders.jsx";
+import ProtectedRoute from "./components/ProtectedRoutes.jsx";
+import OthersProfileView from "./pages/OthersProfileView.jsx";
+import Reviews from "./Reviews"; // Import the new Reviews component
 
 function App() {
-  const [reviews, setReviews] = useState([]);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingReview, setEditingReview] = useState(null);
+  const user = useUserStore(state => state.user); // Fetch user state from the store
 
-  useEffect(() => {
-    fetchReviews();
-  }, []);
-
-  const fetchReviews = async () => {
-    try {
-      const response = await axios.get('/api/reviews');
-      setReviews(response.data);
-    } catch (error) {
-      console.error('Error fetching reviews:', error);
-    }
-  };
-
-  const handleAddReview = async (newReview) => {
-    try {
-      const response = await axios.post('/api/reviews', newReview, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      setReviews([...reviews, response.data]);
-      setIsFormOpen(false);
-    } catch (error) {
-      console.error('Error adding review:', error.response ? error.response.data : error.message);
-    }
-  };
-
-  const handleEditReview = async (editedReview) => {
-    try {
-      const response = await axios.put(`/api/reviews/${editedReview.reviewID}`, editedReview);
-      setReviews(reviews.map(review => review.reviewID === editedReview.reviewID ? response.data : review));
-      setEditingReview(null);
-    } catch (error) {
-      console.error('Error editing review:', error);
-    }
-  };
-
-  const handleDeleteReview = async (id) => {
-    try {
-      await axios.delete(`/api/reviews/${id}`);
-      setReviews(reviews.filter(review => review.reviewID !== id));
-    } catch (error) {
-      console.error('Error deleting review:', error);
-    }
+  // Function to check if the user is staff
+  const isStaff = () => {
+    return user !== null && user.role === 'staff';
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <Router>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Layout><Home /></Layout>} />
+        <Route path="/register" element={<Layout><Register /></Layout>} />
+        <Route path="/login" element={<Layout><Login /></Layout>} />
+        <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
+        <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
+        <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
+        <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
+        <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
+        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route path="/order-management" element={<OrderManagement />} />
+        <Route path="/reviews" element={<Reviews />} /> {/* Add the new Reviews route */}
+
+        {/* Protected Routes */}
+        {user ? (
+          isStaff() ? (
+            <>
+              {/* Staff-only Routes */}
+              <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
+              {/* Redirect non-staff users to NotFound */}
+              <Route path="/profile" element={<Navigate to="/notfound" />} />
+            </>
+          ) : (
+            <>
+              {/* Non-staff Routes */}
+              <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
+              <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
+              {/* Redirect staff users to NotFound */}
+              <Route path="/staffonly" element={<Navigate to="/" />} />
+            </>
+          )
+        ) : (
+          <>
+            {/* Redirect unauthorized users to the Home page */}
+            <Route path="/profile" element={<Navigate to="/" />} />
+            <Route path="/staffonly" element={<Navigate to="/" />} />
+          </>
+        )}
+
+        {/* Catch all unmatched routes */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Router>
+  );
+}
+
+// Layout for public routes
+function Layout({ children }) {
+  return (
+    <>
       <Header />
-      <ProfileHeader />
-      <main className="flex-grow bg-gray-100">
-        <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-          <div className="px-4 py-6 sm:px-0">
-            <div className="mb-4">
-              <button
-                onClick={() => setIsFormOpen(true)}
-                className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-              >
-                Add Review
-              </button>
-            </div>
-            {isFormOpen && (
-              <ReviewForm
-                onSubmit={handleAddReview}
-                onCancel={() => setIsFormOpen(false)}
-              />
-            )}
-            {editingReview && (
-              <ReviewForm
-                review={editingReview}
-                onSubmit={handleEditReview}
-                onCancel={() => setEditingReview(null)}
-              />
-            )}
-            <ProfileViewReviews
-              reviews={reviews}
-              onEdit={setEditingReview}
-              onDelete={handleDeleteReview}
-            />
-          </div>
-        </div>
-      </main>
+      <main>{children}</main>
       <Footer />
-    </div>
+    </>
+  );
+}
+
+// Layout for protected routes
+function ProtectedLayout({ children }) {
+  return (
+    <>
+      <Sidebar />
+      <main>{children}</main>
+    </>
   );
 }
 
 export default App;
-

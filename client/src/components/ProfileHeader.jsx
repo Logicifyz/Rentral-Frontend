@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 
+// Default images
+const defaultProfilePicture = './defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
+const defaultBannerImage = '. /defaultbannerpic.jpeg'; // Replace with the actual path to the default banner image
+
 const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
-  const [activeButton, setActiveButton] = useState('reviews');
+  const [activeButton, setActiveButton] = useState('listings');
 
   const handleButtonClick = (view) => {
+    console.log(defaultBannerImage)
     setActiveButton(view);
     setView(view); // Prop function to update parent component's view state
   };
@@ -12,15 +17,24 @@ const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
     <div className="relative m-10">
       <div
         className="h-80 w-full bg-cover bg-center rounded-md"
-        style={{ backgroundImage: `url(${bannerImage})` }}
+        style={{ 
+          backgroundImage: `url(${bannerImage || defaultBannerImage})`, 
+          backgroundSize: 'cover', // Ensures the image covers the area
+          backgroundPosition: 'center' // Centers the image
+        }}
       >
         {/* Empty div to create the banner */}
       </div>
       <div className="absolute top-52 left-8">
         <img
-          src={profilePicture}
+          src={profilePicture || defaultProfilePicture}
           alt="Profile"
           className="h-45 w-45 rounded-full border-4 border-white object-cover"
+          style={{
+            height: '250px', // 45 * 4 = 180px
+            width: '250px', // 45 * 4 = 180px
+            objectFit: 'cover', // Ensures the image covers the area
+          }}
         />
       </div>
       <div className="mt-20 text-center">
@@ -59,6 +73,13 @@ const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
             style={activeButton === 'settings' ? { color: '#275B3A' } : {}}
           >
             Settings
+          </button>
+          <button
+            onClick={() => handleButtonClick('likes')}
+            className={`text-sm font-medium pb-2 ${activeButton === 'likes' ? 'text-green-700 border-b-2 border-green-700' : 'text-gray-700 hover:text-gray-900'}`}
+            style={activeButton === 'likes' ? { color: '#275B3A' } : {}}
+          >
+            Likes
           </button>
         </nav>
         <hr className="border-t border-gray-300 mt-5 ml-20" />
