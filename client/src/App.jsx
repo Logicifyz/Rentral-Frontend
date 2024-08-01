@@ -1,35 +1,32 @@
-// App.jsx
 import React from "react";
-
-
-
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
-import Staffonly from "./pages/Staffonly"; // Adjust filename as needed
+import Staffonly from "./pages/Staffonly";
 import ProfileView from './pages/ProfileView';
-import useUserStore from './components/userStore'; // Adjust import as per your project structure
+import useUserStore from './components/userStore';
 import PasswordResetForm from "./components/PasswordResetForm";
 import Header from "./components/Header";
-import Home from './components/Home'; // Import a default Home component
+import Home from './components/Home';
 import NotFound from "./components/NotFound";
 import Footer from "./components/Footer";
 import Sidebar from "./components/StaffSideBar";
 import ItemList from './components/ItemList';
 import ManageItems from './components/ManageItems';
 import ItemDetails from './components/ItemDetail';
-import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
-import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
+import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx";
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
 import OrderManagement from "./components/OrderManagement.jsx";
 import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 import OthersProfileView from "./pages/OthersProfileView.jsx";
+import ContactForm from "./pages/ContactForm.jsx"; // Import the new ContactForm component
+import ThankYou from "./pages/ThankYou.jsx"; // Import the new ThankYou component
 
 function App() {
-  const user = useUserStore(state => state.user); // Fetch user state from the store
+  const user = useUserStore(state => state.user);
 
-  // Function to check if the user is staff
   const isStaff = () => {
     return user !== null && user.role === 'staff';
   };
@@ -37,7 +34,6 @@ function App() {
   return (
     <Router>
       <Routes>
-
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
@@ -47,33 +43,30 @@ function App() {
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
-        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
-
+        
+        {/* New Contact Form and Thank You routes */}
+        <Route path="/contact" element={<Layout><ContactForm /></Layout>} />
+        <Route path="/thank-you" element={<Layout><ThankYou /></Layout>} />
 
         {/* Protected Routes */}
         {user ? (
           isStaff() ? (
             <>
-              {/* Staff-only Routes */}
               <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
-              {/* Redirect non-staff users to NotFound */}
               <Route path="/profile" element={<Navigate to="/notfound" />} />
             </>
           ) : (
             <>
-              {/* Non-staff Routes */}
               <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
               <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
-              {/* Redirect staff users to NotFound */}
               <Route path="/staffonly" element={<Navigate to="/" />} />
             </>
           )
         ) : (
           <>
-            {/* Redirect unauthorized users to the Home page */}
             <Route path="/profile" element={<Navigate to="/" />} />
             <Route path="/staffonly" element={<Navigate to="/" />} />
           </>
@@ -86,19 +79,17 @@ function App() {
   );
 }
 
-// Layout for public routes
+// Layout components remain the same
 function Layout({ children }) {
   return (
     <>
       <Header />
-
       <main>{children}</main>
       <Footer />
     </>
   );
 }
 
-// Layout for protected routes
 function ProtectedLayout({ children }) {
   return (
     <>
