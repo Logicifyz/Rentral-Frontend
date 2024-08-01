@@ -24,6 +24,7 @@ import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmail
 import OrderManagement from "./components/OrderManagement.jsx";
 import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
+import OthersProfileView from "./pages/OthersProfileView.jsx";
 
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
@@ -51,6 +52,7 @@ function App() {
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
 
+
         {/* Protected Routes */}
         {user ? (
           isStaff() ? (
@@ -64,6 +66,7 @@ function App() {
             <>
               {/* Non-staff Routes */}
               <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
+              <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
               {/* Redirect staff users to NotFound */}
               <Route path="/staffonly" element={<Navigate to="/" />} />
             </>

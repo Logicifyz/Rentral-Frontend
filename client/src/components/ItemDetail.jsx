@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import useOtherUserStore from '../components/otheruserStore'; // Import the store
+
+const defaultProfilePicture = '../defaultprofilepic.jpeg'; // Ensure this path is correct
 
 const ItemDetails = () => {
   const { listing_id } = useParams();
   const [item, setItem] = useState(null);
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate(); // Use the navigate hook
+  const setOtherUser = useOtherUserStore((state) => state.setOtherUser); // Access setOtherUser from the store
 
   useEffect(() => {
     const fetchItem = async () => {
@@ -20,19 +26,34 @@ const ItemDetails = () => {
         }
 
         setItem(itemData);
-        console.log(itemData)
-        console.log(item)
+        fetchUser(itemData.userID);
       } catch (error) {
         console.error('Error fetching item:', error);
+      }
+    };
+
+    const fetchUser = async (userID) => {
+      try {
+        const response = await axios.post('http://localhost:3001/api/otherprofile', { userID });
+        const userData = response.data;
+        setUser(userData);
+      } catch (error) {
+        console.error('Error fetching user:', error);
       }
     };
 
     fetchItem();
   }, [listing_id]);
 
-  if (!item) {
+  if (!item || !user) {
     return <div>Loading...</div>;
   }
+
+  const handleProfileClick = () => {
+    setOtherUser(user); // Set the other user in the store
+    navigate(`/profile/${user.userID}`); // Navigate to the profile page
+    console.log('Navigating to profile:', user);
+  };
 
   const renderImage = (image) => (
     <div className="relative w-full h-64 md:h-80 lg:h-96 flex justify-center items-center mb-4">
@@ -54,6 +75,16 @@ const ItemDetails = () => {
   return (
     <div className="container mx-auto p-4">
       <div className="bg-white shadow-md rounded-lg p-6">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center cursor-pointer" onClick={handleProfileClick}>
+            <img
+              src={user.profilePic ? `data:image/jpeg;base64,${user.profilePic}` : defaultProfilePicture}
+              alt={user.username}
+              className="w-10 h-10 rounded-full mr-4"
+            />
+            <span className="font-medium text-gray-700">{user.username}</span>
+          </div>
+        </div>
         <div className="mb-4">
           {item.image ? renderImage(item.image) : <div>No image available</div>}
         </div>
@@ -79,3 +110,4 @@ const ItemDetails = () => {
 };
 
 export default ItemDetails;
+

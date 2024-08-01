@@ -1,11 +1,19 @@
 import React, { useState } from "react";
+import  useUserStore  from "./userStore";
 
 const Sidebar = ({ setView }) => {
   const [activeButton, setActiveButton] = useState("listings");
+  const user = useUserStore((state) => state.user);
+  const clearUser = useUserStore((state) => state.clearUser);
 
   const handleButtonClick = (view) => {
     setActiveButton(view);
     setView(view);
+    console.log(user)
+  };
+
+  const handleLogout = () => {
+    clearUser();
   };
 
   return (
@@ -25,15 +33,14 @@ const Sidebar = ({ setView }) => {
             style={activeButton === "listings" ? { color: "#275B3A" } : {}}
           >
             <span className="justify-center items-center flex cursor-pointer">
-        
               </span>
               <span className='cursor-pointer'>Listings</span>
-            </a>
-            <a
-              onClick={() => handleButtonClick("gallery")}
-              className={`text-sm font-medium pb-2 ${
-                activeButton === "gallery"
-                  ? "text-green-700 border-b-2 border-green-700"
+          </a>
+          <a
+            onClick={() => handleButtonClick("gallery")}
+            className={`text-sm font-medium pb-2 ${
+              activeButton === "gallery"
+                ? "text-green-700 border-b-2 border-green-700"
                 : "text-gray-700 hover:text-gray-900"
             }`}
             style={activeButton === "gallery" ? { color: "#275B3A" } : {}}
@@ -53,7 +60,6 @@ const Sidebar = ({ setView }) => {
                 />
               </svg>
             </span>
-            
             <span className="cursor-pointer">Reports</span>
           </a>
           <a
@@ -63,9 +69,7 @@ const Sidebar = ({ setView }) => {
                 ? "text-green-700 border-b-2 border-green-700"
                 : "text-gray-700 hover:text-gray-900"
             }`}
-            style={
-              activeButton === "ordermanagement" ? { color: "#275B3A" } : {}
-            }
+            style={activeButton === "ordermanagement" ? { color: "#275B3A" } : {}}
           >
             <span className="justify-center items-center flex cursor-pointer">
               <svg
@@ -109,6 +113,7 @@ const Sidebar = ({ setView }) => {
         </div>
         <div className="mt-8">
           <a
+            onClick={handleLogout}
             href="/"
             className="font-medium text-sm text-gray-900 px-4 py-2.5 flex items-center rounded-lg transition-all duration-200 hover:bg-gray-200 group cursor-pointer"
           >
