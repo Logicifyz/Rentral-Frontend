@@ -4,7 +4,8 @@ import axios from 'axios';
 import useUserStore from '../components/userStore'; // Adjust import based on actual file structure
 
 const VerificationPanel = ({ userId }) => {
-    const [message, setMessage] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
     const navigate = useNavigate();
     const clearUser = useUserStore((state) => state.clearUser);
     const user = useUserStore((state) => state.user);
@@ -14,7 +15,7 @@ const VerificationPanel = ({ userId }) => {
 
     const handleSendVerificationLink = async () => {
         if (!userID) {
-            setMessage('User ID not found.');
+            setErrorMessage('User ID not found.');
             return;
         }
 
@@ -26,19 +27,21 @@ const VerificationPanel = ({ userId }) => {
             });
 
             if (response.status === 200) {
-                setMessage('A verification link has been sent to your email.');
+                setSuccessMessage('A verification link has been sent to your email.');
+                setErrorMessage(''); // Clear any existing error messages
             } else {
                 throw new Error(response.data.message);
             }
         } catch (error) {
             console.error('Error:', error.message);
-            setMessage('Failed to send verification link. Please try again.');
+            setErrorMessage('Failed to send verification link. Please try again.');
+            setSuccessMessage(''); // Clear any existing success messages
         }
     };
 
     const handleCancel = async () => {
         if (!userID) {
-            setMessage('User ID not found.');
+            setErrorMessage('User ID not found.');
             return;
         }
 
@@ -50,10 +53,11 @@ const VerificationPanel = ({ userId }) => {
                 }
             });
             clearUser(); // Clear user state
-            navigate('/home'); // Redirect to home or any other page after canceling
+            navigate('/'); // Redirect to home or any other page after canceling
         } catch (error) {
             console.error('Error:', error.message);
-            setMessage('Failed to cancel verification. Please try again.');
+            setErrorMessage('Failed to cancel verification. Please try again.');
+            setSuccessMessage(''); // Clear any existing success messages
         }
     };
 
@@ -70,11 +74,11 @@ const VerificationPanel = ({ userId }) => {
                         Send Verification Link
                     </button>
                 </div>
-                {message && <div className="mt-4 text-red-500">{message}</div>}
+                {successMessage && <div className="mt-4 text-green-500">{successMessage}</div>}
+                {errorMessage && <div className="mt-4 text-red-500">{errorMessage}</div>}
             </div>
         </div>
     );
 };
 
 export default VerificationPanel;
-

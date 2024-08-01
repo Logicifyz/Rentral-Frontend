@@ -9,7 +9,8 @@ const PasswordResetForm = () => {
   const navigate = useNavigate();
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [tokenError, setTokenError] = useState(''); // State for token error
+  const [tokenError, setTokenError] = useState('');
+  const [successMessage, setSuccessMessage] = useState(''); // State for success message
   const newPassword = watch("newPassword", "");
 
   const onSubmit = async (data) => {
@@ -18,8 +19,11 @@ const PasswordResetForm = () => {
         token: resetToken,
         newPassword: data.newPassword,
       });
-      alert('Password reset successfully.');
-      navigate('/login');
+      setSuccessMessage('Password reset successfully. Redirecting to login page...');
+      // Wait for 3 seconds before redirecting
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
     } catch (error) {
       if (error.response && error.response.data) {
         if (error.response.data.message === 'Invalid or expired reset token') {
@@ -70,6 +74,9 @@ const PasswordResetForm = () => {
           </div>
           {tokenError && (
             <p className="text-sm text-red-600 mt-1">{tokenError}</p>
+          )}
+          {successMessage && (
+            <p className="text-sm text-green-600 mt-1">{successMessage}</p>
           )}
           <div className="flex space-x-4">
             <button type="submit" className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#275B3A] focus:outline-none">

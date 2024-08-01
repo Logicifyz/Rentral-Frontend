@@ -1,18 +1,16 @@
 // App.jsx
 import React from "react";
 
-
-
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
+import Chat from "./pages/Chat.jsx";
 import Staffonly from "./pages/Staffonly"; // Adjust filename as needed
 import ProfileView from './pages/ProfileView';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
 import PasswordResetForm from "./components/PasswordResetForm";
 import Header from "./components/Header";
-import ReportManagement from './components/ReportManagement';
 import Home from './components/Home'; // Import a default Home component
 import NotFound from "./components/NotFound";
 import Footer from "./components/Footer";
@@ -22,6 +20,8 @@ import ManageItems from './components/ManageItems';
 import ItemDetails from './components/ItemDetail';
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
+import OrderManagement from "./components/OrderManagement.jsx";
+import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
 
 function App() {
@@ -34,18 +34,22 @@ function App() {
   return (
     <Router>
       <Routes>
-
+    
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
         <Route path="/login" element={<Layout><Login /></Layout>} />
-        <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
+        <Rout e path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route path="/order-management" element={<OrderManagement />} />
+         <Route path="/chat" element={<Chat />} />
+
         {/* Protected Routes */}
         {user ? (
           isStaff() ? (

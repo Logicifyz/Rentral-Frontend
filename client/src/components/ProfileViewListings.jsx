@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ItemCard from './ItemCard';
 import EditItemModal from './EditItemModal';
-import useUserStore from '../components/userStore'; // Import user store
+import useUserStore from '../components/userStore';
+
 const ProfileViewListings = () => {
   const [items, setItems] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,7 +16,7 @@ const ProfileViewListings = () => {
   const [itemToDelete, setItemToDelete] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
 
-  const user = useUserStore((state) => state.user); // Get logged-in user
+  const user = useUserStore((state) => state.user);
 
   useEffect(() => {
     fetchItems();
@@ -25,8 +26,8 @@ const ProfileViewListings = () => {
     setLoading(true);
     try {
       const response = await axios.get('http://localhost:3001/items/user', {
-        headers: { Authorization: `Bearer ${user.token}` } // Include the token in the headers
-      }); 
+        headers: { Authorization: `Bearer ${user.token}` }
+      });
       const itemsWithBase64Images = response.data.map(item => {
         if (item.image) {
           const base64String = btoa(
@@ -50,9 +51,9 @@ const ProfileViewListings = () => {
     setLoading(true);
     try {
       await axios.delete(`http://localhost:3001/items/${itemId}`, {
-        headers: { Authorization: `Bearer ${user.token}` } // Include the token in the headers
+        headers: { Authorization: `Bearer ${user.token}` }
       });
-      fetchItems(); // Refresh items list
+      fetchItems();
       setSuccessMessage('Item deleted successfully!');
       setShowSuccessModal(true);
     } catch (error) {
@@ -106,7 +107,7 @@ const ProfileViewListings = () => {
           Authorization: `Bearer ${user.token}`
         }
       });
-      fetchItems(); // Refresh items list
+      fetchItems();
       setSuccessMessage('Item updated successfully!');
       setShowSuccessModal(true);
       setEditingItem(null);
@@ -128,7 +129,7 @@ const ProfileViewListings = () => {
   return (
     <div className="container mx-auto p-4">
       <h2 className="text-2xl font-bold mt-6 mb-4 text-center">Your Listings</h2>
-      
+
       <input
         type="text"
         placeholder="Search by name"
@@ -145,7 +146,7 @@ const ProfileViewListings = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {filteredItems.length > 0 ? (
           filteredItems.map(item => (
             <ItemCard
@@ -154,10 +155,12 @@ const ProfileViewListings = () => {
               onDelete={() => confirmDeleteItem(item.listing_id)}
               onEdit={() => handleEdit(item)}
               showActions={true}
+              isLoggedIn={!!user}
+              userId={user ? user.userID : null}
             />
           ))
         ) : (
-          <p className="text-left">No items available</p>
+          <p className="text-left col-span-full">No items available</p>
         )}
       </div>
 

@@ -53,8 +53,9 @@ const Register = () => {
       'any.only': 'Gender must be one of [male, female, other].',
       'any.required': 'Gender is required.'
     }),
-    birthdate: Joi.date().iso().required().messages({
+    birthdate: Joi.date().max('now').iso().required().messages({
       'date.base': 'Birthdate must be a valid date.',
+      'date.max': 'Birthdate cannot be a future date.',
       'any.required': 'Birthdate is required.'
     }),
     community: Joi.string().max(50).required().messages({
@@ -129,6 +130,7 @@ const Register = () => {
       console.error('Full error object:', error);
     }
   };
+  const today = new Date().toISOString().split('T')[0];
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -172,11 +174,19 @@ const Register = () => {
               </select>
               {formErrors.gender && <p className="text-sm text-red-600 mt-1">{formErrors.gender}</p>}
             </div>
-            <div>
+            <div className="relative">
               <label htmlFor="birthdate" className="block text-sm font-medium text-gray-700">Birthdate</label>
-              <input id="birthdate" {...register('birthdate')} type="date" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.birthdate ? 'border-red-500' : 'border-gray-300'}`} />
+              <input
+                id="birthdate"
+                {...register('birthdate')}
+                type="date"
+                max={today} // Set the maximum date to today
+                required
+                className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.birthdate ? 'border-red-500' : 'border-gray-300'}`}
+              />
               {formErrors.birthdate && <p className="text-sm text-red-600 mt-1">{formErrors.birthdate}</p>}
             </div>
+
             <div>
               <label htmlFor="community" className="block text-sm font-medium text-gray-700">Community</label>
               <input id="community" {...register('community')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.community ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your community" />
@@ -188,53 +198,53 @@ const Register = () => {
               {formErrors.phoneNumber && <p className="text-sm text-red-600 mt-1">{formErrors.phoneNumber}</p>}
             </div>
 
-              <div className="relative">
-        <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
-        <input
-          id="password"
-          {...register('password', { required: 'Password is required' })}
-          type={passwordVisible ? "text" : "password"}
-          className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
-          placeholder="Enter your password"
-        />
-        <button
-          type="button"
-          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
-          onClick={() => setPasswordVisible(!passwordVisible)}
-        >
-          <img
-            src={passwordVisible ? '/show.png' : '/hide.png'}
-            alt={passwordVisible ? 'Hide password' : 'Show password'}
-            className="h-5 w-5"
-          />
-        </button>
-        {errors.password && <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>}
-      </div>
+            <div className="relative">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+              <input
+                id="password"
+                {...register('password', { required: 'Password is required' })}
+                type={passwordVisible ? "text" : "password"}
+                className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
+                placeholder="Enter your password"
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+                onClick={() => setPasswordVisible(!passwordVisible)}
+              >
+                <img
+                  src={passwordVisible ? '/show.png' : '/hide.png'}
+                  alt={passwordVisible ? 'Hide password' : 'Show password'}
+                  className="h-5 w-5"
+                />
+              </button>
+              {errors.password && <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>}
+            </div>
 
-      <div className="relative">
-        <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Confirm password</label>
-        <input
-          id="confirmPassword"
-          {...register('confirmPassword', {
-            validate: value => value === password.current || 'Passwords do not match.'
-          })}
-          type={confirmPasswordVisible ? "text" : "password"}
-          className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`}
-          placeholder="Confirm your password"
-        />
-        <button
-          type="button"
-          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
-          onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
-        >
-          <img
-            src={confirmPasswordVisible ? '/show.png' : '/hide.png'}
-            alt={confirmPasswordVisible ? 'Hide password' : 'Show password'}
-            className="h-5 w-5"
-          />
-        </button>
-        {errors.confirmPassword && <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
-      </div>
+            <div className="relative">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Confirm password</label>
+              <input
+                id="confirmPassword"
+                {...register('confirmPassword', {
+                  validate: value => value === password.current || 'Passwords do not match.'
+                })}
+                type={confirmPasswordVisible ? "text" : "password"}
+                className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'}`}
+                placeholder="Confirm your password"
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
+                onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
+              >
+                <img
+                  src={confirmPasswordVisible ? '/show.png' : '/hide.png'}
+                  alt={confirmPasswordVisible ? 'Hide password' : 'Show password'}
+                  className="h-5 w-5"
+                />
+              </button>
+              {errors.confirmPassword && <p className="text-sm text-red-600 mt-1">{errors.confirmPassword.message}</p>}
+            </div>
           </div>
           {serverError && <p className="text-sm text-red-600 mt-1">{serverError}</p>}
           <div className="flex space-x-4">
