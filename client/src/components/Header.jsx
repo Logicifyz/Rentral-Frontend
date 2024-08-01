@@ -1,3 +1,4 @@
+// Header.jsx
 import React, { useState } from "react";
 import { Dialog, DialogPanel, Popover, PopoverGroup } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -9,6 +10,7 @@ export default function Header() {
   const user = useUserStore((state) => state.user);
   const clearUser = useUserStore((state) => state.clearUser);
   const navigate = useNavigate();
+  const headerVisible = useUserStore((state) => state.headerVisible);
 
   const logout = () => {
     clearUser();
@@ -23,6 +25,10 @@ export default function Header() {
       navigate("/login");
     }
   };
+
+  if (!headerVisible) {
+    return null;
+  }
 
   return (
     <>

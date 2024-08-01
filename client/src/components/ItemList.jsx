@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faDollarSign, faTags, faMapMarkerAlt, faCheckCircle } from '@fortawesome/free-solid-svg-icons';
 import ItemCard from './ItemCard';
 import ReportModal from './ReportModal';
 import useUserStore from '../components/userStore';
@@ -133,7 +135,10 @@ const ItemList = () => {
 
       <div className="flex flex-wrap gap-4 mb-4 relative z-10">
         <div className="flex flex-col w-60">
-          <label className="block mb-2">Filter by Price</label>
+          <label className="block mb-2">
+            <FontAwesomeIcon icon={faDollarSign} className="text-green-500 mr-2" />
+            Filter by Price
+          </label>
           <select
             value={priceOrder}
             onChange={(e) => setPriceOrder(e.target.value)}
@@ -146,7 +151,10 @@ const ItemList = () => {
         </div>
 
         <div className="flex flex-col w-60">
-          <label className="block mb-2">Price Range</label>
+          <label className="block mb-2">
+            <FontAwesomeIcon icon={faDollarSign} className="text-green-500 mr-2" />
+            Price Range
+          </label>
           <div className="flex space-x-2">
             <div className="relative w-full">
               <span className="absolute left-2 top-2 text-gray-500">$</span>
@@ -177,7 +185,10 @@ const ItemList = () => {
         </div>
 
         <div className="flex flex-col w-60">
-          <label className="block mb-2">Filter by Communities</label>
+          <label className="block mb-2">
+            <FontAwesomeIcon icon={faMapMarkerAlt} className="text-green-500 mr-2" />
+            Filter by Communities
+          </label>
           <details className="relative">
             <summary className="cursor-pointer border rounded p-2 flex justify-between items-center">
               Select Communities
@@ -203,7 +214,10 @@ const ItemList = () => {
         </div>
 
         <div className="flex flex-col w-60">
-          <label className="block mb-2">Filter by Condition</label>
+          <label className="block mb-2">
+            <FontAwesomeIcon icon={faCheckCircle} className="text-green-500 mr-2" />
+            Filter by Condition
+          </label>
           <details className="relative">
             <summary className="cursor-pointer border rounded p-2 flex justify-between items-center">
               Select Condition
@@ -229,7 +243,10 @@ const ItemList = () => {
         </div>
 
         <div className="flex flex-col w-60">
-          <label className="block mb-2">Filter by Category</label>
+          <label className="block mb-2">
+            <FontAwesomeIcon icon={faTags} className="text-green-500 mr-2" />
+            Filter by Category
+          </label>
           <details className="relative">
             <summary className="cursor-pointer border rounded p-2 flex justify-between items-center">
               Select Category

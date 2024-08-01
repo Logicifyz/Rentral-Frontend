@@ -1,8 +1,5 @@
 // App.jsx
 import React from "react";
-
-
-
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
@@ -29,7 +26,6 @@ import Chat from "./pages/Chat.jsx";
 import LearnMore from "./pages/Learnmore.jsx";
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
-
   // Function to check if the user is staff
   const isStaff = () => {
     return user !== null && user.role === 'staff';
@@ -38,7 +34,6 @@ function App() {
   return (
     <Router>
       <Routes>
-
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
@@ -46,16 +41,16 @@ function App() {
         <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
-        <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
-        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
-        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />}/> 
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
         <Route path="/chat" element={<Layout><Chat /></Layout>} />
         <Route path="/learn" element={<Layout><LearnMore /></Layout>} />
 
         {/* Protected Routes */}
+        <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
         {user ? (
           isStaff() ? (
             <>
@@ -69,6 +64,7 @@ function App() {
               {/* Non-staff Routes */}
               <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
               <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
+              <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
               {/* Redirect staff users to NotFound */}
               <Route path="/staffonly" element={<Navigate to="/" />} />
             </>
@@ -80,7 +76,6 @@ function App() {
             <Route path="/staffonly" element={<Navigate to="/" />} />
           </>
         )}
-
         {/* Catch all unmatched routes */}
         <Route path="*" element={<NotFound />} />
       </Routes>
