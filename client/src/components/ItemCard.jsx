@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import useOtherUserStore from './otheruserStore';
 import useLikeStore from '../components/likeStore';
-import useUserStore from '../components/userStore';
 
 const defaultProfilePicture = '/defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
 
@@ -11,8 +10,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
   const [ownerDetails, setOwnerDetails] = useState(null);
   const navigate = useNavigate();
   const setOtherUser = useOtherUserStore((state) => state.setOtherUser);
-  const { likeItem, unlikeItem } = useLikeStore();
-  const user = useUserStore((state) => state.user); // Get logged-in user
+  const { removeDeletedItem } = useLikeStore();
 
   useEffect(() => {
     const fetchOwnerDetails = async () => {
@@ -40,19 +38,20 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
     }
   };
 
+  const handleDelete = async () => {
+    try {
+      await onDelete(item.listing_id);
+      removeDeletedItem(item.listing_id); // Remove the deleted item from liked items
+    } catch (error) {
+      console.error('Error deleting item:', error);
+    }
+  };
+
   const handleProfileClick = () => {
     if (ownerDetails) {
       setOtherUser(ownerDetails); // Set the other user in the store
       navigate(`/profile/${ownerDetails.userID}`); // Navigate to the profile page
       console.log('Navigating to profile:', ownerDetails);
-    }
-  };
-
-  const handleLikeClick = () => {
-    if (isLiked) {
-      unlikeItem(user.userID, item.listing_id);
-    } else {
-      likeItem(user.userID, item);
     }
   };
 
@@ -86,7 +85,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
           <div className="flex justify-between items-center">
             {onLike && (
               <button
-                onClick={handleLikeClick}
+                onClick={() => onLike(item)}
                 className={`text-3xl ${isLiked ? 'text-red-500' : 'text-gray-500'}`}
               >
                 {isLiked ? '♥' : '♡'}
@@ -111,7 +110,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
               Edit
             </button>
             <button
-              onClick={() => onDelete(item.listing_id)}
+              onClick={handleDelete}
               className="bg-red-500 text-white px-4 py-2 rounded"
             >
               Delete
