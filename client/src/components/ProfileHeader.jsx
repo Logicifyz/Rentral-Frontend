@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 // Default images
 const defaultProfilePicture = './defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
-const defaultBannerImage = '. /defaultbannerpic.jpeg'; // Replace with the actual path to the default banner image
+const defaultBannerImage = './defaultbannerpic.jpeg'; // Replace with the actual path to the default banner image
 
 const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
   const [activeButton, setActiveButton] = useState('listings');
