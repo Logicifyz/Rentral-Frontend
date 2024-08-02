@@ -1,12 +1,19 @@
-// Likes.jsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import ItemCard from './ItemCard';
 import useLikeStore from '../components/likeStore';
 import useUserStore from '../components/userStore';
 
 const Likes = () => {
-  const { likedItems, unlikeItem } = useLikeStore();
+  const { likedItems, unlikeItem, setLikedItems } = useLikeStore();
   const user = useUserStore((state) => state.user); // Get logged-in user
+
+  useEffect(() => {
+    const storedLikes = JSON.parse(localStorage.getItem('likedItems')) || {};
+    if (user && storedLikes[user.userID]) {
+      setLikedItems(user.userID, storedLikes[user.userID]);
+    }
+  }, [user, setLikedItems]);
+
   const userLikes = likedItems[user?.userID] || [];
 
   return (

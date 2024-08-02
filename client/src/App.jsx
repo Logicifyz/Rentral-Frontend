@@ -39,12 +39,11 @@ function App() {
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
         <Route path="/login" element={<Layout><Login /></Layout>} />
-        <Route path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
-        <Route path="/verify-email/:token" element={<VerifyEmailPage />}/> 
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
         <Route path="/chat" element={<Layout><Chat /></Layout>} />
@@ -116,8 +115,9 @@ function WithHeader() {
           <Route path="/profile" element={<ProtectedRoute><ProfileView /></ProtectedRoute>} />
         </Routes>
       </main>
-    </>
-  );
+    </>
+  );
 }
+
 
 export default App;

@@ -110,12 +110,18 @@ const ManageItems = () => {
               />
               <input
                 type="number"
-                placeholder="Price"
+                placeholder="Price/Hr"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-' || e.key === '.') {
+                    e.preventDefault();
+                  }
+                }}
                 className="border rounded p-2 w-full"
                 required
               />
+
             </div>
             <div className="grid grid-cols-2 gap-4 mb-4">
               <select
