@@ -49,6 +49,8 @@ function App() {
         <Route path="/chat" element={<Layout><Chat /></Layout>} />
         <Route path="/learn" element={<Layout><LearnMore /></Layout>} />
         <Route path="/mockchat" element={<Layout><MockChat /></Layout>} />
+        <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
+
 
         {/* Protected Routes */}
         {user ? (
@@ -57,13 +59,12 @@ function App() {
               {/* Staff-only Routes */}
               <Route path="/staffonly" element={<ProtectedLayout><Staffonly /></ProtectedLayout>} />
               {/* Redirect non-staff users to NotFound */}
-              <Route path="/profile" element={<Navigate to="/notfound" />} />
+              {/* <Route path="/profile" element={<Navigate to="/notfound" />} /> */}
             </>
           ) : (
             <>
               {/* Non-staff Routes */}
               <Route path="/profile" element={<Layout><ProfileView /></Layout>} />
-              <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
               <Route path="/manage" element={<Layout><ManageItems /></Layout>} />
               {/* Redirect staff users to NotFound */}
               <Route path="/staffonly" element={<Navigate to="/" />} />
