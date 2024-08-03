@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { FaClipboard } from "react-icons/fa"; // Import clipboard icon
 
 const ReportManagement = () => {
   const [reports, setReports] = useState([]);
@@ -104,6 +105,10 @@ const ReportManagement = () => {
     setReportToDelete(null);
   };
 
+  const copyEmailToClipboard = (email) => {
+    navigator.clipboard.writeText(email);
+  };
+
   return (
     <div className="max-w-6xl mx-auto mt-10 p-6 bg-white shadow-md rounded-lg">
       <h2 className="text-2xl font-bold mb-4">Report Management</h2>
@@ -165,27 +170,38 @@ const ReportManagement = () => {
                 </button>
               </div>
               {report.expanded && (
-                <div className="mt-2">
-                  <p>
-                    <strong>Listing ID:</strong> {report.listingId}
-                    <br />
-                    <strong>User ID:</strong> {report.User?.userID}
-                    <br />
-                    <strong>Username:</strong> {report.User?.username}
-                    <br />
-                    <strong>Email:</strong> {report.User?.email}
-                    <br />
-                    <strong>Description:</strong> {report.description}
-                    <br />
-                    <strong>Date:</strong>{" "}
-                    {new Date(report.date).toLocaleString()}
-                  </p>
-                  <div className="mt-2 flex justify-end">
+                <div className="mt-2 flex items-start">
+                  <div className="flex-1">
+                    <p>
+                      <strong>Listing ID:</strong> {report.listingId}
+                      <br />
+                      <strong>User ID:</strong> {report.User?.userID}
+                      <br />
+                      <strong>Username:</strong> {report.User?.username}
+                      <br />
+                      <strong>Email:</strong>{" "}
+                      <div className="flex items-center space-x-2">
+                        <span>{report.User?.email}</span>
+                        <button
+                          onClick={() => copyEmailToClipboard(report.User?.email)}
+                          className="p-1 bg-gray-200 rounded hover:bg-gray-300"
+                        >
+                          <FaClipboard className="text-gray-500" />
+                        </button>
+                      </div>
+                      <br />
+                      <strong>Description:</strong> {report.description}
+                      <br />
+                      <strong>Date:</strong>{" "}
+                      {new Date(report.date).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="mt-2 flex flex-col space-y-2">
                     <button
                       onClick={() => handleResolveReport(report.reportId, report.status)}
-                      className={`py-1 px-3 rounded mr-2 ${
+                      className={`py-1 px-3 rounded ${
                         report.status === "Resolved"
-                          ? "bg-yellow-600 hover:bg-yellow-700"
+                          ? "bg-slate-400 hover:bg-slate-600"
                           : "bg-green-800 hover:bg-green-600"
                       } text-white`}
                     >
