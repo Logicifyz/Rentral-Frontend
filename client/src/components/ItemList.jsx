@@ -296,19 +296,20 @@ const ItemList = () => {
         />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {filteredItems.length > 0 ? (
           filteredItems.map(item => (
-            <ItemCard
-              key={item.listing_id}
-              item={item}
-              onReport={() => setReportListingId(item.listing_id)}
-              isLoggedIn={!!user}
-              showActions={false}
-              userId={user ? user.userID : null}
-              onLike={handleLike}
-              isLiked={user ? (likedItems[user.userID] || []).some((likedItem) => likedItem.listing_id === item.listing_id) : false}
-            />
+            <div key={item.listing_id} className="col-span-1">
+              <ItemCard
+                item={item}
+                onReport={() => setReportListingId(item.listing_id)}
+                isLoggedIn={!!user}
+                showActions={false}
+                userId={user ? user.userID : null}
+                onLike={handleLike}
+                isLiked={user ? (likedItems[user.userID] || []).some((likedItem) => likedItem.listing_id === item.listing_id) : false}
+              />
+            </div>
           ))
         ) : (
           <p className="col-span-full">No items found.</p>
