@@ -3,6 +3,8 @@ import axios from 'axios';
 
 function CreateReviewPanel() {
   const [orderID, setOrderID] = useState('');
+  const [reviewerID, setReviewerID] = useState('');
+  const [revieweeID, setRevieweeID] = useState('');
   const [rating, setRating] = useState(1);
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
@@ -19,6 +21,8 @@ function CreateReviewPanel() {
     try {
       const formData = new FormData();
       formData.append('orderID', orderID);
+      formData.append('reviewerID', reviewerID);
+      formData.append('revieweeID', revieweeID);
       formData.append('rating', rating);
       formData.append('reviewText', reviewText);
       formData.append('itemCondition', itemCondition);
@@ -37,6 +41,8 @@ function CreateReviewPanel() {
      
       // Reset form fields
       setOrderID('');
+      setReviewerID('');
+      setRevieweeID('');
       setRating(1);
       setReviewText('');
       setItemCondition('Excellent');
@@ -55,14 +61,40 @@ function CreateReviewPanel() {
       {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
       
       <div className="mb-4">
-        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID</label>
+        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID (UUID)</label>
         <input
-          type="number"
+          type="text"
           id="orderID"
           value={orderID}
           onChange={(e) => setOrderID(e.target.value)}
           className="w-full p-2 border border-gray-300 rounded-lg"
           placeholder="Enter Order ID"
+          required
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="reviewerID" className="block text-sm font-medium text-gray-700 mb-1">Reviewer ID</label>
+        <input
+          type="number"
+          id="reviewerID"
+          value={reviewerID}
+          onChange={(e) => setReviewerID(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter Reviewer ID"
+          required
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="revieweeID" className="block text-sm font-medium text-gray-700 mb-1">Reviewee ID</label>
+        <input
+          type="number"
+          id="revieweeID"
+          value={revieweeID}
+          onChange={(e) => setRevieweeID(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter Reviewee ID"
           required
         />
       </div>
