@@ -7,20 +7,31 @@ function CreateReviewPanel() {
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
   const [communicationWithOwner, setCommunicationWithOwner] = useState('Excellent');
+  const [image, setImage] = useState(null);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  const handleImageChange = (e) => {
+    setImage(e.target.files[0]);
+  };
+
   const handleSubmit = async () => {
     try {
-      const reviewData = {
-        orderID: parseInt(orderID),
-        rating: parseFloat(rating),
-        reviewText,
-        itemCondition,
-        communicationWithOwner
-      };
+      const formData = new FormData();
+      formData.append('orderID', orderID);
+      formData.append('rating', rating);
+      formData.append('reviewText', reviewText);
+      formData.append('itemCondition', itemCondition);
+      formData.append('communicationWithOwner', communicationWithOwner);
+      if (image) {
+        formData.append('image', image);
+      }
 
-      const response = await axios.post('http://localhost:3001/reviews/create-review', reviewData);
+      const response = await axios.post('http://localhost:3001/reviews/create-review', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
       setSuccessMessage('Review submitted successfully!');
       setError('');
      
@@ -30,6 +41,7 @@ function CreateReviewPanel() {
       setReviewText('');
       setItemCondition('Excellent');
       setCommunicationWithOwner('Excellent');
+      setImage(null);
     } catch (err) {
       setError('Failed to submit review. Please try again.');
       setSuccessMessage('');
@@ -113,6 +125,17 @@ function CreateReviewPanel() {
           <option value="Fair">Fair</option>
           <option value="Poor">Poor</option>
         </select>
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="image" className="block text-sm font-medium text-gray-700 mb-1">Image</label>
+        <input
+          type="file"
+          id="image"
+          onChange={handleImageChange}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          accept="image/*"
+        />
       </div>
 
       <button

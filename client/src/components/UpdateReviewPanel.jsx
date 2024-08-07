@@ -7,6 +7,8 @@ function UpdateReviewPanel({ reviewID }) {
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
   const [communicationWithOwner, setCommunicationWithOwner] = useState('Excellent');
+  const [image, setImage] = useState(null);
+  const [currentImage, setCurrentImage] = useState(null);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
@@ -16,29 +18,40 @@ function UpdateReviewPanel({ reviewID }) {
 
   const fetchReviewData = async () => {
     try {
-      const response = await axios.get(`http://localhost:3001/reviews/${reviewID}`);
+      const response = await axios.get(`http://localhost:3001/reviews/review/${reviewID}`);
       const reviewData = response.data;
       setOrderID(reviewData.orderID);
       setRating(reviewData.rating);
       setReviewText(reviewData.reviewText || '');
       setItemCondition(reviewData.itemCondition);
       setCommunicationWithOwner(reviewData.communicationWithOwner);
+      setCurrentImage(reviewData.image ? `data:image/jpeg;base64,${reviewData.image}` : null);
     } catch (err) {
       setError('Failed to fetch review data. Please try again.');
     }
   };
 
+  const handleImageChange = (e) => {
+    setImage(e.target.files[0]);
+  };
+
   const handleSubmit = async () => {
     try {
-      const reviewData = {
-        orderID: parseInt(orderID),
-        rating: parseFloat(rating),
-        reviewText,
-        itemCondition,
-        communicationWithOwner
-      };
+      const formData = new FormData();
+      formData.append('orderID', orderID);
+      formData.append('rating', rating);
+      formData.append('reviewText', reviewText);
+      formData.append('itemCondition', itemCondition);
+      formData.append('communicationWithOwner', communicationWithOwner);
+      if (image) {
+        formData.append('image', image);
+      }
 
-      const response = await axios.put(`http://localhost:3001/reviews/update-review/${reviewID}`, reviewData);
+      const response = await axios.put(`http://localhost:3001/reviews/update-review/${reviewID}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
       setSuccessMessage('Review updated successfully!');
       setError('');
     } catch (err) {
@@ -124,6 +137,20 @@ function UpdateReviewPanel({ reviewID }) {
           <option value="Fair">Fair</option>
           <option value="Poor">Poor</option>
         </select>
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="image" className="block text-sm font-medium text-gray-700 mb-1">Image</label>
+        {currentImage && (
+          <img src={currentImage} alt="Current review image" className="mb-2 max-w-full h-auto" />
+        )}
+        <input
+          type="file"
+          id="image"
+          onChange={handleImageChange}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          accept="image/*"
+        />
       </div>
 
       <button
