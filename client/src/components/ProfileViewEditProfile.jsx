@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import useUserStore from './userStore'; // Adjust the import according to your project structure
 import Joi from 'joi';
 import ImageUploadPanel from './ImageUploadPanel';
+import { communityOptions } from './communityOptions'; // Import community options
 
 const EditProfile = () => {
   const { register, handleSubmit, formState: { errors }, setError: setFormError } = useForm(); // Rename setError to setFormError or similar
@@ -281,11 +282,18 @@ const EditProfile = () => {
               </div>
               <div className="w-full px-4 mb-4">
                 <label className="block text-gray-700">Community</label>
-                <input
+                <select
                   {...register('community')}
                   className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
                   defaultValue={profile.community}
-                />
+                >
+                  <option value="">Select Community</option>
+                  {communityOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
                 {errors.community && (
                   <p className="text-red-500 text-sm mt-2">{errors.community.message}</p>
                 )}

@@ -1,0 +1,110 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+
+function CreateReviewPanel() {
+  const [rating, setRating] = useState(1);
+  const [reviewText, setReviewText] = useState('');
+  const [itemCondition, setItemCondition] = useState('Excellent');
+  const [communicationWithOwner, setCommunicationWithOwner] = useState('Excellent');
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  const handleSubmit = async () => {
+    try {
+      // Construct the review data
+      const orderID = 1; // Replace with the actual order ID
+      const reviewData = {
+        orderID,
+        rating,
+        reviewText,
+        itemCondition,
+        communicationWithOwner
+      };
+
+      // Make the POST request to the API
+      const response = await axios.post('http://localhost:3001/reviews/create-review', reviewData);
+
+      // Handle success
+      setSuccessMessage('Review submitted successfully!');
+      setError('');
+      
+      // Reset form fields
+      setRating(1);
+      setReviewText('');
+      setItemCondition('Excellent');
+      setCommunicationWithOwner('Excellent');
+    } catch (err) {
+      // Handle error
+      setError('Failed to submit review. Please try again.');
+      setSuccessMessage('');
+    }
+  };
+
+  return (
+    <div className="w-full max-w-md mx-auto border border-gray-300 rounded-lg shadow-lg p-6 bg-white">
+      <h2 className="text-lg font-semibold mb-4">Create a Review</h2>
+      {error && <p className="text-red-500 mb-4">{error}</p>}
+      {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
+      <div className="mb-4">
+        <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+        <input
+          type="number"
+          id="rating"
+          value={rating}
+          min="1"
+          max="5"
+          onChange={(e) => setRating(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter rating (1-5)"
+        />
+      </div>
+      <div className="mb-4">
+        <label htmlFor="reviewText" className="block text-sm font-medium text-gray-700 mb-1">Review Text</label>
+        <textarea
+          id="reviewText"
+          value={reviewText}
+          onChange={(e) => setReviewText(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter your review"
+          rows="4"
+        />
+      </div>
+      <div className="mb-4">
+        <label htmlFor="itemCondition" className="block text-sm font-medium text-gray-700 mb-1">Item Condition</label>
+        <select
+          id="itemCondition"
+          value={itemCondition}
+          onChange={(e) => setItemCondition(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+        >
+          <option value="Excellent">Excellent</option>
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+          <option value="Poor">Poor</option>
+        </select>
+      </div>
+      <div className="mb-4">
+        <label htmlFor="communicationWithOwner" className="block text-sm font-medium text-gray-700 mb-1">Communication with Owner</label>
+        <select
+          id="communicationWithOwner"
+          value={communicationWithOwner}
+          onChange={(e) => setCommunicationWithOwner(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+        >
+          <option value="Excellent">Excellent</option>
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+          <option value="Poor">Poor</option>
+        </select>
+      </div>
+      <button
+        onClick={handleSubmit}
+        className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600"
+      >
+        Submit Review
+      </button>
+    </div>
+  );
+}
+
+export default CreateReviewPanel;

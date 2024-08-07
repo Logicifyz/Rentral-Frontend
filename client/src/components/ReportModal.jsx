@@ -1,16 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import useUserStore from '../components/userStore'; // Import user store
+import useUserStore from '../components/userStore'; 
 
 const ReportModal = ({ isOpen, onClose, listingId }) => {
   const [newReport, setNewReport] = useState({ listingId: '', userID: '', reason: '', description: '' });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   
-  const user = useUserStore((state) => state.user); // Get logged-in user
+  const user = useUserStore((state) => state.user); 
 
-  // Set the userID in newReport state when the user object changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (user) {
       setNewReport((prevReport) => ({
         ...prevReport,
@@ -28,14 +27,13 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
     setError('');
     setMessage('');
 
-    // Input validation
     if (!newReport.reason || !newReport.description) {
       setError('Reason and Description are required.');
       return;
     }
 
     try {
-      const response = await axios.post('http://localhost:3001/report', { ...newReport, listingId });
+      await axios.post('http://localhost:3001/report', { ...newReport, listingId });
       setMessage('Report Submitted!');
       setNewReport({ listingId: '', userID: user.userID, reason: '', description: '' });
       setTimeout(() => {
@@ -43,7 +41,7 @@ const ReportModal = ({ isOpen, onClose, listingId }) => {
         setMessage('');
       }, 2000);
     } catch (error) {
-      console.error('Error creating report:', error);
+      console.error('Error creating report:', error.response ? error.response.data : error.message);
       setError('Failed to submit report. Please try again.');
     }
   };

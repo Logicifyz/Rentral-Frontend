@@ -4,19 +4,21 @@ import axios from 'axios';
 import Joi from 'joi';
 import { useNavigate } from 'react-router-dom';
 import tlds from '../components/tlds.json';
+import { communityOptions } from '../components/communityOptions'; // Import community options
 
 const Register = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors }, watch } = useForm({
+  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm({
     mode: 'onBlur',
     reValidateMode: 'onChange'
   });
 
-  const [formErrors, setFormErrors] = useState({}); // State to hold form errors
-  const [serverError, setServerError] = useState(''); // State to hold server error
-  const [passwordVisible, setPasswordVisible] = useState(false); // State to toggle password visibility
-  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false); // State to toggle confirm password visibility
-
+  const [formErrors, setFormErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false); // State to handle dropdown visibility
+  const [selectedCommunity, setSelectedCommunity] = useState(''); // State to handle selected community
 
   const password = useRef({});
   password.current = watch('password', '');
@@ -67,13 +69,15 @@ const Register = () => {
       'string.max': 'Phone number must be at most 15 characters long.'
     })
   });
+
   const togglePasswordVisibility = () => {
-    setShowNewPassword(prevState => !prevState);
+    setPasswordVisible(prevState => !prevState);
   };
 
   const toggleConfirmPasswordVisibility = () => {
-    setShowConfirmPassword(prevState => !prevState);
+    setConfirmPasswordVisible(prevState => !prevState);
   };
+
   const onSubmit = async (data) => {
     try {
       const formData = { ...data };
@@ -91,7 +95,7 @@ const Register = () => {
         phoneNumber: formData.phoneNumber
       };
 
-      const response = await axios.post('http://localhost:3001/api/users/register', gooddata, {
+      const response = await axios.post('http://localhost:3001/api/register', gooddata, {
         headers: {
           'Content-Type': 'application/json'
         }
@@ -101,17 +105,15 @@ const Register = () => {
       navigate('/login');
     } catch (error) {
       let errorList = {};
-      setServerError(''); // Reset server error on new submission
+      setServerError('');
 
       if (error.isJoi) {
-        // Handle Joi validation errors
         errorList = error.details.reduce((acc, curr) => {
           acc[curr.context.key] = curr.message;
           return acc;
         }, {});
-        setFormErrors(errorList); // Update state with validation errors
+        setFormErrors(errorList);
       } else if (error.response) {
-        // Handle server-side errors
         if (error.response.status === 409) {
           const errorMessages = error.response.data.message;
           if (errorMessages === 'Email already exists.') {
@@ -122,15 +124,22 @@ const Register = () => {
         }
         setServerError('Server error: ' + (error.response.data.message || 'An unexpected error occurred.'));
       } else if (error.request) {
-        setServerError('No response received from server. Please try again later.'); // Handle no response error
+        setServerError('No response received from server. Please try again later.');
       } else {
-        setServerError('An unexpected error occurred. Please try again later.'); // Handle unexpected errors
+        setServerError('An unexpected error occurred. Please try again later.');
       }
-      console.log("erorrlist:", errorList)
+      console.log("errorList:", errorList)
       console.error('Full error object:', error);
     }
   };
+
   const today = new Date().toISOString().split('T')[0];
+
+  const handleCommunitySelect = (option) => {
+    setSelectedCommunity(option);
+    setValue('community', option);
+    setShowDropdown(false);
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -180,18 +189,52 @@ const Register = () => {
                 id="birthdate"
                 {...register('birthdate')}
                 type="date"
-                max={today} // Set the maximum date to today
+                max={today}
                 required
                 className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.birthdate ? 'border-red-500' : 'border-gray-300'}`}
               />
               {formErrors.birthdate && <p className="text-sm text-red-600 mt-1">{formErrors.birthdate}</p>}
             </div>
 
-            <div>
+            <div className="relative">
               <label htmlFor="community" className="block text-sm font-medium text-gray-700">Community</label>
-              <input id="community" {...register('community')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.community ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your community" />
+              <div
+                className={`border-b-2 w-full py-2 ${errors.community ? 'border-red-500' : 'border-gray-300'}`}
+                onClick={() => setShowDropdown(!showDropdown)}
+              >
+                <input
+                  id="community"
+                  {...register('community')}
+                  type="text"
+                  readOnly
+                  value={selectedCommunity}
+                  placeholder="Select your community"
+                  className="bg-transparent w-full focus:outline-none cursor-pointer"
+                />
+                <span className="absolute inset-y-10 right-0 flex items-center pr-2 pointer-events-none">
+                  <svg className="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </span>
+
+              </div>
+              {showDropdown && (
+                <div className="absolute mt-2 w-full bg-white border rounded shadow-lg max-h-60 overflow-y-auto z-20">
+                  {communityOptions.map(option => (
+                    <div
+                      key={option}
+                      className="p-2 hover:bg-gray-200 cursor-pointer"
+                      onClick={() => handleCommunitySelect(option)}
+                    >
+                      {option}
+                    </div>
+                  ))}
+                </div>
+              )}
               {formErrors.community && <p className="text-sm text-red-600 mt-1">{formErrors.community}</p>}
             </div>
+
+
             <div>
               <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">Phone number</label>
               <input id="phoneNumber" {...register('phoneNumber')} type="text" required className={`appearance-none border-b-2 border-gray-300 bg-transparent w-full py-2 text-gray-900 placeholder-gray-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`} placeholder="Enter your phone number" />
@@ -210,7 +253,7 @@ const Register = () => {
               <button
                 type="button"
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
-                onClick={() => setPasswordVisible(!passwordVisible)}
+                onClick={togglePasswordVisibility}
               >
                 <img
                   src={passwordVisible ? '/show.png' : '/hide.png'}
@@ -235,7 +278,7 @@ const Register = () => {
               <button
                 type="button"
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600"
-                onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
+                onClick={toggleConfirmPasswordVisibility}
               >
                 <img
                   src={confirmPasswordVisible ? '/show.png' : '/hide.png'}
