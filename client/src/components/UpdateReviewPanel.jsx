@@ -1,0 +1,139 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+
+function UpdateReviewPanel({ reviewID }) {
+  const [orderID, setOrderID] = useState('');
+  const [rating, setRating] = useState(1);
+  const [reviewText, setReviewText] = useState('');
+  const [itemCondition, setItemCondition] = useState('Excellent');
+  const [communicationWithOwner, setCommunicationWithOwner] = useState('Excellent');
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+    fetchReviewData();
+  }, [reviewID]);
+
+  const fetchReviewData = async () => {
+    try {
+      const response = await axios.get(`http://localhost:3001/reviews/${reviewID}`);
+      const reviewData = response.data;
+      setOrderID(reviewData.orderID);
+      setRating(reviewData.rating);
+      setReviewText(reviewData.reviewText || '');
+      setItemCondition(reviewData.itemCondition);
+      setCommunicationWithOwner(reviewData.communicationWithOwner);
+    } catch (err) {
+      setError('Failed to fetch review data. Please try again.');
+    }
+  };
+
+  const handleSubmit = async () => {
+    try {
+      const reviewData = {
+        orderID: parseInt(orderID),
+        rating: parseFloat(rating),
+        reviewText,
+        itemCondition,
+        communicationWithOwner
+      };
+
+      const response = await axios.put(`http://localhost:3001/reviews/update-review/${reviewID}`, reviewData);
+      setSuccessMessage('Review updated successfully!');
+      setError('');
+    } catch (err) {
+      setError('Failed to update review. Please try again.');
+      setSuccessMessage('');
+    }
+  };
+
+  return (
+    <div className="w-full max-w-md mx-auto border border-gray-300 rounded-lg shadow-lg p-6 bg-white">
+      <h2 className="text-lg font-semibold mb-4">Update Review</h2>
+      {error && <p className="text-red-500 mb-4">{error}</p>}
+      {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
+      
+      <div className="mb-4">
+        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID</label>
+        <input
+          type="number"
+          id="orderID"
+          value={orderID}
+          onChange={(e) => setOrderID(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter Order ID"
+          required
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+        <input
+          type="number"
+          id="rating"
+          value={rating}
+          min="1"
+          max="5"
+          step="0.1"
+          onChange={(e) => setRating(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter rating (1-5)"
+          required
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="reviewText" className="block text-sm font-medium text-gray-700 mb-1">Review Text</label>
+        <textarea
+          id="reviewText"
+          value={reviewText}
+          onChange={(e) => setReviewText(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter your review (optional)"
+          rows="4"
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="itemCondition" className="block text-sm font-medium text-gray-700 mb-1">Item Condition</label>
+        <select
+          id="itemCondition"
+          value={itemCondition}
+          onChange={(e) => setItemCondition(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          required
+        >
+          <option value="Excellent">Excellent</option>
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+          <option value="Poor">Poor</option>
+        </select>
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="communicationWithOwner" className="block text-sm font-medium text-gray-700 mb-1">Communication with Owner</label>
+        <select
+          id="communicationWithOwner"
+          value={communicationWithOwner}
+          onChange={(e) => setCommunicationWithOwner(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          required
+        >
+          <option value="Excellent">Excellent</option>
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+          <option value="Poor">Poor</option>
+        </select>
+      </div>
+
+      <button
+        onClick={handleSubmit}
+        className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600"
+      >
+        Update Review
+      </button>
+    </div>
+  );
+}
+
+export default UpdateReviewPanel;

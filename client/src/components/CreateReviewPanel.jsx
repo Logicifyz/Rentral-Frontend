@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 function CreateReviewPanel() {
+  const [orderID, setOrderID] = useState('');
   const [rating, setRating] = useState(1);
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
@@ -11,30 +12,25 @@ function CreateReviewPanel() {
 
   const handleSubmit = async () => {
     try {
-      // Construct the review data
-      const orderID = 1; // Replace with the actual order ID
       const reviewData = {
-        orderID,
-        rating,
+        orderID: parseInt(orderID),
+        rating: parseFloat(rating),
         reviewText,
         itemCondition,
         communicationWithOwner
       };
 
-      // Make the POST request to the API
       const response = await axios.post('http://localhost:3001/reviews/create-review', reviewData);
-
-      // Handle success
       setSuccessMessage('Review submitted successfully!');
       setError('');
-      
+     
       // Reset form fields
+      setOrderID('');
       setRating(1);
       setReviewText('');
       setItemCondition('Excellent');
       setCommunicationWithOwner('Excellent');
     } catch (err) {
-      // Handle error
       setError('Failed to submit review. Please try again.');
       setSuccessMessage('');
     }
@@ -45,6 +41,20 @@ function CreateReviewPanel() {
       <h2 className="text-lg font-semibold mb-4">Create a Review</h2>
       {error && <p className="text-red-500 mb-4">{error}</p>}
       {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
+      
+      <div className="mb-4">
+        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID</label>
+        <input
+          type="number"
+          id="orderID"
+          value={orderID}
+          onChange={(e) => setOrderID(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter Order ID"
+          required
+        />
+      </div>
+
       <div className="mb-4">
         <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
         <input
@@ -53,11 +63,14 @@ function CreateReviewPanel() {
           value={rating}
           min="1"
           max="5"
+          step="0.1"
           onChange={(e) => setRating(e.target.value)}
           className="w-full p-2 border border-gray-300 rounded-lg"
           placeholder="Enter rating (1-5)"
+          required
         />
       </div>
+
       <div className="mb-4">
         <label htmlFor="reviewText" className="block text-sm font-medium text-gray-700 mb-1">Review Text</label>
         <textarea
@@ -65,10 +78,11 @@ function CreateReviewPanel() {
           value={reviewText}
           onChange={(e) => setReviewText(e.target.value)}
           className="w-full p-2 border border-gray-300 rounded-lg"
-          placeholder="Enter your review"
+          placeholder="Enter your review (optional)"
           rows="4"
         />
       </div>
+
       <div className="mb-4">
         <label htmlFor="itemCondition" className="block text-sm font-medium text-gray-700 mb-1">Item Condition</label>
         <select
@@ -76,6 +90,7 @@ function CreateReviewPanel() {
           value={itemCondition}
           onChange={(e) => setItemCondition(e.target.value)}
           className="w-full p-2 border border-gray-300 rounded-lg"
+          required
         >
           <option value="Excellent">Excellent</option>
           <option value="Good">Good</option>
@@ -83,6 +98,7 @@ function CreateReviewPanel() {
           <option value="Poor">Poor</option>
         </select>
       </div>
+
       <div className="mb-4">
         <label htmlFor="communicationWithOwner" className="block text-sm font-medium text-gray-700 mb-1">Communication with Owner</label>
         <select
@@ -90,6 +106,7 @@ function CreateReviewPanel() {
           value={communicationWithOwner}
           onChange={(e) => setCommunicationWithOwner(e.target.value)}
           className="w-full p-2 border border-gray-300 rounded-lg"
+          required
         >
           <option value="Excellent">Excellent</option>
           <option value="Good">Good</option>
@@ -97,6 +114,7 @@ function CreateReviewPanel() {
           <option value="Poor">Poor</option>
         </select>
       </div>
+
       <button
         onClick={handleSubmit}
         className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600"
