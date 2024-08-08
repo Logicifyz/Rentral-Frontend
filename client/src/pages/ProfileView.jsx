@@ -25,6 +25,7 @@ const ProfileView = () => {
         });
         const { profilePicture, bannerPicture } = response.data;
         setProfilePic(profilePicture);
+        console.log("ProfileView profilePic:", profilePic)
         setBannerPic(bannerPicture);
         console.log(profilePic)
         console.log('Images fetched:', response.data);

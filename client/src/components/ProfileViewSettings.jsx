@@ -10,6 +10,9 @@ const ChangePasswordPanel = () => {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
+    const [showOldPassword, setShowOldPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const user = useUserStore((state) => state.user);
 
     const changePasswordSchema = Joi.object({
@@ -20,6 +23,10 @@ const ChangePasswordPanel = () => {
         newPassword: Joi.string().min(8).required().messages({
             'string.empty': 'New password is required.',
             'string.min': 'New password must be at least 8 characters long.'
+        }),
+        confirmPassword: Joi.string().valid(Joi.ref('newPassword')).required().messages({
+            'any.only': 'Confirm password does not match new password.',
+            'string.empty': 'Confirm password is required.'
         })
     });
 
@@ -32,8 +39,9 @@ const ChangePasswordPanel = () => {
             await changePasswordSchema.validateAsync(data, { abortEarly: false });
 
             // Make API request to change password
+            const { oldPassword, newPassword } = data;
             const token = user.token;
-            const response = await axios.post('http://localhost:3001/api/changepassword', data, {
+            const response = await axios.post('http://localhost:3001/api/changepassword', { oldPassword, newPassword }, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
@@ -74,24 +82,71 @@ const ChangePasswordPanel = () => {
             <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="mb-4">
                     <label className="block text-gray-700">Old Password</label>
-                    <input
-                        {...register('oldPassword')}
-                        type="password"
-                        className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                    />
+                    <div className="relative">
+                        <input
+                            {...register('oldPassword')}
+                            type={showOldPassword ? 'text' : 'password'}
+                            className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        />
+                        <div
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
+                            onClick={() => setShowOldPassword(!showOldPassword)}
+                        >
+                            <img
+                                src={showOldPassword ? '/hide.png' : '/show.png'}
+                                alt="Toggle visibility"
+                                className="h-6 w-6"
+                            />
+                        </div>
+                    </div>
                     {errors.oldPassword && (
                         <p className="text-red-500 text-sm mt-2">{errors.oldPassword.message}</p>
                     )}
                 </div>
                 <div className="mb-4">
                     <label className="block text-gray-700">New Password</label>
-                    <input
-                        {...register('newPassword')}
-                        type="password"
-                        className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                    />
+                    <div className="relative">
+                        <input
+                            {...register('newPassword')}
+                            type={showNewPassword ? 'text' : 'password'}
+                            className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        />
+                        <div
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
+                            onClick={() => setShowNewPassword(!showNewPassword)}
+                        >
+                            <img
+                                src={showNewPassword ? '/hide.png' : '/show.png'}
+                                alt="Toggle visibility"
+                                className="h-6 w-6"
+                            />
+                        </div>
+                    </div>
                     {errors.newPassword && (
                         <p className="text-red-500 text-sm mt-2">{errors.newPassword.message}</p>
+                    )}
+                </div>
+                <div className="mb-4">
+                    <label className="block text-gray-700">Confirm New Password</label>
+                    <div className="relative">
+                        <input
+                            {...register('confirmPassword')}
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            className="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        />
+                        <div
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        >
+                            <img
+                                src={showConfirmPassword ? '/hide.png' : '/show.png'}
+                                alt="Toggle visibility"
+                                className="h-6 w-6"
+                            />
+                        </div>
+                    </div>
+                    {errors.confirmPassword && (
+                        <p className="text-red-500 text-sm mt-2">{errors.confirmPassword.message}</p>
                     )}
                 </div>
                 <button
