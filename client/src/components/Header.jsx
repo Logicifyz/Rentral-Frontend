@@ -1,3 +1,4 @@
+// Header.jsx
 import React, { useState } from "react";
 import { Dialog, DialogPanel, Popover, PopoverGroup } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -9,12 +10,25 @@ export default function Header() {
   const user = useUserStore((state) => state.user);
   const clearUser = useUserStore((state) => state.clearUser);
   const navigate = useNavigate();
+  const headerVisible = useUserStore((state) => state.headerVisible);
 
   const logout = () => {
     clearUser();
     localStorage.removeItem("user");
     navigate("/");
   };
+
+  const handleListClick = () => {
+    if (user) {
+      navigate("/manage");
+    } else {
+      navigate("/login");
+    }
+  };
+
+  if (!headerVisible) {
+    return null;
+  }
 
   return (
     <>
@@ -56,6 +70,14 @@ export default function Header() {
             <Link to="/chat" className="text-sm font-semibold leading-6 text-gray-900">
               Chat
             </Link>
+            {user && (
+              <button
+                onClick={handleListClick}
+                className="text-sm font-semibold leading-6 text-gray-900"
+              >
+                List Item
+              </button>
+            )}
           </PopoverGroup>
           <div className="hidden lg:flex lg:flex-1 lg:justify-end">
             {user ? (
@@ -135,6 +157,14 @@ export default function Header() {
                   >
                     Chat
                   </Link>
+                  {user && (
+                    <button
+                      onClick={handleListClick}
+                      className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                    >
+                      List Item
+                    </button>
+                  )}
                 </div>
                 <div className="py-6">
                   {user ? (

@@ -26,6 +26,8 @@ const ProfileView = () => {
         const { profilePicture, bannerPicture } = response.data;
         setProfilePic(profilePicture);
         setBannerPic(bannerPicture);
+        console.log(profilePic)
+        console.log('Images fetched:', response.data);
       } catch (error) {
         console.error('Error fetching images:', error);
       }

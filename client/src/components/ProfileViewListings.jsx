@@ -128,101 +128,103 @@ const ProfileViewListings = () => {
 
   return (
     <div className="container mx-auto p-4">
-      <h2 className="text-2xl font-bold mt-6 mb-4 text-center">Your Listings</h2>
+      <div className="bg-white rounded-lg shadow-lg p-6 h-auto">
+        <h2 className="text-2xl font-bold mt-6 mb-4 text-center">Your Listings</h2>
 
-      <input
-        type="text"
-        placeholder="Search by name"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        className="border rounded p-2 w-full mb-4"
-      />
+        <input
+          type="text"
+          placeholder="Search by name"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="border rounded p-2 w-full mb-4"
+        />
 
-      {loading && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-4 rounded shadow-lg">
-            <h2 className="text-xl font-bold">Loading...</h2>
+        {loading && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+            <div className="bg-white p-4 rounded shadow-lg">
+              <h2 className="text-xl font-bold">Loading...</h2>
+            </div>
           </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {filteredItems.length > 0 ? (
-          filteredItems.map(item => (
-            <ItemCard
-              key={item.listing_id}
-              item={item}
-              onDelete={() => confirmDeleteItem(item.listing_id)}
-              onEdit={() => handleEdit(item)}
-              showActions={true}
-              isLoggedIn={!!user}
-              userId={user ? user.userID : null}
-            />
-          ))
-        ) : (
-          <p className="text-left col-span-full">No items available</p>
         )}
-      </div>
 
-      <EditItemModal
-        isOpen={!!editingItem}
-        onClose={closeEditModal}
-        item={editingItem}
-        onSave={handleSave}
-      />
-
-      {showErrorModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
-            <h2 className="text-xl font-bold mb-4">Error</h2>
-            <p>{errorMessage}</p>
-            <button
-              onClick={closeErrorModal}
-              className="mt-4 px-4 py-2 bg-green-900 text-white rounded"
-            >
-              Close
-            </button>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {filteredItems.length > 0 ? (
+            filteredItems.map(item => (
+              <ItemCard
+                key={item.listing_id}
+                item={item}
+                onDelete={() => confirmDeleteItem(item.listing_id)}
+                onEdit={() => handleEdit(item)}
+                showActions={true}
+                isLoggedIn={!!user}
+                userId={user ? user.userID : null}
+              />
+            ))
+          ) : (
+            <p className="text-left col-span-full">No items available</p>
+          )}
         </div>
-      )}
 
-      {showSuccessModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
-            <h2 className="text-xl font-bold mb-4">Success</h2>
-            <p>{successMessage}</p>
-            <button
-              onClick={closeSuccessModal}
-              className="mt-4 px-4 py-2 bg-green-900 text-white rounded"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
+        <EditItemModal
+          isOpen={!!editingItem}
+          onClose={closeEditModal}
+          item={editingItem}
+          onSave={handleSave}
+        />
 
-      {showDeleteModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
-            <h2 className="text-xl font-bold mb-4">Confirm Delete</h2>
-            <p>Are you sure you want to delete this item?</p>
-            <div className="mt-4 flex justify-end space-x-2">
+        {showErrorModal && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+            <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
+              <h2 className="text-xl font-bold mb-4">Error</h2>
+              <p>{errorMessage}</p>
               <button
-                onClick={closeDeleteModal}
-                className="px-4 py-2 bg-gray-500 text-white rounded"
+                onClick={closeErrorModal}
+                className="mt-4 px-4 py-2 bg-green-900 text-white rounded"
               >
-                Cancel
-              </button>
-              <button
-                onClick={() => deleteItem(itemToDelete)}
-                className="px-4 py-2 bg-red-500 text-white rounded"
-              >
-                Delete
+                Close
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {showSuccessModal && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+            <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
+              <h2 className="text-xl font-bold mb-4">Success</h2>
+              <p>{successMessage}</p>
+              <button
+                onClick={closeSuccessModal}
+                className="mt-4 px-4 py-2 bg-green-900 text-white rounded"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+
+        {showDeleteModal && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+            <div className="bg-white p-4 rounded shadow-lg max-w-sm mx-auto">
+              <h2 className="text-xl font-bold mb-4">Confirm Delete</h2>
+              <p>Are you sure you want to delete this item?</p>
+              <div className="mt-4 flex justify-end space-x-2">
+                <button
+                  onClick={closeDeleteModal}
+                  className="px-4 py-2 bg-gray-500 text-white rounded"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => deleteItem(itemToDelete)}
+                  className="px-4 py-2 bg-red-500 text-white rounded"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

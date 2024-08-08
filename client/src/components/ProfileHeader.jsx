@@ -8,6 +8,7 @@ const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
   const [activeButton, setActiveButton] = useState('listings');
 
   const handleButtonClick = (view) => {
+    console.log(defaultBannerImage)
     setActiveButton(view);
     setView(view); // Prop function to update parent component's view state
   };

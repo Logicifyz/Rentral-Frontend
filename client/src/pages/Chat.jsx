@@ -15,7 +15,6 @@ const Chat = () => {
     const [onlineUsers, setOnlineUsers] = useState([]);
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
-    const location = useLocation();
     const socketRef = useRef(null);
 
     useEffect(() => {
@@ -31,6 +30,7 @@ const Chat = () => {
 
         socketRef.current = io('http://localhost:3001', {
             auth: { token: user.token },
+            transports: ['websocket', 'polling'],
         });
 
         socketRef.current.on('connect', () => {
@@ -111,7 +111,7 @@ const Chat = () => {
                 ...fetchedChat,
                 messages: fetchedChat.Messages,
                 receiver: fetchedChat.user1.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
-                listing: fetchedChat.Item, // Include listing details
+                listing: fetchedChat.Item,
             });
 
             if (socketRef.current) {
@@ -119,34 +119,6 @@ const Chat = () => {
             }
         } catch (error) {
             console.error('Error fetching messages:', error);
-        }
-    };
-
-    useEffect(() => {
-        const params = new URLSearchParams(location.search);
-        const listing_id = params.get('listing_id');
-        const receiver_id = params.get('receiver_id');
-
-        if (listing_id && receiver_id) {
-            createChatRoom(listing_id, receiver_id);
-        }
-    }, [location]);
-
-    const createChatRoom = async (listing_id, receiver_id) => {
-        try {
-            await axios.post(
-                'http://localhost:3001/api/messages/create-chat',
-                {
-                    receiver_id,
-                    listing_id,
-                },
-                {
-                    headers: { Authorization: `Bearer ${user.token}` },
-                }
-            );
-            fetchChats();
-        } catch (error) {
-            console.error('Error creating chat room:', error);
         }
     };
 
@@ -163,7 +135,7 @@ const Chat = () => {
                 {
                     content: newMessage,
                     receiver_id: selectedChat.receiver.userID,
-                    listing_id: selectedChat.listing.listing_id, // Include listing ID
+                    listing_id: selectedChat.listing.listing_id,
                 },
                 {
                     headers: { Authorization: `Bearer ${user.token}` },
