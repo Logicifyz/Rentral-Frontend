@@ -3,13 +3,11 @@ import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import useUserStore from '../components/userStore'; // Adjust the import according to your project structure
 import CreateReviewPanel from '../components/CreateReviewPanel'; // Adjust the import according to your project structure
-import UpdateReviewPanel from '../components/UpdateReviewPanel'; // Adjust the import according to your project structure
+import ReviewList from '../components/ReviewList'; // Adjust the import according to your project structure
 
 const MockChat = () => {
   const [messages, setMessages] = useState([]);
   const [showReviewPanel, setShowReviewPanel] = useState(false);
-  const [showUpdatePanel, setShowUpdatePanel] = useState(false);
-  const [selectedReviewId, setSelectedReviewId] = useState(null);
   const { register, handleSubmit, reset } = useForm();
   const user = useUserStore((state) => state.user);
 
@@ -40,12 +38,6 @@ const MockChat = () => {
     } catch (error) {
       console.error('Error sending message:', error);
     }
-  };
-
-  const handleUpdateReview = (reviewId) => {
-    setSelectedReviewId(reviewId);
-    setShowUpdatePanel(true);
-    setShowReviewPanel(false);
   };
 
   return (
@@ -80,25 +72,23 @@ const MockChat = () => {
           type="button"
           onClick={() => {
             setShowReviewPanel(!showReviewPanel);
-            setShowUpdatePanel(false);
           }}
-          className="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600 mr-4"
+          className="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600"
         >
           {showReviewPanel ? 'Close Review Panel' : 'Add a Review'}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setShowUpdatePanel(!showUpdatePanel);
-            setShowReviewPanel(false);
-          }}
-          className="bg-yellow-500 text-white font-semibold py-2 px-4 rounded hover:bg-yellow-600"
-        >
-          {showUpdatePanel ? 'Close Update Panel' : 'Update a Review'}
-        </button>
       </form>
       {showReviewPanel && <CreateReviewPanel productId="your-product-id-here" />}
-      {showUpdatePanel && <UpdateReviewPanel reviewID={selectedReviewId} />}
+      <ReviewList
+        onUpdateReview={(reviewId) => {
+          // Handle update review logic here
+          console.log('Update review:', reviewId);
+        }}
+        onDeleteReview={(reviewId) => {
+          // Handle delete review logic here
+          console.log('Delete review:', reviewId);
+        }}
+      />
     </div>
   );
 };

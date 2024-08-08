@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import useUserStore from './userStore';
 
-function UpdateReviewPanel({ reviewID }) {
-  const [orderID, setOrderID] = useState('');
+function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
+  const currentUser = useUserStore(state => state.user);
   const [rating, setRating] = useState(1);
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
@@ -18,9 +19,12 @@ function UpdateReviewPanel({ reviewID }) {
 
   const fetchReviewData = async () => {
     try {
-      const response = await axios.get(`http://localhost:3001/reviews/review/${reviewID}`);
+      const response = await axios.get(`http://localhost:3001/reviews/${reviewID}`, {
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`
+        }
+      });
       const reviewData = response.data;
-      setOrderID(reviewData.orderID);
       setRating(reviewData.rating);
       setReviewText(reviewData.reviewText || '');
       setItemCondition(reviewData.itemCondition);
@@ -38,7 +42,6 @@ function UpdateReviewPanel({ reviewID }) {
   const handleSubmit = async () => {
     try {
       const formData = new FormData();
-      formData.append('orderID', orderID);
       formData.append('rating', rating);
       formData.append('reviewText', reviewText);
       formData.append('itemCondition', itemCondition);
@@ -47,13 +50,15 @@ function UpdateReviewPanel({ reviewID }) {
         formData.append('image', image);
       }
 
-      const response = await axios.put(`http://localhost:3001/reviews/update-review/${reviewID}`, formData, {
+      await axios.patch(`http://localhost:3001/reviews/${reviewID}`, formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          'Authorization': `Bearer ${currentUser.token}`
         }
       });
       setSuccessMessage('Review updated successfully!');
       setError('');
+      onUpdateComplete();
     } catch (err) {
       setError('Failed to update review. Please try again.');
       setSuccessMessage('');
@@ -66,19 +71,6 @@ function UpdateReviewPanel({ reviewID }) {
       {error && <p className="text-red-500 mb-4">{error}</p>}
       {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
       
-      <div className="mb-4">
-        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID</label>
-        <input
-          type="number"
-          id="orderID"
-          value={orderID}
-          onChange={(e) => setOrderID(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded-lg"
-          placeholder="Enter Order ID"
-          required
-        />
-      </div>
-
       <div className="mb-4">
         <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
         <input

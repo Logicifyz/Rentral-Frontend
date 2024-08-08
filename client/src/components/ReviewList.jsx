@@ -2,11 +2,15 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ReviewCard from './ReviewCard';
 import UpdateReviewPanel from './UpdateReviewPanel';
+import CreateReviewPanel from './CreateReviewPanel';
+import useUserStore from './userStore';
 
 function ReviewList() {
   const [reviews, setReviews] = useState([]);
   const [selectedReview, setSelectedReview] = useState(null);
+  const [showCreateReview, setShowCreateReview] = useState(false);
   const [error, setError] = useState('');
+  const currentUser = useUserStore(state => state.user);
 
   useEffect(() => {
     fetchReviews();
@@ -14,7 +18,11 @@ function ReviewList() {
 
   const fetchReviews = async () => {
     try {
-      const response = await axios.get('http://localhost:3001/reviews/all-reviews');
+      const response = await axios.get('http://localhost:3001/reviews/all', {
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`
+        }
+      });
       setReviews(response.data);
     } catch (err) {
       setError('Failed to fetch reviews. Please try again.');
@@ -23,12 +31,17 @@ function ReviewList() {
 
   const handleUpdate = (reviewID) => {
     setSelectedReview(reviewID);
+    setShowCreateReview(false);
   };
 
   const handleDelete = async (reviewID) => {
     try {
-      await axios.delete(`http://localhost:3001/reviews/delete-review/${reviewID}`);
-      fetchReviews(); // Refresh the list after deletion
+      await axios.delete(`http://localhost:3001/reviews/${reviewID}`, {
+        headers: {
+          'Authorization': `Bearer ${currentUser.token}`
+        }
+      });
+      fetchReviews();
     } catch (err) {
       setError('Failed to delete review. Please try again.');
     }
@@ -36,18 +49,41 @@ function ReviewList() {
 
   const handleUpdateComplete = () => {
     setSelectedReview(null);
-    fetchReviews(); // Refresh the list after update
+    fetchReviews();
+  };
+
+  const handleCreateReview = () => {
+    setShowCreateReview(true);
+    setSelectedReview(null);
+  };
+
+  const handleReviewCreated = () => {
+    setShowCreateReview(false);
+    fetchReviews();
   };
 
   return (
     <div className="container mx-auto p-4">
       <h2 className="text-2xl font-bold mb-4">Reviews</h2>
       {error && <p className="text-red-500 mb-4">{error}</p>}
-      
+     
+      <button
+        onClick={handleCreateReview}
+        className="bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 mb-4"
+      >
+        Create New Review
+      </button>
+     
       {selectedReview ? (
-        <UpdateReviewPanel 
-          reviewID={selectedReview} 
+        <UpdateReviewPanel
+          reviewID={selectedReview}
           onUpdateComplete={handleUpdateComplete}
+        />
+      ) : showCreateReview ? (
+        <CreateReviewPanel
+          orderID="example-order-id" // You'll need to provide the actual orderID
+          revieweeID={1} // You'll need to provide the actual revieweeID
+          onReviewCreated={handleReviewCreated}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -57,6 +93,7 @@ function ReviewList() {
               review={review}
               onUpdate={handleUpdate}
               onDelete={handleDelete}
+              currentUserID={currentUser.userID}
             />
           ))}
         </div>

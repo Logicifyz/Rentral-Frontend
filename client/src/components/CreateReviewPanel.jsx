@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import useUserStore from './userStore';
 
-function CreateReviewPanel() {
+function CreateReviewPanel({ onReviewCreated }) {
+  const currentUser = useUserStore(state => state.user);
   const [orderID, setOrderID] = useState('');
   const [reviewerID, setReviewerID] = useState('');
   const [revieweeID, setRevieweeID] = useState('');
@@ -31,23 +33,15 @@ function CreateReviewPanel() {
         formData.append('image', image);
       }
 
-      const response = await axios.post('http://localhost:3001/reviews/create-review', formData, {
+      await axios.post('http://localhost:3001/reviews', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          'Authorization': `Bearer ${currentUser.token}`
         }
       });
       setSuccessMessage('Review submitted successfully!');
       setError('');
-     
-      // Reset form fields
-      setOrderID('');
-      setReviewerID('');
-      setRevieweeID('');
-      setRating(1);
-      setReviewText('');
-      setItemCondition('Excellent');
-      setCommunicationWithOwner('Excellent');
-      setImage(null);
+      onReviewCreated();
     } catch (err) {
       setError('Failed to submit review. Please try again.');
       setSuccessMessage('');
@@ -61,7 +55,7 @@ function CreateReviewPanel() {
       {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
       
       <div className="mb-4">
-        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID (UUID)</label>
+        <label htmlFor="orderID" className="block text-sm font-medium text-gray-700 mb-1">Order ID</label>
         <input
           type="text"
           id="orderID"
@@ -76,7 +70,7 @@ function CreateReviewPanel() {
       <div className="mb-4">
         <label htmlFor="reviewerID" className="block text-sm font-medium text-gray-700 mb-1">Reviewer ID</label>
         <input
-          type="number"
+          type="text"
           id="reviewerID"
           value={reviewerID}
           onChange={(e) => setReviewerID(e.target.value)}
@@ -89,7 +83,7 @@ function CreateReviewPanel() {
       <div className="mb-4">
         <label htmlFor="revieweeID" className="block text-sm font-medium text-gray-700 mb-1">Reviewee ID</label>
         <input
-          type="number"
+          type="text"
           id="revieweeID"
           value={revieweeID}
           onChange={(e) => setRevieweeID(e.target.value)}
