@@ -16,7 +16,11 @@ const MockChat = () => {
     const fetchMessages = async () => {
       try {
         const response = await axios.get('http://localhost:3001/api/messages');
-        setMessages(response.data);
+        if (Array.isArray(response.data)) {
+          setMessages(response.data);
+        } else {
+          console.error('Unexpected response data format:', response.data);
+        }
       } catch (error) {
         console.error('Error fetching messages:', error);
       }
@@ -45,14 +49,18 @@ const MockChat = () => {
       <div className="bg-white rounded-lg shadow-lg p-4 mb-6">
         <h2 className="text-xl font-semibold mb-3">Chat</h2>
         <div className="overflow-y-auto h-64 border-t border-gray-300">
-          {messages.map((message, index) => (
-            <div key={index} className="mb-4">
-              <div className="text-sm text-gray-600">
-                <span className="font-semibold">{message.username}</span> - {new Date(message.timestamp).toLocaleString()}
+          {Array.isArray(messages) && messages.length > 0 ? (
+            messages.map((message, index) => (
+              <div key={index} className="mb-4">
+                <div className="text-sm text-gray-600">
+                  <span className="font-semibold">{message.username}</span> - {new Date(message.timestamp).toLocaleString()}
+                </div>
+                <p className="text-gray-800">{message.text}</p>
               </div>
-              <p className="text-gray-800">{message.text}</p>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p>No messages to display.</p>
+          )}
         </div>
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-lg shadow-lg p-4 mb-4">
