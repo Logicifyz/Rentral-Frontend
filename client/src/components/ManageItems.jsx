@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import useUserStore from '../components/userStore'; // Import user store
-import { communityOptions } from '../components/communityOptions'; // Import community options
+import useUserStore from '../components/userStore';
+import { communityOptions } from '../components/communityOptions';
 
 const ManageItems = () => {
   const [name, setName] = useState('');
@@ -10,18 +10,18 @@ const ManageItems = () => {
   const [category, setCategory] = useState('');
   const [community, setCommunity] = useState('');
   const [condition, setCondition] = useState('');
-  const [image, setImage] = useState(null);
+  const [images, setImages] = useState([]);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const user = useUserStore((state) => state.user); // Get logged-in user
+  const user = useUserStore((state) => state.user);
 
   const addItem = async () => {
-    if (!name || !description || !price || !category || !community || !condition || !image) {
-      setErrorMessage('All fields, including the image, are required!');
+    if (!name || !description || !price || !category || !community || !condition || images.length === 0) {
+      setErrorMessage('All fields, including at least one image, are required!');
       setShowErrorModal(true);
       return;
     }
@@ -33,15 +33,17 @@ const ManageItems = () => {
     formData.append('category', category);
     formData.append('community', community);
     formData.append('condition', condition);
-    formData.append('image', image);
+    images.forEach((image, index) => {
+      formData.append(`images`, image);
+    });
 
     setLoading(true);
     try {
       await axios.post('http://localhost:3001/items', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${user.token}` // Include the token in the headers
-        }
+          Authorization: `Bearer ${user.token}`,
+        },
       });
       resetForm();
       setSuccessMessage('Item added successfully!');
@@ -62,7 +64,11 @@ const ManageItems = () => {
     setCategory('');
     setCommunity('');
     setCondition('');
-    setImage(null);
+    setImages([]);
+  };
+
+  const handleFileChange = (e) => {
+    setImages(Array.from(e.target.files));
   };
 
   const closeErrorModal = () => {
@@ -82,8 +88,9 @@ const ManageItems = () => {
             <label className="cursor-pointer">
               <input
                 type="file"
-                onChange={(e) => setImage(e.target.files[0])}
+                onChange={handleFileChange}
                 className="hidden"
+                multiple
                 required
               />
               <div className="text-center">
@@ -92,9 +99,16 @@ const ManageItems = () => {
                 <p className="text-gray-500">(Select photos for your listing)</p>
               </div>
             </label>
-            {image && (
-              <div className="mt-4">
-                <img src={URL.createObjectURL(image)} alt="Selected" className="w-24 h-24 object-cover" />
+            {images.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {images.map((image, index) => (
+                  <img
+                    key={index}
+                    src={URL.createObjectURL(image)}
+                    alt={`Selected ${index}`}
+                    className="w-24 h-24 object-cover"
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -110,18 +124,17 @@ const ManageItems = () => {
               />
               <input
                 type="number"
-                placeholder="Price/Hr"
+                placeholder="Price"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-' || e.key === '.') {
+                  if (['e', 'E', '+', '-', '.'].includes(e.key)) {
                     e.preventDefault();
                   }
                 }}
                 className="border rounded p-2 w-full"
                 required
               />
-
             </div>
             <div className="grid grid-cols-2 gap-4 mb-4">
               <select

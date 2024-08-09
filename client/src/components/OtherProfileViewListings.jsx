@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ItemCard from './ItemCard';
 import useOtherUserStore from './otheruserStore'; // Adjust import based on actual file structure
+import useLikeStore from '../components/likeStore';
+import useUserStore from '../components/userStore';
+import ReportModal from './ReportModal'; // Import the ReportModal component
 
 const OtherProfileViewListings = () => {
   const [items, setItems] = useState([]);
@@ -9,8 +12,11 @@ const OtherProfileViewListings = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
+  const [reportListingId, setReportListingId] = useState(null); // State to manage the report modal
 
   const otherUser = useOtherUserStore((state) => state.otherUser);
+  const user = useUserStore((state) => state.user);
+  const { likedItems, likeItem, unlikeItem } = useLikeStore();
 
   useEffect(() => {
     if (otherUser?.userID) {
@@ -25,11 +31,13 @@ const OtherProfileViewListings = () => {
     try {
       const response = await axios.post('http://localhost:3001/items/otheruser', { userID: otherUser.userID });
       const itemsWithBase64Images = response.data.map(item => {
-        if (item.image) {
-          const base64String = btoa(
-            new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+        if (item.images && item.images.length > 0) {
+          const base64Images = item.images.map(image =>
+            `data:image/jpeg;base64,${btoa(
+              new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+            )}`
           );
-          return { ...item, image: base64String };
+          return { ...item, images: base64Images };
         }
         return item;
       });
@@ -43,8 +51,34 @@ const OtherProfileViewListings = () => {
     }
   };
 
+  const handleLike = (item) => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    const isLiked = (likedItems[user.userID] || []).some((likedItem) => likedItem.listing_id === item.listing_id);
+    if (isLiked) {
+      unlikeItem(user.userID, item.listing_id);
+    } else {
+      likeItem(user.userID, item);
+    }
+  };
+
+  const handleReport = (listingId) => {
+    if (user) {
+      setReportListingId(listingId); // Trigger the report modal
+    } else {
+      navigate('/login');
+    }
+  };
+
   const closeErrorModal = () => {
     setShowErrorModal(false);
+  };
+
+  const closeReportModal = () => {
+    setReportListingId(null);
   };
 
   const filteredItems = items.filter(item =>
@@ -78,7 +112,12 @@ const OtherProfileViewListings = () => {
               <ItemCard
                 key={item.listing_id}
                 item={item}
-                showActions={false} // No actions allowed
+                showActions={false} // No edit/delete actions allowed in other profiles
+                onReport={() => handleReport(item.listing_id)} // Pass the handleReport function
+                isLoggedIn={!!user}
+                userId={user ? user.userID : null}
+                onLike={handleLike}
+                isLiked={user ? (likedItems[user.userID] || []).some((likedItem) => likedItem.listing_id === item.listing_id) : false}
               />
             ))
           ) : (
@@ -99,6 +138,14 @@ const OtherProfileViewListings = () => {
               </button>
             </div>
           </div>
+        )}
+
+        {reportListingId && (
+          <ReportModal
+            isOpen={!!reportListingId}
+            onClose={closeReportModal}
+            listingId={reportListingId}
+          />
         )}
       </div>
     </div>

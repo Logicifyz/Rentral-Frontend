@@ -29,9 +29,9 @@ const ProfileViewListings = () => {
         headers: { Authorization: `Bearer ${user.token}` }
       });
       const itemsWithBase64Images = response.data.map(item => {
-        if (item.image) {
+        if (item.images && item.images.length > 0) {
           const base64String = btoa(
-            new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+            new Uint8Array(item.images[0].image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
           );
           return { ...item, image: base64String };
         }
@@ -89,7 +89,16 @@ const ProfileViewListings = () => {
     setEditingItem(item);
   };
 
+  // Replace the existing handleSave with the new function
   const handleSave = async (updatedItem) => {
+    // Log the updated item to check for listing_id
+    console.log('Updated item:', updatedItem);  
+  
+    if (!updatedItem.listing_id) {
+      console.error('Item ID is missing!', updatedItem);
+      return;
+    }
+
     try {
       const formData = new FormData();
       formData.append('name', updatedItem.name);
@@ -98,16 +107,29 @@ const ProfileViewListings = () => {
       formData.append('category', updatedItem.category);
       formData.append('community', updatedItem.community);
       formData.append('condition', updatedItem.condition);
-      if (updatedItem.image) {
-        formData.append('image', updatedItem.image);
+      
+      if (updatedItem.images) {
+        updatedItem.images.forEach((image) => {
+          formData.append('images', image);
+        });
       }
-      await axios.patch(`http://localhost:3001/items/${updatedItem.listing_id}`, formData, {
+
+      const response = await axios.patch(`http://localhost:3001/items/${updatedItem.listing_id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${user.token}`
-        }
+          Authorization: `Bearer ${user.token}`,
+        },
       });
-      fetchItems();
+
+      console.log('API response after updating:', response.data);
+
+      // Update the state with the new item data
+      setItems((prevItems) =>
+        prevItems.map((item) =>
+          item.listing_id === updatedItem.listing_id ? response.data : item
+        )
+      );
+
       setSuccessMessage('Item updated successfully!');
       setShowSuccessModal(true);
       setEditingItem(null);

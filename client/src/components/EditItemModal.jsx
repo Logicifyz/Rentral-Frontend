@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import useUserStore from '../components/userStore'; // Import the user store
 
 const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
   const [name, setName] = useState('');
@@ -7,7 +9,10 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
   const [category, setCategory] = useState('');
   const [community, setCommunity] = useState('');
   const [condition, setCondition] = useState('');
-  const [image, setImage] = useState(null);
+  const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const user = useUserStore((state) => state.user); // Get user from the store
 
   useEffect(() => {
     if (item) {
@@ -17,22 +22,64 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
       setCategory(item.category);
       setCommunity(item.community);
       setCondition(item.condition);
-      setImage(null);
+      setImages([]); // Reset images
     }
   }, [item]);
 
-  const handleSave = () => {
-    const updatedItem = {
-      ...item,
-      name,
-      description,
-      price,
-      category,
-      community,
-      condition,
-      image
-    };
-    onSave(updatedItem);
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setImages(files);
+  };
+
+  const handleSave = async () => {
+    console.log('Saving item:', item);
+
+    if (!item.listing_id) {
+        console.error('Item ID is missing!', item);
+        return;
+    }
+
+    setLoading(true);
+    try {
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('description', description);
+        formData.append('price', price);
+        formData.append('category', category);
+        formData.append('community', community);
+        formData.append('condition', condition);
+
+        images.forEach((image) => {
+            formData.append('images', image);
+        });
+
+        console.log('Sending formData to API:', formData);
+
+        const response = await axios.patch(`http://localhost:3001/items/${item.listing_id}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+                Authorization: `Bearer ${user.token}`,
+            },
+        });
+
+        console.log('API response after updating:', response.data);
+
+        // Pass the updated item back to the parent component
+        onSave({ ...item, ...response.data });
+
+    } catch (error) {
+        console.error('Error updating item:', error);
+    } finally {
+        setLoading(false);
+    }
+  };
+
+  const renderImagePreviews = () => {
+    return images.map((image, index) => (
+      <div key={index} className="mt-4">
+        <img src={URL.createObjectURL(image)} alt={`Selected ${index}`} className="w-24 h-24 object-cover" />
+      </div>
+    ));
   };
 
   if (!isOpen) return null;
@@ -103,12 +150,18 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
         </select>
         <input
           type="file"
-          onChange={(e) => setImage(e.target.files[0])}
+          multiple
+          onChange={handleImageChange}
           className="border rounded p-2 w-full mb-4"
         />
+        <div className="flex flex-wrap space-x-2">
+          {renderImagePreviews()}
+        </div>
         <div className="flex justify-end space-x-2">
           <button onClick={onClose} className="px-4 py-2 bg-gray-500 text-white rounded">Cancel</button>
-          <button onClick={handleSave} className="px-4 py-2 bg-green-900 text-white rounded">Save</button>
+          <button onClick={handleSave} className="px-4 py-2 bg-green-900 text-white rounded" disabled={loading}>
+            {loading ? 'Saving...' : 'Save'}
+          </button>
         </div>
       </div>
     </div>
@@ -116,3 +169,4 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
 };
 
 export default EditItemModal;
+  

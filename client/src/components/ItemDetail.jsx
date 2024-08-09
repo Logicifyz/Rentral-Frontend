@@ -2,16 +2,18 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import useUserStore from '../components/userStore';
-import useOtherUserStore from '../components/otheruserStore'; // Import the store
+import useOtherUserStore from '../components/otheruserStore';
+import { Carousel } from 'react-responsive-carousel';
+import 'react-responsive-carousel/lib/styles/carousel.min.css'; // Import carousel styles
 
-const defaultProfilePicture = '../defaultprofilepic.jpeg'; // Ensure this path is correct
+const defaultProfilePicture = '../defaultprofilepic.jpeg';
 
 const ItemDetails = () => {
     const { listing_id } = useParams();
     const [item, setItem] = useState(null);
     const [user, setUser] = useState(null);
-    const navigate = useNavigate(); // Use the navigate hook
-    const setOtherUser = useOtherUserStore((state) => state.setOtherUser); // Access setOtherUser from the store
+    const navigate = useNavigate();
+    const setOtherUser = useOtherUserStore((state) => state.setOtherUser);
     const currentUser = useUserStore((state) => state.user);
 
     useEffect(() => {
@@ -20,11 +22,12 @@ const ItemDetails = () => {
                 const response = await axios.get(`http://localhost:3001/items/${listing_id}`);
                 const itemData = response.data;
 
-                if (itemData.image) {
-                    const base64String = btoa(
-                        new Uint8Array(itemData.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+                if (itemData.images && itemData.images.length > 0) {
+                    itemData.images = itemData.images.map(image =>
+                        `data:image/jpeg;base64,${btoa(
+                            new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+                        )}`
                     );
-                    itemData.image = base64String;
                 }
 
                 setItem(itemData);
@@ -52,9 +55,8 @@ const ItemDetails = () => {
     }
 
     const handleProfileClick = () => {
-        setOtherUser(user); // Set the other user in the store
-        navigate(`/profile/${user.userID}`); // Navigate to the profile page
-        console.log('Navigating to profile:', user);
+        setOtherUser(user);
+        navigate(`/profile/${user.userID}`);
     };
 
     const startChatWithListing = async () => {
@@ -81,24 +83,79 @@ const ItemDetails = () => {
         }
     };
 
-    const renderImage = (image) => (
-        <div className="relative w-full h-64 md:h-80 lg:h-96 flex justify-center items-center mb-4">
-            <div
-                className="absolute inset-0 bg-cover bg-center filter blur-sm"
-                style={{ backgroundImage: `url(data:image/jpeg;base64,${image})` }}
-            ></div>
-            <img
-                src={`data:image/jpeg;base64,${image}`}
-                alt={item.name}
-                className="relative z-10 max-h-full object-contain"
-            />
-            <button
-                className="absolute bottom-4 right-4 bg-green-900 text-white px-8 py-2 rounded"
-                onClick={startChatWithListing}
-            >
-                Chat
-            </button>
-        </div>
+    const renderCarousel = () => (
+        <Carousel
+            showThumbs={false}
+            infiniteLoop={true}
+            autoPlay={false}
+            showStatus={false}
+            swipeable={true}
+            emulateTouch={true}
+            renderArrowPrev={(onClickHandler, hasPrev, label) =>
+                hasPrev && (
+                    <button
+                        type="button"
+                        onClick={onClickHandler}
+                        title={label}
+                        style={{
+                            position: 'absolute',
+                            zIndex: 2,
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            left: 15,
+                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '50%',
+                            width: '40px',
+                            height: '40px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        &lt;
+                    </button>
+                )
+            }
+            renderArrowNext={(onClickHandler, hasNext, label) =>
+                hasNext && (
+                    <button
+                        type="button"
+                        onClick={onClickHandler}
+                        title={label}
+                        style={{
+                            position: 'absolute',
+                            zIndex: 2,
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            right: 15,
+                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '50%',
+                            width: '40px',
+                            height: '40px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        &gt;
+                    </button>
+                )
+            }
+        >
+            {item.images.map((image, index) => (
+                <div key={index} className="relative w-full h-64 md:h-80 lg:h-96 flex justify-center items-center mb-4">
+                    <div
+                        className="absolute inset-0 bg-cover bg-center filter blur-sm"
+                        style={{ backgroundImage: `url(${image})` }}
+                    ></div>
+                    <img
+                        src={image}
+                        alt={`${item.name} - ${index}`}
+                        className="relative z-10 max-h-full object-contain"
+                    />
+                </div>
+            ))}
+        </Carousel>
     );
 
     return (
@@ -115,7 +172,7 @@ const ItemDetails = () => {
                     </div>
                 </div>
                 <div className="mb-4">
-                    {item.image ? renderImage(item.image) : <div>No image available</div>}
+                    {item.images && item.images.length > 0 ? renderCarousel() : <div>No image available</div>}
                 </div>
                 <div className="mb-4">
                     <h1 className="text-2xl font-bold mb-2">{item.name}</h1>

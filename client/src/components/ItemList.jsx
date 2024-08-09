@@ -47,11 +47,13 @@ const ItemList = () => {
         const itemsWithBase64Images = response.data
           .filter(item => !user || item.userID !== user.userID)
           .map(item => {
-            if (item.image) {
-              const base64String = btoa(
-                new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+            if (item.images && item.images.length > 0) {
+              const base64Images = item.images.map(image =>
+                `data:image/jpeg;base64,${btoa(
+                  new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+                )}`
               );
-              return { ...item, image: base64String };
+              return { ...item, images: base64Images };
             }
             return item;
           });

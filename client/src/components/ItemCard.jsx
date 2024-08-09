@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import useOtherUserStore from './otheruserStore';
 import useLikeStore from '../components/likeStore';
+import { Carousel } from 'react-responsive-carousel';
+import 'react-responsive-carousel/lib/styles/carousel.min.css'; // Import carousel styles
 
-const defaultProfilePicture = '/defaultprofilepic.jpeg'; // Replace with the actual path to the default profile picture
+const defaultProfilePicture = '/defaultprofilepic.jpeg';
 
 const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, userId, onLike, isLiked }) => {
   const [ownerDetails, setOwnerDetails] = useState(null);
@@ -16,7 +18,6 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
     const fetchOwnerDetails = async () => {
       try {
         const response = await axios.post(`http://localhost:3001/items/itemOwner`, { userID: item.userID });
-        console.log('Fetched item owner details:', response.data);
         setOwnerDetails(response.data);
       } catch (error) {
         console.error('Error fetching item owner details:', error);
@@ -26,8 +27,48 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
     fetchOwnerDetails();
   }, [item.userID]);
 
-  const renderImage = (base64String) => {
-    return `data:image/jpeg;base64,${base64String}`;
+  const renderCarousel = (images) => {
+    if (images && images.length > 0) {
+      return (
+        <Carousel
+          showThumbs={false}
+          infiniteLoop={true}
+          autoPlay={false}
+          showStatus={false}
+          swipeable={true}
+          emulateTouch={true}
+          renderArrowPrev={(onClickHandler, hasPrev, label) =>
+            hasPrev && (
+              <button type="button" onClick={onClickHandler} title={label} className="absolute top-1/2 left-0 z-10 text-black">
+                &lt;
+              </button>
+            )
+          }
+          renderArrowNext={(onClickHandler, hasNext, label) =>
+            hasNext && (
+              <button type="button" onClick={onClickHandler} title={label} className="absolute top-1/2 right-0 z-10 text-black">
+                &gt;
+              </button>
+            )
+          }
+        >
+          {images.map((image, index) => (
+            <div key={index} className="relative w-full h-2/3 overflow-hidden rounded-t-lg">
+              <div
+                className="absolute inset-0 bg-cover bg-center filter blur-sm"
+                style={{ backgroundImage: `url(${image})` }}
+              ></div>
+              <img
+                src={image}
+                alt={`${item.name} - ${index}`}
+                className="relative z-10 max-h-full object-contain"
+              />
+            </div>
+          ))}
+        </Carousel>
+      );
+    }
+    return <div>No image available</div>;
   };
 
   const handleReportClick = (listingId) => {
@@ -41,7 +82,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
   const handleDelete = async () => {
     try {
       await onDelete(item.listing_id);
-      removeDeletedItem(item.listing_id); // Remove the deleted item from liked items
+      removeDeletedItem(item.listing_id);
     } catch (error) {
       console.error('Error deleting item:', error);
     }
@@ -49,29 +90,22 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
 
   const handleProfileClick = () => {
     if (ownerDetails) {
-      setOtherUser(ownerDetails); // Set the other user in the store
-      navigate(`/profile/${ownerDetails.userID}`); // Navigate to the profile page
-      console.log('Navigating to profile:', ownerDetails);
+      setOtherUser(ownerDetails);
+      navigate(`/profile/${ownerDetails.userID}`);
     }
   };
 
   return (
     <div className="border rounded-lg shadow-lg flex flex-col transform transition-transform duration-200 hover:shadow-2xl hover:scale-105 relative" style={{ width: '285px', height: '360px' }}>
       <Link to={`/items/${item.listing_id}`} className="w-full h-2/3 overflow-hidden rounded-t-lg">
-        {item.image && (
-          <img
-            src={renderImage(item.image)}
-            alt={item.name}
-            className="w-full h-full object-cover"
-          />
-        )}
+        {renderCarousel(item.images)}
       </Link>
       <div className="p-4 bg-white flex-grow flex flex-col justify-between">
         {ownerDetails && (
           <div className="flex items-center mb-2">
             <button onClick={handleProfileClick} className="flex items-center">
               <img
-                src={ownerDetails.profilePic || defaultProfilePicture} // Use default picture if profilePic is null or empty
+                src={ownerDetails.profilePic || defaultProfilePicture}
                 alt={ownerDetails.username}
                 className="w-8 h-8 rounded-full mr-2"
               />
