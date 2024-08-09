@@ -34,11 +34,12 @@ export default function Header() {
             }
           });
   
-          console.log('API response:', response.data);
+          console.log('API response:', response.data.profilePic);
   
           if (response.data.profilePic) {
-            setProfilePic(response.data.profilePic); // This will set the base64 image string
-            console.log('Profile picture set:', response.data.profilePic);
+            const profilepic = `data:image/png;base64,${response.data.profilePic}`;
+            console.log('Profile picture set:', profilepic);
+            setProfilePic(profilepic); // This will set the base64 image string
           } else {
             setProfilePic(defaultProfilePicture); // Fallback to default
           }
