@@ -110,7 +110,7 @@ const Chat = () => {
             setSelectedChat({
                 ...fetchedChat,
                 messages: fetchedChat.Messages,
-                receiver: fetchedChat.user1.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
+                receiver: fetchedChat.user1?.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
                 listing: fetchedChat.Item,
             });
 
@@ -134,8 +134,8 @@ const Chat = () => {
                 'http://localhost:3001/api/messages',
                 {
                     content: newMessage,
-                    receiver_id: selectedChat.receiver.userID,
-                    listing_id: selectedChat.listing.listing_id,
+                    receiver_id: selectedChat.receiver?.userID || null,
+                    listing_id: selectedChat.listing?.listing_id || null,
                 },
                 {
                     headers: { Authorization: `Bearer ${user.token}` },
@@ -247,8 +247,8 @@ const Chat = () => {
                     </span>
                 </div>
                 {chats.map((chat, index) => {
-                    const otherUser = chat.user1.userID === user.userID ? chat.user2 : chat.user1;
-                    const userStatus = onlineUsers.includes(otherUser.userID) ? 'online' : 'offline';
+                    const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+                    const userStatus = otherUser ? (onlineUsers.includes(otherUser.userID) ? 'online' : 'offline') : 'User has been deleted';
                     return (
                         <div
                             key={chat.room_id || index}
@@ -260,7 +260,7 @@ const Chat = () => {
                         >
                             <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
                             <div>
-                                <h3 className="text-lg font-semibold">{otherUser.username}</h3>
+                                <h3 className="text-lg font-semibold">{otherUser ? otherUser.username : 'User has been deleted'}</h3>
                                 <p className="text-sm">{renderLatestMessage(chat)}</p>
                                 <p className="text-xs text-gray-500">
                                     {chat.messages && chat.messages.length > 0
@@ -286,15 +286,21 @@ const Chat = () => {
                         <div className="flex items-center mb-4">
                             <img src={selectedChat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
                             <div>
-                                <h2 className="text-xl font-bold">{selectedChat.receiver?.username}</h2>
-                                <p className="text-sm text-gray-500">{onlineUsers.includes(selectedChat.receiver?.userID) ? 'Online' : 'Offline'}</p>
+                                <h2 className="text-xl font-bold">{selectedChat.receiver?.username || 'User has been deleted'}</h2>
+                                <p className="text-sm text-gray-500">{selectedChat.receiver ? (onlineUsers.includes(selectedChat.receiver.userID) ? 'Online' : 'Offline') : 'User has been deleted'}</p>
                             </div>
                             <div className="ml-auto flex items-center">
-                                <img src={`data:image/jpeg;base64,${selectedChat.listing?.image}`} alt="Item" className="w-12 h-12 rounded-full mr-4" />
-                                <div>
-                                    <h3 className="text-lg font-bold">{selectedChat.listing?.name}</h3>
-                                    <p className="text-sm text-gray-500">${selectedChat.listing?.price}</p>
-                                </div>
+                                {selectedChat.listing ? (
+                                    <>
+                                        <img src={`data:image/jpeg;base64,${selectedChat.listing?.image}`} alt="Item" className="w-12 h-12 rounded-full mr-4" />
+                                        <div>
+                                            <h3 className="text-lg font-bold">{selectedChat.listing?.name}</h3>
+                                            <p className="text-sm text-gray-500">${selectedChat.listing?.price}</p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="text-sm text-red-500">Item has been deleted</div>
+                                )}
                             </div>
                         </div>
                         <div className="flex-grow overflow-y-auto p-4 border rounded relative flex flex-col space-y-2">
