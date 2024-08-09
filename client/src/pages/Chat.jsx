@@ -5,6 +5,7 @@ import axios from 'axios';
 import { io } from 'socket.io-client';
 import useUserStore from '../components/userStore';
 import { useNavigate, useLocation } from 'react-router-dom';
+import Highlighter from 'react-highlight-words';
 
 const Chat = () => {
     const [chats, setChats] = useState([]);
@@ -13,8 +14,11 @@ const Chat = () => {
     const [editingMessageId, setEditingMessageId] = useState(null);
     const [editingText, setEditingText] = useState('');
     const [onlineUsers, setOnlineUsers] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isSearchActive, setIsSearchActive] = useState(false);
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
+    const location = useLocation(); // Use this to access URL query params
     const socketRef = useRef(null);
 
     useEffect(() => {
@@ -201,6 +205,24 @@ const Chat = () => {
         }
     };
 
+    const filteredChats = chats.filter((chat) => {
+        const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+        const matchesUsername = otherUser?.username?.toLowerCase()?.includes(searchTerm.toLowerCase());
+        const matchesListing = chat.Item?.name?.toLowerCase()?.includes(searchTerm.toLowerCase());
+        const matchesMessages = chat.messages?.some(msg => msg.content?.toLowerCase()?.includes(searchTerm.toLowerCase()));
+        return matchesUsername || matchesListing || matchesMessages;
+    });
+
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setIsSearchActive(e.target.value.length >= 3);
+    };
+
+    const handleBackToInbox = () => {
+        setIsSearchActive(false);
+        setSearchTerm('');
+    };
+
     const [contextMenu, setContextMenu] = useState({
         visible: false,
         x: 0,
@@ -221,14 +243,29 @@ const Chat = () => {
         };
     }, [contextMenu]);
 
+    useEffect(() => {
+        // Fetch chat room from URL if provided
+        const urlParams = new URLSearchParams(location.search);
+        const roomId = urlParams.get('room_id');
+
+        if (roomId && chats.length > 0) {
+            const chatToSelect = chats.find(chat => chat.room_id === parseInt(roomId));
+            if (chatToSelect) {
+                handleSelectChat(chatToSelect);
+            }
+        }
+    }, [location.search, chats]);
+
     return (
         <div className="flex h-screen bg-gray-100">
             <div className="w-1/4 bg-white p-4 overflow-y-auto">
-                <h2 className="text-2xl font-bold mb-4">Chat</h2>
+                <h2 className="text-2xl font-bold mb-4">Inbox</h2>
                 <div className="relative mb-4">
                     <input
                         type="text"
-                        placeholder="Search"
+                        placeholder="Search messages, listings, usernames"
+                        value={searchTerm}
+                        onChange={handleSearchChange}
                         className="w-full p-2 border rounded"
                     />
                     <span className="absolute top-2 right-2 text-gray-400">
@@ -246,39 +283,86 @@ const Chat = () => {
                         </svg>
                     </span>
                 </div>
-                {chats.map((chat, index) => {
-                    const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
-                    const userStatus = otherUser ? (onlineUsers.includes(otherUser.userID) ? 'online' : 'offline') : 'User has been deleted';
-                    return (
-                        <div
-                            key={chat.room_id || index}
-                            className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
-                                'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
-                                'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
-                            })}
-                            onClick={() => handleSelectChat(chat)}
-                        >
-                            <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
-                            <div>
-                                <h3 className="text-lg font-semibold">{otherUser ? otherUser.username : 'User has been deleted'}</h3>
-                                <p className="text-sm">{renderLatestMessage(chat)}</p>
-                                <p className="text-xs text-gray-500">
-                                    {chat.messages && chat.messages.length > 0
-                                        ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
-                                        : ''}
-                                </p>
-                                <p className={`text-xs ${userStatus === 'online' ? 'text-green-500' : 'text-red-500'}`}>
-                                    {userStatus}
-                                </p>
+                {isSearchActive && searchTerm ? (
+                    <div>
+                        <button onClick={handleBackToInbox} className="text-sm text-green-600 mb-2">Back to Inbox</button>
+                        {filteredChats.length > 0 ? (
+                            filteredChats.map((chat, index) => {
+                                const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+                                const highlightText = (text) => (
+                                    <Highlighter
+                                        highlightClassName="bg-yellow-300"
+                                        searchWords={[searchTerm]}
+                                        autoEscape={true}
+                                        textToHighlight={text}
+                                    />
+                                );
+                                return (
+                                    <div
+                                        key={chat.room_id || index}
+                                        className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
+                                            'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
+                                            'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
+                                        })}
+                                        onClick={() => handleSelectChat(chat)}
+                                    >
+                                        <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                                        <div>
+                                            <h3 className="text-lg font-semibold">{highlightText(otherUser ? otherUser.username : 'User has been deleted')}</h3>
+                                            <p className="text-sm text-gray-500">{highlightText(chat.Item?.name || 'Item has been deleted')}</p>
+                                            <p className="text-sm">
+                                                {highlightText(renderLatestMessage(chat))}
+                                            </p>
+                                            <p className="text-xs text-gray-500">
+                                                {chat.messages && chat.messages.length > 0
+                                                    ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
+                                                    : ''}
+                                            </p>
+                                        </div>
+                                        {chat.unread_count > 0 && (
+                                            <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
+                                                {chat.unread_count}
+                                            </span>
+                                        )}
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <p className="text-gray-500">No chats found</p>
+                        )}
+                    </div>
+                ) : (
+                    chats.map((chat, index) => {
+                        const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+                        return (
+                            <div
+                                key={chat.room_id || index}
+                                className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
+                                    'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
+                                    'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
+                                })}
+                                onClick={() => handleSelectChat(chat)}
+                            >
+                                <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                                <div>
+                                    <h3 className="text-lg font-semibold">{otherUser ? otherUser.username : 'User has been deleted'}</h3>
+                                    <p className="text-sm text-gray-500">{chat.Item?.name || 'Item has been deleted'}</p>
+                                    <p className="text-sm">{renderLatestMessage(chat)}</p>
+                                    <p className="text-xs text-gray-500">
+                                        {chat.messages && chat.messages.length > 0
+                                            ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
+                                            : ''}
+                                    </p>
+                                </div>
+                                {chat.unread_count > 0 && (
+                                    <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
+                                        {chat.unread_count}
+                                    </span>
+                                )}
                             </div>
-                            {chat.unread_count > 0 && (
-                                <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
-                                    {chat.unread_count}
-                                </span>
-                            )}
-                        </div>
-                    );
-                })}
+                        );
+                    })
+                )}
             </div>
             <div className="w-3/4 p-4 flex flex-col bg-white">
                 {selectedChat ? (

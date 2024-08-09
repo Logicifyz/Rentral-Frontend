@@ -64,7 +64,7 @@ const ItemDetails = () => {
             navigate('/login');
             return;
         }
-
+    
         try {
             const response = await axios.post(
                 'http://localhost:3001/api/messages/create-chat',
@@ -77,7 +77,7 @@ const ItemDetails = () => {
                 }
             );
             const createdChatRoom = response.data.chatRoom;
-            navigate(`/chat?listing_id=${item.listing_id}&receiver_id=${item.userID}`);
+            navigate(`/chat?room_id=${createdChatRoom.room_id}`); // Adjust to navigate with room_id
         } catch (error) {
             console.error('Error creating chat room:', error);
         }
