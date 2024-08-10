@@ -24,14 +24,18 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
           'Authorization': `Bearer ${currentUser.token}`
         }
       });
-      const reviewData = response.data;
-      setRating(reviewData.rating);
-      setReviewText(reviewData.reviewText || '');
-      setItemCondition(reviewData.itemCondition);
-      setCommunicationWithOwner(reviewData.communicationWithOwner);
-      setCurrentImage(reviewData.image ? `data:image/jpeg;base64,${reviewData.image}` : null);
+      if (response.data.success) {
+        const reviewData = response.data.data;
+        setRating(reviewData.rating);
+        setReviewText(reviewData.reviewText || '');
+        setItemCondition(reviewData.itemCondition);
+        setCommunicationWithOwner(reviewData.communicationWithOwner);
+        setCurrentImage(reviewData.image ? `data:image/jpeg;base64,${reviewData.image}` : null);
+      } else {
+        setError(response.data.message || 'Failed to fetch review data. Please try again.');
+      }
     } catch (err) {
-      setError('Failed to fetch review data. Please try again.');
+      setError(err.response?.data?.message || 'Failed to fetch review data. Please try again.');
     }
   };
 
@@ -50,17 +54,23 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
         formData.append('image', image);
       }
 
-      await axios.patch(`http://localhost:3001/reviews/${reviewID}`, formData, {
+      const response = await axios.patch(`http://localhost:3001/reviews/${reviewID}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${currentUser.token}`
         }
       });
-      setSuccessMessage('Review updated successfully!');
-      setError('');
-      onUpdateComplete();
+
+      if (response.data.success) {
+        setSuccessMessage('Review updated successfully!');
+        setError('');
+        onUpdateComplete();
+      } else {
+        setError(response.data.message || 'Failed to update review. Please try again.');
+        setSuccessMessage('');
+      }
     } catch (err) {
-      setError('Failed to update review. Please try again.');
+      setError(err.response?.data?.message || 'Failed to update review. Please try again.');
       setSuccessMessage('');
     }
   };

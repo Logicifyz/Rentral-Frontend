@@ -23,9 +23,13 @@ function ReviewList() {
           'Authorization': `Bearer ${currentUser.token}`
         }
       });
-      setReviews(response.data);
+      if (response.data.success) {
+        setReviews(response.data.data);
+      } else {
+        setError(response.data.message || 'Failed to fetch reviews. Please try again.');
+      }
     } catch (err) {
-      setError('Failed to fetch reviews. Please try again.');
+      setError(err.response?.data?.message || 'Failed to fetch reviews. Please try again.');
     }
   };
 
@@ -36,14 +40,18 @@ function ReviewList() {
 
   const handleDelete = async (reviewID) => {
     try {
-      await axios.delete(`http://localhost:3001/reviews/${reviewID}`, {
+      const response = await axios.delete(`http://localhost:3001/reviews/${reviewID}`, {
         headers: {
           'Authorization': `Bearer ${currentUser.token}`
         }
       });
-      fetchReviews();
+      if (response.data.success) {
+        fetchReviews();
+      } else {
+        setError(response.data.message || 'Failed to delete review. Please try again.');
+      }
     } catch (err) {
-      setError('Failed to delete review. Please try again.');
+      setError(err.response?.data?.message || 'Failed to delete review. Please try again.');
     }
   };
 
