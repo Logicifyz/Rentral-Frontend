@@ -5,6 +5,7 @@ import useUserStore from '../components/userStore';
 import useOtherUserStore from '../components/otheruserStore';
 import { Carousel } from 'react-responsive-carousel';
 import 'react-responsive-carousel/lib/styles/carousel.min.css'; // Import carousel styles
+import ItemCard from './ItemCard'; // Import ItemCard for rendering similar items
 
 const defaultProfilePicture = '../defaultprofilepic.jpeg';
 
@@ -12,6 +13,7 @@ const ItemDetails = () => {
     const { listing_id } = useParams();
     const [item, setItem] = useState(null);
     const [user, setUser] = useState(null);
+    const [similarItems, setSimilarItems] = useState([]); // State for similar items
     const navigate = useNavigate();
     const setOtherUser = useOtherUserStore((state) => state.setOtherUser);
     const currentUser = useUserStore((state) => state.user);
@@ -32,6 +34,9 @@ const ItemDetails = () => {
 
                 setItem(itemData);
                 fetchUser(itemData.userID);
+
+                // Fetch similar items based on community and name
+                fetchSimilarItems(itemData.community, itemData.name);
             } catch (error) {
                 console.error('Error fetching item:', error);
             }
@@ -50,6 +55,32 @@ const ItemDetails = () => {
         fetchItem();
     }, [listing_id]);
 
+    const fetchSimilarItems = async (community, itemName) => {
+        try {
+            const response = await axios.get('http://localhost:3001/items/all');
+            if (response.data && Array.isArray(response.data)) {
+                const similarItems = response.data.filter(
+                    i => i.community === community && i.name.toLowerCase().includes(itemName.toLowerCase()) && i.listing_id !== listing_id
+                );
+
+                const itemsWithBase64Images = similarItems.map(item => {
+                    if (item.images && item.images.length > 0) {
+                        const base64Images = item.images.map(image =>
+                            `data:image/jpeg;base64,${btoa(
+                                new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+                            )}`
+                        );
+                        return { ...item, images: base64Images };
+                    }
+                    return item;
+                });
+                setSimilarItems(itemsWithBase64Images);
+            }
+        } catch (error) {
+            console.error('Error fetching similar items:', error);
+        }
+    };
+
     if (!item || !user) {
         return <div>Loading...</div>;
     }
@@ -64,7 +95,7 @@ const ItemDetails = () => {
             navigate('/login');
             return;
         }
-    
+
         try {
             const response = await axios.post(
                 'http://localhost:3001/api/messages/create-chat',
@@ -81,6 +112,12 @@ const ItemDetails = () => {
         } catch (error) {
             console.error('Error creating chat room:', error);
         }
+    };
+
+    const handleExploreClick = () => {
+        navigate('/gallery', {
+            state: { searchTerm: item.name }
+        });
     };
 
     const renderCarousel = () => (
@@ -197,6 +234,39 @@ const ItemDetails = () => {
                     <p className="text-md text-gray-700">{item.description}</p>
                 </div>
             </div>
+
+            {/* More Like This In Your Community Section */}
+            {currentUser && (
+                <div className="mt-8">
+                    <h2 className="text-4xl font-bold text-center mb-4">More Like This In Your Community</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        {similarItems.length > 0 ? (
+                            similarItems.map(similarItem => (
+                                <div key={similarItem.listing_id} className="col-span-1">
+                                    <ItemCard
+                                        item={similarItem}
+                                        showActions={false}
+                                        userId={currentUser ? currentUser.userID : null}
+                                    />
+                                </div>
+                            ))
+                        ) : (
+                            <div className="flex justify-center items-center w-full col-span-full">
+                                <p className="text-l font-bold text-gray-500">No Items Like This In Your Community</p>
+                            </div>
+                        )}
+                    </div>
+                    <div className="mt-4 text-center">
+                        <p className="text-sm text-gray-500 mb-2">Explore Outside Of Your Community?</p>
+                        <button
+                            className="bg-blue-500 text-white px-4 py-2 rounded"
+                            onClick={handleExploreClick}
+                        >
+                            Go
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
