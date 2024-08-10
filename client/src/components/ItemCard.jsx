@@ -33,27 +33,15 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
         <Carousel
           showThumbs={false}
           infiniteLoop={true}
-          autoPlay={false}
+          autoPlay={true} // Enable auto-play
+          interval={3000} // Set the interval to 3 seconds (3000 milliseconds)
           showStatus={false}
-          swipeable={true}
-          emulateTouch={true}
-          renderArrowPrev={(onClickHandler, hasPrev, label) =>
-            hasPrev && (
-              <button type="button" onClick={onClickHandler} title={label} className="absolute top-1/2 left-0 z-10 text-black">
-                &lt;
-              </button>
-            )
-          }
-          renderArrowNext={(onClickHandler, hasNext, label) =>
-            hasNext && (
-              <button type="button" onClick={onClickHandler} title={label} className="absolute top-1/2 right-0 z-10 text-black">
-                &gt;
-              </button>
-            )
-          }
+          swipeable={false}
+          emulateTouch={false}
+          showArrows={false} // Hide arrows
         >
           {images.map((image, index) => (
-            <div key={index} className="relative w-full h-2/3 overflow-hidden rounded-t-lg">
+            <div key={index} className="relative w-full h-48 overflow-hidden rounded-t-lg">
               <div
                 className="absolute inset-0 bg-cover bg-center filter blur-sm"
                 style={{ backgroundImage: `url(${image})` }}
