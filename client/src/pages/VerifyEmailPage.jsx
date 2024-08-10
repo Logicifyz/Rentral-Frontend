@@ -4,7 +4,8 @@ import axios from 'axios';
 
 const VerifyEmailPage = () => {
     const { token } = useParams();
-    const [message, setMessage] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
     const navigate = useNavigate();
 
     const verifyUser = async () => {
@@ -16,14 +17,16 @@ const VerifyEmailPage = () => {
             });
 
             if (response.status === 200) {
-                setMessage('Email verified successfully!');
+                setSuccessMessage('Email verified successfully!');
+                setErrorMessage(''); // Clear any existing error messages
                 setTimeout(() => navigate('/login'), 2000); // Redirect after 2 seconds
             } else {
                 throw new Error(response.data.message);
             }
         } catch (error) {
             console.error('Error:', error.message);
-            setMessage('Failed to verify email. Invalid verification token.');
+            setSuccessMessage(''); // Clear any existing success messages
+            setErrorMessage('Failed to verify email. Invalid verification token.');
         }
     };
 
@@ -37,7 +40,8 @@ const VerifyEmailPage = () => {
                 >
                     Verify Email
                 </button>
-                {message && <div className="mt-4 text-red-500">{message}</div>}
+                {successMessage && <div className="mt-4 text-green-500">{successMessage}</div>}
+                {errorMessage && <div className="mt-4 text-red-500">{errorMessage}</div>}
             </div>
         </div>
     );

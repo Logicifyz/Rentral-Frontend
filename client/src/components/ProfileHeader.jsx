@@ -8,6 +8,7 @@ const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
   const [activeButton, setActiveButton] = useState('listings');
 
   const handleButtonClick = (view) => {
+    console.log(defaultBannerImage)
     setActiveButton(view);
     setView(view); // Prop function to update parent component's view state
   };
@@ -72,6 +73,13 @@ const ProfileHeader = ({ profilePicture, bannerImage, setView }) => {
             style={activeButton === 'settings' ? { color: '#275B3A' } : {}}
           >
             Settings
+          </button>
+          <button
+            onClick={() => handleButtonClick('likes')}
+            className={`text-sm font-medium pb-2 ${activeButton === 'likes' ? 'text-green-700 border-b-2 border-green-700' : 'text-gray-700 hover:text-gray-900'}`}
+            style={activeButton === 'likes' ? { color: '#275B3A' } : {}}
+          >
+            Likes
           </button>
         </nav>
         <hr className="border-t border-gray-300 mt-5 ml-20" />

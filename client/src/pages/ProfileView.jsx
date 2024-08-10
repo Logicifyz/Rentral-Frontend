@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import ProfileHeader from '../components/ProfileHeader';
 import ProfileViewSettings from '../components/ProfileViewSettings';
 import ProfileViewEditProfile from '../components/ProfileViewEditProfile';
@@ -6,9 +6,9 @@ import ProfileViewReviews from '../components/ProfileViewReviews';
 import ProfileViewMyListings from '../components/ProfileViewListings';
 import ProfileViewRentals from '../components/ProfileViewMyRentals';
 import ProfileViewDetailsPanel from '../components/ProfileViewDetailsPanel';
+import Likes from '../components/Likes'; // Import the Likes component
 import useUserStore from '../components/userStore';
 import axios from 'axios';
-
 
 const ProfileView = () => {
   const [view, setView] = useState('listings');
@@ -16,7 +16,6 @@ const ProfileView = () => {
   const [profilePic, setProfilePic] = useState('');
   const user = useUserStore((state) => state.user);
 
-  
   useEffect(() => {
     const fetchImages = async () => {
       try {
@@ -27,13 +26,14 @@ const ProfileView = () => {
         const { profilePicture, bannerPicture } = response.data;
         setProfilePic(profilePicture);
         setBannerPic(bannerPicture);
+        console.log(profilePic)
+        console.log('Images fetched:', response.data);
       } catch (error) {
         console.error('Error fetching images:', error);
       }
     };
     fetchImages();
   }, [user.userID]);
-
 
   const renderView = () => {
     switch (view) {
@@ -47,6 +47,8 @@ const ProfileView = () => {
         return <ProfileViewEditProfile />;
       case 'settings':
         return <ProfileViewSettings />;
+      case 'likes':
+        return <Likes />;
       default:
         return <ProfileViewMyListings />;
     }
@@ -61,7 +63,7 @@ const ProfileView = () => {
       />
       <div className="flex p-4">
         <div className="w-1/3 p-4">
-          <ProfileViewDetailsPanel/>
+          <ProfileViewDetailsPanel />
         </div>
         <div className="w-2/3 p-4">
           {renderView()}
