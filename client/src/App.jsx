@@ -1,8 +1,5 @@
 // App.jsx
 import React from "react";
-
-
-
 import "./App.css";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Register from "./pages/Register";
@@ -12,7 +9,6 @@ import ProfileView from './pages/ProfileView';
 import useUserStore from './components/userStore'; // Adjust import as per your project structure
 import PasswordResetForm from "./components/PasswordResetForm";
 import Header from "./components/Header";
-import ReportManagement from './components/ReportManagement';
 import Home from './components/Home'; // Import a default Home component
 import NotFound from "./components/NotFound";
 import Footer from "./components/Footer";
@@ -22,8 +18,8 @@ import ManageItems from './components/ManageItems';
 import ItemDetails from './components/ItemDetail';
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
-import ProtectedRoute from "./components/ProtectedRoutes.jsx";
-
+// import Rewards from "./components/Reward.jsx";
+// import RewardManagement from './components/RewardManagement';
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
 
@@ -47,6 +43,8 @@ function App() {
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} /> {/* Add password reset route */}
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        {/* <Route path="/rewards" element={<Rewards />} />
+        <Route path="/reward-management" element={<RewardManagement />} /> */}
         {/* Protected Routes */}
         {user ? (
           isStaff() ? (
