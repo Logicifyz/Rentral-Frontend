@@ -19,16 +19,12 @@ const ProfileView = () => {
   useEffect(() => {
     const fetchImages = async () => {
       try {
-        console.log('Fetching images for user:', user.userID);
         const response = await axios.get('http://localhost:3001/api/userimages', {
           params: { userID: user.userID },
         });
         const { profilePicture, bannerPicture } = response.data;
         setProfilePic(profilePicture);
-        console.log("ProfileView profilePic:", profilePic)
         setBannerPic(bannerPicture);
-        console.log(profilePic)
-        console.log('Images fetched:', response.data);
       } catch (error) {
         console.error('Error fetching images:', error);
       }

@@ -68,6 +68,7 @@ const EditProfile = () => {
 
   const fetchProfile = useCallback(async () => {
     try {
+
       const token = user.token;
       const response = await axios.get('http://localhost:3001/api/profile', {
         headers: {
@@ -100,7 +101,7 @@ const EditProfile = () => {
 
   const onSubmit = async (data) => {
     try {
-      const token = user.token;  
+     const token = user.token;  
       const updatedProfile = {
         email: data.email,
         username: data.username,

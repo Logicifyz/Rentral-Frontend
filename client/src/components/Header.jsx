@@ -33,9 +33,7 @@ export default function Header() {
               Authorization: `Bearer ${token}`
             }
           });
-  
-          console.log('API response:', response.data.profilePic);
-  
+    
           if (response.data.profilePic) {
             const profilepic = `data:image/png;base64,${response.data.profilePic}`;
             console.log('Profile picture set:', profilepic);
@@ -43,7 +41,6 @@ export default function Header() {
           } else {
             setProfilePic(defaultProfilePicture); // Fallback to default
           }
-          console.log('Profile picture state:', profilePic);
 
         } catch (error) {
           console.error('Error fetching profile picture:', error);

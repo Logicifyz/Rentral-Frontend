@@ -1,7 +1,7 @@
 // App.jsx
-import React from "react";
 import "./App.css";
-import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
+import React, { useEffect } from "react";
+import { BrowserRouter as Router, Route, Routes, Navigate, useNavigate } from "react-router-dom";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Staffonly from "./pages/Staffonly"; // Adjust filename as needed
@@ -25,6 +25,9 @@ import OthersProfileView from "./pages/OthersProfileView.jsx";
 import Chat from "./pages/Chat.jsx";
 import LearnMore from "./pages/Learnmore.jsx";
 import MockChat from "./pages/mockchat.jsx";
+
+import isTokenExpired from "./components/IsTokenExpired";
+
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
   // Function to check if the user is staff
@@ -34,6 +37,7 @@ function App() {
 
   return (
     <Router>
+      <TokenCheck>
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Layout><Home /></Layout>} />
@@ -80,6 +84,7 @@ function App() {
         {/* Catch all unmatched routes */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </TokenCheck>
     </Router>
   );
 }
@@ -119,6 +124,29 @@ function WithHeader() {
     </>
   );
 }
+
+function TokenCheck({ children }) {
+  const user = useUserStore(state => state.user); // Fetch user state from the store
+  const clearUser = useUserStore(state => state.clearUser); // Retrieve clearUser from the store
+  const navigate = useNavigate(); // Initialize navigate function
+
+  useEffect(() => {
+    const checkToken = () => {
+      if (user && isTokenExpired(user.token)) {
+        clearUser(); // Clear user from the store
+        navigate("/login"); // Redirect to login page
+      }
+    };
+
+    // Set interval to check the token every second
+    const intervalId = setInterval(checkToken, 1000);
+
+    return () => clearInterval(intervalId); // Clear interval on component unmount
+  }, [user, clearUser, navigate]);
+
+  return children; // Render the wrapped components
+}
+
 
 
 export default App;
