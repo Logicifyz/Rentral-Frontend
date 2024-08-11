@@ -4,7 +4,7 @@ import { Dialog, DialogPanel, Popover, PopoverGroup } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link, useNavigate } from "react-router-dom";
 import useUserStore from "../components/userStore";
-
+import RentralLogo from "../../public/Rentral.png"
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const user = useUserStore((state) => state.user);
@@ -42,7 +42,7 @@ export default function Header() {
               <span className="sr-only">Rentral</span>
               <img
                 className="h-8 w-auto"
-                src="./Rentral.png"
+                src={RentralLogo}
                 alt="Rentral Logo"
               />
             </Link>
