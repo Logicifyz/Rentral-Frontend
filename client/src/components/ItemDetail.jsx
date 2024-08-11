@@ -31,12 +31,13 @@ const ItemDetails = () => {
                         )}`
                     );
                 }
-
                 setItem(itemData);
                 fetchUser(itemData.userID);
 
                 // Fetch similar items based on community and name
-                fetchSimilarItems(itemData.community, itemData.name);
+                if (itemData.community) {
+                    fetchSimilarItems(itemData.community, itemData.name);
+                }
             } catch (error) {
                 console.error('Error fetching item:', error);
             }
@@ -225,6 +226,7 @@ const ItemDetails = () => {
                     <h2 className="text-xl font-bold mb-2">Details</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <p className="text-md text-gray-700"><strong>Condition:</strong> {item.condition}</p>
+                        <p className="text-md text-gray-700"><strong>Community:</strong> {item.community || "Not specified"}</p>
                         <p className="text-md text-gray-700"><strong>Category:</strong> {item.category}</p>
                         <p className="text-md text-gray-700"><strong>Listed:</strong> {new Date(item.listed_date).toLocaleDateString()}</p>
                     </div>
