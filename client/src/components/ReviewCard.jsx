@@ -5,30 +5,36 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
   const {
     reviewID,
     orderID,
-    reviewerID,
-    revieweeID,
     rating,
     reviewText,
     itemCondition,
     communicationWithOwner,
     reviewDate,
-    image
+    image,
+    reviewerUsername,
+    revieweeUsername,
+    itemName
   } = review;
 
   const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return 'Invalid Date';
+    }
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
+    return date.toLocaleDateString(undefined, options);
   };
 
-  const isOwner = currentUserID === reviewerID;
+  const isOwner = currentUserID === review.order.renterId;
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-4">
       <div className="flex justify-between items-start mb-4">
         <div>
           <h3 className="text-lg font-semibold">Order #{orderID}</h3>
-          <p className="text-sm text-gray-500">Reviewer ID: {reviewerID}</p>
-          <p className="text-sm text-gray-500">Reviewee ID: {revieweeID}</p>
+          <p className="text-sm text-gray-500">Item: {itemName}</p>
+          <p className="text-sm text-gray-500">Reviewer: {reviewerUsername}</p>
+          <p className="text-sm text-gray-500">Reviewee: {revieweeUsername}</p>
           <p className="text-sm text-gray-500">{formatDate(reviewDate)}</p>
         </div>
         <div className="flex items-center">

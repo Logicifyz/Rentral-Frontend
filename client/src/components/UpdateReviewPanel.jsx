@@ -30,7 +30,7 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
         setReviewText(reviewData.reviewText || '');
         setItemCondition(reviewData.itemCondition);
         setCommunicationWithOwner(reviewData.communicationWithOwner);
-        setCurrentImage(reviewData.image ? `data:image/jpeg;base64,${reviewData.image}` : null);
+        setCurrentImage(reviewData.image);
       } else {
         setError(response.data.message || 'Failed to fetch review data. Please try again.');
       }
