@@ -11,7 +11,7 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
     reviewText,
     itemCondition,
     communicationWithOwner,
-    review_date,
+    reviewDate,
     image
   } = review;
 
@@ -29,7 +29,7 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
           <h3 className="text-lg font-semibold">Order #{orderID}</h3>
           <p className="text-sm text-gray-500">Reviewer ID: {reviewerID}</p>
           <p className="text-sm text-gray-500">Reviewee ID: {revieweeID}</p>
-          <p className="text-sm text-gray-500">{formatDate(review_date)}</p>
+          <p className="text-sm text-gray-500">{formatDate(reviewDate)}</p>
         </div>
         <div className="flex items-center">
           <span className="text-xl font-bold mr-1">{rating}</span>
@@ -38,7 +38,7 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
       </div>
       {image && (
         <img
-          src={`data:image/jpeg;base64,${image}`}
+          src={image}
           alt="Review"
           className="w-full h-48 object-cover rounded-md mb-4"
         />
