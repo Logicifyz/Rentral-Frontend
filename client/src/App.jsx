@@ -28,7 +28,7 @@ import MockChat from "./pages/mockchat.jsx";
 import SessionExpired from "./components/SessionExpired"; // Import the new component
 import { jwtDecode } from "jwt-decode";
 import useSessionStore from "./components/sessionStore";
-
+import ContactForm from "./pages/Contactus.jsx";
 function App() {
   const user = useUserStore(state => state.user);
   const isStaff = () => {
@@ -55,6 +55,7 @@ function App() {
           <Route path="/mockchat" element={<Layout><MockChat /></Layout>} />
           <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
           <Route path="/session-expiring" element={<Layout><SessionExpired /></Layout>} /> {/* Add this line */}
+          <Route path="/contactus" element={<Layout><ContactForm /></Layout>} />
 
           {/* Protected Routes */}
           {user ? (

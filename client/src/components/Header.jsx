@@ -105,6 +105,9 @@ export default function Header() {
             <Link to="/chat" className="text-sm font-semibold leading-6 text-gray-900">
               Chat
             </Link>
+            <Link to="/contactus" className="text-sm font-semibold leading-6 text-gray-900">
+              Contact Us
+            </Link>
             {user && (
               <button
                 onClick={handleListClick}
@@ -200,6 +203,12 @@ export default function Header() {
                     className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                   >
                     Chat
+                  </Link>
+                  <Link
+                    to="/contactus"
+                    className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                  >
+                    Contact Us
                   </Link>
                   {user && (
                     <button

@@ -9,7 +9,7 @@ const ManageItems = () => {
   const [category, setCategory] = useState('');
   const [condition, setCondition] = useState('');
   const [images, setImages] = useState([]);
-  const [community, setCommunity] = useState(''); // State to hold community
+  const [community, setCommunity] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
@@ -33,7 +33,7 @@ const ManageItems = () => {
         });
 
         const profileData = response.data.user;
-        setCommunity(profileData.community); // Set community state from profile
+        setCommunity(profileData.community);
       } catch (error) {
         console.error('Error fetching profile:', error);
         setErrorMessage('Failed to fetch profile');
@@ -56,13 +56,13 @@ const ManageItems = () => {
     formData.append('description', description);
     formData.append('price', price);
     formData.append('category', category);
-    formData.append('community', community); // Use community from profile
+    formData.append('community', community);
     formData.append('condition', condition);
     images.forEach((image, index) => {
       formData.append(`images`, image);
     });
 
-    console.log('Community being used:', community); // Log the community to console
+    console.log('Community being used:', community);
 
     setLoading(true);
     try {
@@ -94,7 +94,15 @@ const ManageItems = () => {
   };
 
   const handleFileChange = (e) => {
-    setImages(Array.from(e.target.files));
+    const selectedFiles = Array.from(e.target.files);
+
+    if (selectedFiles.length + images.length > 5) {
+      setErrorMessage('Please upload only up to 5 images.');
+      setShowErrorModal(true);
+      return;
+    }
+
+    setImages((prevImages) => [...prevImages, ...selectedFiles]);
   };
 
   const closeErrorModal = () => {
@@ -250,7 +258,6 @@ const ManageItems = () => {
       )}
     </div>
   );
-
 };
 
 export default ManageItems;
