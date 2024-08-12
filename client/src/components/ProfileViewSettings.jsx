@@ -79,7 +79,7 @@ const ChangePasswordPanel = () => {
     const handleDeleteAccount = async () => {
         try {
             const token = user.token;
-            await axios.delete('http://localhost:3001/api/deleteaccount', {
+            await axios.delete('http://localhost:3001/api/users/:userID', {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
