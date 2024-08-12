@@ -173,7 +173,7 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
 
       <button
         onClick={handleSubmit}
-        className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600"
+        className="bg-green-800 text-white py-2 px-4 rounded-lg hover:bg-blue-900"
       >
         Update Review
       </button>

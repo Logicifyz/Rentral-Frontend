@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, Edit2, Trash2, User } from 'lucide-react';
+import { Star, User } from 'lucide-react';
 
 function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
   const {
@@ -73,16 +73,14 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
         <div className="flex justify-end space-x-2">
           <button
             onClick={() => onUpdate(reviewID)}
-            className="flex items-center text-blue-500 hover:text-blue-700"
+            className="bg-green-800 text-white px-4 py-2 rounded-md hover:bg-green-900 transition-colors duration-200"
           >
-            <Edit2 className="w-4 h-4 mr-1" />
             Edit
           </button>
           <button
             onClick={() => onDelete(reviewID)}
-            className="flex items-center text-red-500 hover:text-red-700"
+            className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200"
           >
-            <Trash2 className="w-4 h-4 mr-1" />
             Delete
           </button>
         </div>
