@@ -51,15 +51,23 @@ const Reward = () => {
         }
       }
     };
+    const calculateTier = (pointsEarned) => {
+      if (pointsEarned >= 5000) return "diamond";
+      if (pointsEarned >= 2500) return "gold";
+      if (pointsEarned >= 1000) return "silver";
+      return "bronze";
+    };
 
     const fetchUserPointsAndTier = async (userID) => {
       try {
         const userResponse = await axios.get(
           `http://localhost:3001/reward/user/${userID}`
         );
-        setPoints(userResponse.data.points);
-        setPointsEarned(userResponse.data.pointsEarned); // Add this line
-        setUserTier(userResponse.data.tier);
+        const userPoints = userResponse.data.points;
+        const userPointsEarned = userResponse.data.pointsEarned; // Added this line
+        setPoints(userPoints);
+        setPointsEarned(userPointsEarned); // Added this line
+        setUserTier(calculateTier(userPointsEarned));
       } catch (error) {
         console.error("Error fetching user points and tier:", error.message);
         setError(
@@ -111,6 +119,8 @@ const Reward = () => {
         JSON.stringify(updatedRedemptions)
       );
 
+      const newTier = calculateTier(updatedPoints); // Added this line
+      setUserTier(newTier); // Added this line
       setShowModal(false);
       setFeedback("Reward redeemed successfully!");
       setTimeout(() => setFeedback(""), 3000);
@@ -220,13 +230,13 @@ const Reward = () => {
                     <>
                       <div className="w-full bg-gray-300 rounded-full h-4 mb-2">
                         <div
-                          className="bg-green-600 h-full rounded-full"
+                          className="bg-green-600 h-4 rounded-full"
                           style={{ width: `${progressPercent}%` }}
-                        ></div>
+                        />
                       </div>
-                      <span className="text-sm text-gray-700">
-                        {pointsToNextTier} points to reach {nextTier}
-                      </span>
+                      <p className="text-sm text-gray-600">
+                        {pointsToNextTier} points to {nextTier}
+                      </p>
                     </>
                   )}
                 </div>
@@ -294,10 +304,18 @@ const Reward = () => {
                 <table className="w-full border-collapse">
                   <thead>
                     <tr>
-                      <th className="px-4 py-2 border-b text-left">Redemption ID</th>
-                      <th className="px-4 py-2 border-b text-left">Reward Name</th>
-                      <th className="px-4 py-2 border-b text-left">Points Used</th>
-                      <th className="px-4 py-2 border-b text-left">Redeemed At</th>
+                      <th className="px-4 py-2 border-b text-left">
+                        Redemption ID
+                      </th>
+                      <th className="px-4 py-2 border-b text-left">
+                        Reward Name
+                      </th>
+                      <th className="px-4 py-2 border-b text-left">
+                        Points Used
+                      </th>
+                      <th className="px-4 py-2 border-b text-left">
+                        Redeemed At
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
