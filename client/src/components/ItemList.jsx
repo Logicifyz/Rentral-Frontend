@@ -322,7 +322,7 @@ const ItemList = () => {
         ) : (
           <p className="col-span-full">No items found.</p>
         )}
-      </div>
+      </div>  
     </div>
   );
 };
