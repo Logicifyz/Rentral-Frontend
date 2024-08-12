@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import useUserStore from '../components/userStore';
 import Modal from 'react-modal';
+import { useNavigate } from 'react-router-dom';
 
 Modal.setAppElement('#root');
 
@@ -17,6 +18,7 @@ const ProfileViewDetailsPanel = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const user = useUserStore((state) => state.user);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -68,13 +70,46 @@ const ProfileViewDetailsPanel = () => {
       );
     }
   };
+
   const handleRemove = async (userID) => {
     try {
       const token = user?.token;
       if (!token) {
         throw new Error('No token found');
       }
-  
+
+      await axios.delete('http://localhost:3001/api/unfollow', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        data: {
+          followerID: userID,
+          followedID: user.userID,
+        },
+      });
+
+      // Refresh the data
+      const updatedFollowersResponse = await axios.get(`http://localhost:3001/api/${user.userID}/followers`);
+      setFollowers(updatedFollowersResponse.data);
+      setFilteredFollowers(updatedFollowersResponse.data);
+
+      const updatedFollowingResponse = await axios.get(`http://localhost:3001/api/${user.userID}/following`);
+      setFollowing(updatedFollowingResponse.data);
+      setFilteredFollowing(updatedFollowingResponse.data);
+
+    } catch (error) {
+      console.error('Error handling remove:', error);
+      setError(error.response?.data?.message || 'Failed to handle remove');
+    }
+  };
+
+  const handleUnfollow = async (userID) => {
+    try {
+      const token = user?.token;
+      if (!token) {
+        throw new Error('No token found');
+      }
+
       await axios.delete('http://localhost:3001/api/unfollow', {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -84,22 +119,26 @@ const ProfileViewDetailsPanel = () => {
           followedID: userID,
         },
       });
-  
+
       // Refresh the data
       const updatedFollowersResponse = await axios.get(`http://localhost:3001/api/${user.userID}/followers`);
       setFollowers(updatedFollowersResponse.data);
       setFilteredFollowers(updatedFollowersResponse.data);
-  
+
       const updatedFollowingResponse = await axios.get(`http://localhost:3001/api/${user.userID}/following`);
       setFollowing(updatedFollowingResponse.data);
       setFilteredFollowing(updatedFollowingResponse.data);
-  
+
     } catch (error) {
-      console.error('Error handling remove:', error);
-      setError(error.response?.data?.message || 'Failed to handle remove');
+      console.error('Error handling unfollow:', error);
+      setError(error.response?.data?.message || 'Failed to handle unfollow');
     }
   };
-  
+
+  const handleNavigate = (userID) => {
+    console.log('Navigating to:', userID);
+    navigate(`/profile/${userID}`);
+  };
 
   if (loading) {
     return <div>Loading...</div>;
@@ -159,7 +198,12 @@ const ProfileViewDetailsPanel = () => {
           <ul>
             {filteredFollowers.map(follower => (
               <li key={follower.userID} className="flex justify-between items-center">
-                {follower.username}
+                <button
+                  className="text-blue-500 hover:underline"
+                  onClick={() => handleNavigate(follower.userID)}
+                >
+                  {follower.username}
+                </button>
                 <button
                   className="text-red-500 hover:text-red-700"
                   onClick={() => handleRemove(follower.userID)}
@@ -198,10 +242,15 @@ const ProfileViewDetailsPanel = () => {
           <ul>
             {filteredFollowing.map(follow => (
               <li key={follow.userID} className="flex justify-between items-center">
-                {follow.username}
+                <button
+                  className="text-blue-500 hover:underline"
+                  onClick={() => handleNavigate(follow.userID)}
+                >
+                  {follow.username}
+                </button>
                 <button
                   className="text-blue-500 hover:text-blue-700"
-                  onClick={() => handleRemove(follow.userID)}
+                  onClick={() => handleUnfollow(follow.userID)}
                 >
                   Unfollow
                 </button>

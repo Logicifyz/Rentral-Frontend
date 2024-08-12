@@ -3,7 +3,6 @@ import {jwtDecode} from 'jwt-decode';
 const isTokenExpired = (token) => {
     try {
         const decodedToken = jwtDecode(token);
-        console.log("decodedToken:", decodedToken);
         const currentTime = Date.now() / 1000; // Convert milliseconds to seconds
         return decodedToken.exp < currentTime;
     } catch (error) {

@@ -36,7 +36,6 @@ export default function Header() {
     
           if (response.data.profilePic) {
             const profilepic = `data:image/png;base64,${response.data.profilePic}`;
-            console.log('Profile picture set:', profilepic);
             setProfilePic(profilepic); // This will set the base64 image string
           } else {
             setProfilePic(defaultProfilePicture); // Fallback to default
