@@ -22,6 +22,7 @@ const Chat = () => {
     const [profilePictures, setProfilePictures] = useState({});
     const [showReviewPanel, setShowReviewPanel] = useState(false);
     const [reviewOrderId, setReviewOrderId] = useState(null);
+    const [itemImages, setItemImages] = useState({}); // Define state for item images
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
     const location = useLocation();
@@ -187,37 +188,67 @@ const Chat = () => {
         }
     };
 
+    const fetchItemImage = async (listing_id) => {
+        try {
+            if (itemImages[listing_id]) {
+                return itemImages[listing_id];
+            }
+    
+            const response = await axios.get(`http://localhost:3001/items/${listing_id}`);
+            const itemData = response.data;
+    
+            if (itemData.images && itemData.images.length > 0) {
+                const byteArray = new Uint8Array(itemData.images[0].image.data);
+                const blob = new Blob([byteArray], { type: 'image/jpeg' });
+    
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64String = reader.result;
+                    setItemImages((prev) => ({ ...prev, [listing_id]: base64String }));
+                };
+                reader.readAsDataURL(blob);
+            }
+    
+        } catch (error) {
+            console.error('Error fetching item image:', error);
+            return null;
+        }
+    };
+    
     const fetchChats = async () => {
         if (!user.token) {
             console.error('No user token found');
             return;
         }
-
+    
         try {
             const response = await axios.get('http://localhost:3001/api/messages', {
                 headers: { Authorization: `Bearer ${user.token}` },
             });
-
+    
             const chatsWithPictures = await Promise.all(
                 response.data.map(async (chat) => {
                     const otherUserID = chat.user1.userID === user.userID ? chat.user2.userID : chat.user1.userID;
                     const profilePic = await fetchProfilePicture(otherUserID);
+                    const itemImage = await fetchItemImage(chat.listing_id); // Fetch item image
+    
                     return {
                         ...chat,
                         profilePic,
+                        itemImage, // Include item image
                     };
                 })
             );
-
+    
             setChats(chatsWithPictures);
         } catch (error) {
             console.error('Error fetching chats:', error);
         }
     };
-
+    
     const handleSelectChat = async (chat) => {
         setSelectedChat(null);
-
+    
         try {
             const response = await axios.get(
                 `http://localhost:3001/api/messages/conversation/${chat.room_id}`,
@@ -225,14 +256,15 @@ const Chat = () => {
                     headers: { Authorization: `Bearer ${user.token}` },
                 }
             );
-
+    
             const fetchedChat = response.data;
-
-            console.log('Fetched Chat:', fetchedChat);
-
+    
             const receiverID = fetchedChat.user1?.userID === user.userID ? fetchedChat.user2?.userID : fetchedChat.user1?.userID;
             const profilePic = await fetchProfilePicture(receiverID);
-
+    
+            // Ensure image is fetched when selecting a chat
+            const itemImage = await fetchItemImage(fetchedChat.Item?.listing_id);
+    
             setSelectedChat({
                 ...fetchedChat,
                 messages: fetchedChat.Messages,
@@ -240,17 +272,18 @@ const Chat = () => {
                 listing: fetchedChat.Item,
                 Orders: fetchedChat.Orders,
                 profilePic,
+                itemImage, // Ensure image is included for selected chat
             });
-
+    
             if (socketRef.current) {
                 socketRef.current.emit('join_room', chat.room_id);
             }
-
+    
         } catch (error) {
             console.error('Error fetching messages:', error);
         }
     };
-
+    
     const sendMessage = async () => {
         if (!selectedChat || !newMessage.trim()) return;
         const roomId = selectedChat.room_id;
@@ -837,7 +870,11 @@ const Chat = () => {
                             <div className="ml-auto flex items-center">
                                 {selectedChat.listing ? (
                                     <>
-                                        <img src={`data:image/jpeg;base64,${selectedChat.listing?.image}`} alt="Item" className="w-12 h-12 rounded-full mr-4" />
+                                        <img
+                                            src={selectedChat.itemImage}
+                                            alt="Item"
+                                            className="w-16 h-16 rounded-lg object-cover mr-4"
+                                        />
                                         <div>
                                             <h3 className="text-lg font-bold">{selectedChat.listing?.name}</h3>
                                             <p className="text-sm text-gray-500">${selectedChat.listing?.price}</p>
