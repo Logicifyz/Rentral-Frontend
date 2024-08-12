@@ -3,15 +3,14 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 const Orders = () => {
-  // State variables
   const [listingId, setListingId] = useState('');
   const [renterId, setRenterId] = useState('');
   const [renteeId, setRenteeId] = useState('');
   const [dateOfOrder, setDateOfOrder] = useState('');
   const [status, setStatus] = useState('active');
+  const [offerStatus, setOfferStatus] = useState('pending'); // New state for offer status
   const [error, setError] = useState('');
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -21,16 +20,16 @@ const Orders = () => {
         renteeId,
         dateOfOrder,
         status,
+        offerStatus, // Include offer status in the request
       });
-      // Handle success (e.g., reset form, show success message)
       setListingId('');
       setRenterId('');
       setRenteeId('');
       setDateOfOrder('');
       setStatus('active');
+      setOfferStatus('pending'); // Reset offer status
       setError('');
     } catch (err) {
-      // Convert error object to string for display
       const errorMessage = err.response?.data?.error || 'An error occurred';
       setError(errorMessage);
     }
@@ -94,7 +93,7 @@ const Orders = () => {
         </div>
         <div className="mb-4">
           <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="status">
-            Status
+            Rental Status
           </label>
           <select
             id="status"
@@ -105,6 +104,21 @@ const Orders = () => {
             <option value="active">Active</option>
             <option value="completed">Completed</option>
             <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="offerStatus">
+            Offer Status
+          </label>
+          <select
+            id="offerStatus"
+            value={offerStatus}
+            onChange={(e) => setOfferStatus(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="declined">Declined</option>
           </select>
         </div>
         <button
