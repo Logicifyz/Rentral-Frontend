@@ -13,6 +13,7 @@ function ReviewList() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
+  const [filterDropdownVisible, setFilterDropdownVisible] = useState(false);
   const currentUser = useUserStore(state => state.user);
 
   useEffect(() => {
@@ -84,6 +85,11 @@ function ReviewList() {
 
   const handleFilterChange = (newFilter) => {
     setFilter(newFilter);
+    setFilterDropdownVisible(false); // Close the dropdown after selecting a filter
+  };
+
+  const toggleFilterDropdown = () => {
+    setFilterDropdownVisible(prevState => !prevState);
   };
 
   const renderContent = () => {
@@ -150,32 +156,34 @@ function ReviewList() {
           </button>
           <div className="relative">
             <button
-              onClick={() => {}}
+              onClick={toggleFilterDropdown}
               className="bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors duration-200 flex items-center focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-opacity-50"
             >
               <Filter className="w-5 h-5 mr-2" />
               Filter: {filter}
             </button>
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md overflow-hidden shadow-xl z-10">
-              <button
-                onClick={() => handleFilterChange('all')}
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-              >
-                All Reviews
-              </button>
-              <button
-                onClick={() => handleFilterChange('fromRenter')}
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-              >
-                From Renter
-              </button>
-              <button
-                onClick={() => handleFilterChange('fromRentee')}
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-              >
-                From Rentee
-              </button>
-            </div>
+            {filterDropdownVisible && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-md overflow-hidden shadow-xl z-10">
+                <button
+                  onClick={() => handleFilterChange('all')}
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
+                >
+                  All Reviews
+                </button>
+                <button
+                  onClick={() => handleFilterChange('fromRenter')}
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
+                >
+                  From Renter
+                </button>
+                <button
+                  onClick={() => handleFilterChange('fromRentee')}
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
+                >
+                  From Rentee
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
