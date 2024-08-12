@@ -26,9 +26,8 @@ import Chat from "./pages/Chat.jsx";
 import LearnMore from "./pages/Learnmore.jsx";
 import MockChat from "./pages/mockchat.jsx";
 import SessionExpired from "./components/SessionExpired"; // Import the new component
-import isTokenExpired from "./components/IsTokenExpired";
 import { jwtDecode } from "jwt-decode";
-import { set } from "date-fns";
+import useSessionStore from "./components/sessionStore";
 
 function App() {
   const user = useUserStore(state => state.user);
@@ -115,31 +114,34 @@ function TokenCheck({ children }) {
   const user = useUserStore(state => state.user);
   const clearUser = useUserStore(state => state.clearUser);
   const navigate = useNavigate();
-  const [sessionExpiring, setSessionExpiring] = useState(false);
+  const sessionExpiring = useSessionStore(state => state.sessionExpiring);
+  const setSessionExpiring = useSessionStore(state => state.setSessionExpiring);
+
   useEffect(() => {
-    const checkToken = () => {
-      if (user) {
-        const decodedToken = jwtDecode(user.token);
-        const expirationTime = new Date(decodedToken.exp * 1000);
-        const currentTime = new Date();
-        const timeLeft = expirationTime - currentTime;
-        if (timeLeft <= 15000 && !sessionExpiring) { // 5000ms = 5 seconds
-          setSessionExpiring(true);
-          navigate('/session-expiring'); // Redirect to session expiring warning page
-        } else if (timeLeft <= 0) {
-          setSessionExpiring(false);
-          clearUser();
-          localStorage.removeItem("user");
-          navigate("/login"); // Redirect to session expired page
-        }
-      }
-    };
+      const checkToken = () => {
+          if (user) {
+              const decodedToken = jwtDecode(user.token);
+              const expirationTime = new Date(decodedToken.exp * 1000);
+              const currentTime = new Date();
+              const timeLeft = expirationTime - currentTime;
 
-    const intervalId = setInterval(checkToken, 1000); // Check every second
+              if (timeLeft <= 15000 && !sessionExpiring) { // 15 seconds before expiry
+                  setSessionExpiring(true);
+                  navigate('/session-expiring');
+              } else if (timeLeft <= 0) {
+                  clearUser();
+                  localStorage.removeItem("user");
+                  navigate("/login");
+              }
+          }
+      };
 
-    return () => clearInterval(intervalId);
-  }, [user, clearUser, navigate, sessionExpiring]);
+      const intervalId = setInterval(checkToken, 1000); // Check every second
+
+      return () => clearInterval(intervalId);
+  }, [user, clearUser, navigate, sessionExpiring, setSessionExpiring]);
 
   return children;
 }
+
 export default App;

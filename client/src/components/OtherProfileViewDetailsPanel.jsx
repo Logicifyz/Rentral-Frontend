@@ -3,6 +3,7 @@ import axios from 'axios';
 import useOtherUserStore from './otheruserStore';
 import useUserStore from './userStore';
 import Modal from 'react-modal';
+import { useNavigate } from 'react-router-dom';
 
 Modal.setAppElement('#root');
 
@@ -13,13 +14,12 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
   const [isFollowing, setIsFollowing] = useState(false);
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
-  const [filteredFollowers, setFilteredFollowers] = useState([]);
-  const [filteredFollowing, setFilteredFollowing] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isFollowersModalOpen, setIsFollowersModalOpen] = useState(false);
   const [isFollowingModalOpen, setIsFollowingModalOpen] = useState(false);
   const otherUser = useOtherUserStore((state) => state.otherUser);
   const currentUser = useUserStore((state) => state.user);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchUserDetails = async () => {
@@ -37,11 +37,9 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
         // Fetch followers and following for this user
         const followersResponse = await axios.get(`http://localhost:3001/api/${userID}/followers`);
         setFollowers(followersResponse.data);
-        setFilteredFollowers(followersResponse.data);
 
         const followingResponse = await axios.get(`http://localhost:3001/api/${userID}/following`);
         setFollowing(followingResponse.data);
-        setFilteredFollowing(followingResponse.data);
 
       } catch (error) {
         setError('Error fetching user details');
@@ -76,19 +74,12 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
-    if (isFollowersModalOpen) {
-      setFilteredFollowers(
-        followers.filter(follower =>
-          follower.username.toLowerCase().includes(e.target.value.toLowerCase())
-        )
-      );
-    } else if (isFollowingModalOpen) {
-      setFilteredFollowing(
-        following.filter(follow =>
-          follow.username.toLowerCase().includes(e.target.value.toLowerCase())
-        )
-      );
-    }
+  };
+
+  const handleNavigate = (userID) => {
+    setIsFollowersModalOpen(false);
+    setIsFollowingModalOpen(false);
+    navigate(`/profile/${userID}`);
   };
 
   if (loading) return <div>Loading...</div>;
@@ -97,6 +88,7 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
 
   const formattedDate = new Date(profile.createdAt).toLocaleDateString();
   const isValidDate = !isNaN(new Date(profile.createdAt).getTime());
+  const isCurrentUserProfile = profile.userID === currentUser.userID;
 
   return (
     <div className="flex p-4 bg-white rounded-lg h-96 shadow">
@@ -108,12 +100,14 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
         <p className="text-gray-600">{profile.community}</p>
         <p className="text-gray-600">Joined {isValidDate ? formattedDate : 'Invalid Date'}</p>
         <p className="text-black-600 mt-2 w-96">{profile.bio ? profile.bio : 'No bio yet'}</p>
-        <button
-          onClick={handleFollowUnfollow}
-          className={`mt-4 px-4 py-2 rounded ${isFollowing ? 'bg-red-500' : 'bg-blue-500'} text-white`}
-        >
-          {isFollowing ? 'Unfollow' : 'Follow'}
-        </button>
+        {!isCurrentUserProfile && (
+          <button
+            onClick={handleFollowUnfollow}
+            className={`mt-4 px-4 py-2 rounded ${isFollowing ? 'bg-red-500' : 'bg-blue-500'} text-white`}
+          >
+            {isFollowing ? 'Unfollow' : 'Follow'}
+          </button>
+        )}
         <div className="mt-4">
           <p className="text-gray-600 cursor-pointer" onClick={() => setIsFollowersModalOpen(true)}>
             Followers: {followers.length}
@@ -148,11 +142,18 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
             className="w-full mb-4 p-2 border border-gray-300 rounded"
           />
           <ul>
-            {filteredFollowers.map(follower => (
-              <li key={follower.userID} className="flex justify-between items-center">
-                {follower.username}
-              </li>
-            ))}
+            {followers
+              .filter(follower => follower.username.toLowerCase().includes(searchTerm.toLowerCase()))
+              .map(follower => (
+                <li key={follower.userID} className="flex justify-between items-center">
+                  <button
+                    className="text-blue-500 hover:underline"
+                    onClick={() => handleNavigate(follower.userID)}
+                  >
+                    {follower.username}
+                  </button>
+                </li>
+              ))}
           </ul>
         </div>
       </Modal>
@@ -181,11 +182,18 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
             className="w-full mb-4 p-2 border border-gray-300 rounded"
           />
           <ul>
-            {filteredFollowing.map(follow => (
-              <li key={follow.userID} className="flex justify-between items-center">
-                {follow.username}
-              </li>
-            ))}
+            {following
+              .filter(follow => follow.username.toLowerCase().includes(searchTerm.toLowerCase()))
+              .map(follow => (
+                <li key={follow.userID} className="flex justify-between items-center">
+                  <button
+                    className="text-blue-500 hover:underline"
+                    onClick={() => handleNavigate(follow.userID)}
+                  >
+                    {follow.username}
+                  </button>
+                </li>
+              ))}
           </ul>
         </div>
       </Modal>

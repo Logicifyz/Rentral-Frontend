@@ -3,6 +3,7 @@ import axios from 'axios';
 import useUserStore from '../components/userStore';
 import Modal from 'react-modal';
 import { useNavigate } from 'react-router-dom';
+import { set } from 'date-fns';
 
 Modal.setAppElement('#root');
 
@@ -137,6 +138,8 @@ const ProfileViewDetailsPanel = () => {
 
   const handleNavigate = (userID) => {
     console.log('Navigating to:', userID);
+    setIsFollowersModalOpen(false);
+    setIsFollowingModalOpen(false);
     navigate(`/profile/${userID}`);
   };
 
