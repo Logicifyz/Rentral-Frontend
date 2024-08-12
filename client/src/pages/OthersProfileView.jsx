@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import OtherProfileHeader from '../components/OtherProfileHeader';
 import OtherProfileViewReviews from '../components/OtherProfileViewReviews';
 import OtherProfileViewListings from '../components/OtherProfileViewListings';
@@ -7,6 +8,7 @@ import useOtherUserStore from '../components/otheruserStore';
 import axios from 'axios';
 
 const OthersProfileView = () => {
+  const { userID } = useParams(); // Get userID from URL parameters
   const { otherUser, setOtherUser } = useOtherUserStore((state) => ({
     otherUser: state.otherUser,
     setOtherUser: state.setOtherUser
@@ -16,28 +18,28 @@ const OthersProfileView = () => {
   const [profilePic, setProfilePic] = useState('');
 
   useEffect(() => {
-    const fetchUserProfile = async () => {
-      if (!otherUser || !otherUser.userID) return; // Exit if no other user data
-  
+    const fetchUserProfileImages = async () => {
+      if (!userID) return; // Exit if no userID
+
       try {
-        console.log('Fetching images for user:', otherUser.userID);
+        // Fetch user images by userID
+        setOtherUser({ userID });``
         const response = await axios.get('http://localhost:3001/api/userimages', {
-          params: { userID: otherUser.userID },
+          params: { userID },
         });
         const { profilePicture, bannerPicture } = response.data;
-        
-        console.log('Fetched banner picture URL:', bannerPicture);
-        console.log('Fetched profile picture URL:', profilePicture);
-  
+
+        // Update state with fetched images
         setProfilePic(profilePicture);
         setBannerPic(bannerPicture);
-  
+
       } catch (error) {
-        console.error('Error fetching user profile:', error);
+        console.error('Error fetching user images:', error);
       }
     };
-    fetchUserProfile();
-  }, [otherUser, setOtherUser]);
+
+    fetchUserProfileImages();
+  }, [userID]);
 
   const renderView = () => {
     switch (view) {

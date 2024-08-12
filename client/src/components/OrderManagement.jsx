@@ -43,20 +43,21 @@ const OrderManagement = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await axios.get('http://localhost:3001/orders');
-        const data = response.data;
-        if (Array.isArray(data)) {
-          setOrders(data);
-          setFilteredOrders(data);
-        } else {
-          console.error('Unexpected response format:', data);
-          setOrders([]); // Fallback to empty array if the format is unexpected
-        }
+          const response = await axios.get('http://localhost:3001/orders');
+          const data = response.data;
+          if (Array.isArray(data)) {
+              setOrders(data);
+              setFilteredOrders(data);
+          } else {
+              console.error('Unexpected response format:', data);
+              setOrders([]); // Fallback to empty array if the format is unexpected
+          }
       } catch (error) {
-        console.error('Error fetching orders:', error);
-        setOrders([]); // Optionally set an empty array on error
+          console.error('Error fetching orders:', error);
+          setOrders([]); // Optionally set an empty array on error
       }
-    };
+  };
+  
 
     fetchOrders();
   }, []);
@@ -102,54 +103,61 @@ const OrderManagement = () => {
     try {
       await axios.delete(`http://localhost:3001/orders/${id}`);
       setOrders(orders.filter((order) => order.orderid !== id));
+      setShowModal(false);
     } catch (error) {
       console.error('Error deleting order:', error);
     }
   };
 
-  const confirmDelete = () => {
-    if (orderToDelete) {
-      handleDelete(orderToDelete);
-      setOrderToDelete(null);
-    }
-    setShowModal(false);
+  const handleConfirmDelete = (id) => {
+    setOrderToDelete(id);
+    setShowModal(true);
   };
 
-  const toggleDetails = (orderId) => {
-    setOrders(
-      orders.map((order) =>
-        order.orderid === orderId ? { ...order, expanded: !order.expanded } : order
-      )
-    );
+  const handleModalClose = () => {
+    setShowModal(false);
+    setOrderToDelete(null);
+  };
+
+  const handleModalConfirm = () => {
+    if (orderToDelete) {
+      handleDelete(orderToDelete);
+    }
+  };
+
+  const toggleDetails = (id) => {
+    setSelectedOrder(selectedOrder === id ? null : id);
   };
 
   return (
-    <div className="max-w-6xl mx-auto mt-10 p-6 bg-white shadow-md rounded-lg">
-      <h2 className="text-2xl font-bold mb-4">Order Management</h2>
-      <div className="mb-4 flex justify-between items-center">
+    <div className="p-4">
+      <h1 className="text-2xl font-semibold mb-4">Order Management</h1>
+      <div className="mb-4 flex items-center space-x-4">
         <input
           type="text"
-          placeholder="Search by Order ID, Listing Name, or Category"
+          placeholder="Search orders..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="p-2 border border-gray-300 rounded"
+          className="border p-2 rounded"
         />
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="p-2 border border-gray-300 rounded"
+          className="border p-2 rounded"
         >
-          <option value="">Filter by Status</option>
+          <option value="">All Statuses</option>
           <option value="active">Active</option>
           <option value="completed">Completed</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <button
-          onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-          className="p-2 bg-blue-500 text-white rounded"
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+          className="border p-2 rounded"
         >
-          Sort by Date ({sortOrder === 'asc' ? 'Asc' : 'Desc'})
-        </button>
+          <option value="asc">Date Ascending</option>
+          <option value="desc">Date Descending</option>
+        </select>
       </div>
       {filteredOrders.length > 0 ? (
         <ul>
@@ -162,11 +170,11 @@ const OrderManagement = () => {
                 <div>
                   <strong>Order ID:</strong> {order.orderid}
                   <br />
-                  <strong>Listing Name:</strong> {order.Item.name}
+                  <strong>Listing Name:</strong> {order.item.name}
                   <br />
-                  <strong>Category:</strong> {order.Item.category}
+                  <strong>Category:</strong> {order.item.category}
                   <br />
-                  <strong>Price per Hour:</strong> ${order.Item.price}
+                  <strong>Price per Hour:</strong> ${order.item.price}
                   <br />
                   <strong>Status:</strong>{' '}
                   <span
@@ -178,10 +186,10 @@ const OrderManagement = () => {
                   </span>
                 </div>
                 <button className="text-xs bg-gray-200 text-gray-600 py-1 px-2 rounded">
-                  {order.expanded ? 'Collapse' : 'Expand'}
+                  {selectedOrder === order.orderid ? 'Collapse' : 'Expand'}
                 </button>
               </div>
-              {order.expanded && (
+              {selectedOrder === order.orderid && (
                 <div className="mt-2">
                   <p>
                     <strong>Renter:</strong> {order.renter.username}
@@ -191,49 +199,30 @@ const OrderManagement = () => {
                     <strong>Date of Order:</strong>{' '}
                     {new Date(order.dateOfOrder).toLocaleString()}
                   </p>
-                  {selectedOrder === order.orderid ? (
-                    <div className="mt-2 flex flex-col space-y-2">
-                      <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        className="p-2 border border-gray-300 rounded"
-                      >
-                        <option value="active">Active</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                      <button
-                        onClick={() => handleUpdate(order.orderid)}
-                        className="p-2 bg-green-500 text-white rounded"
-                      >
-                        Update
-                      </button>
-                      <button
-                        onClick={() => setSelectedOrder(null)}
-                        className="p-2 bg-gray-500 text-white rounded"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-2 flex space-x-2">
-                      <button
-                        onClick={() => setSelectedOrder(order.orderid)}
-                        className="p-2 bg-slate-500 text-white rounded"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => {
-                          setOrderToDelete(order.orderid);
-                          setShowModal(true);
-                        }}
-                        className="p-2 bg-red-700 text-white rounded"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex items-center space-x-2">
+                    <select
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value)}
+                      className="border p-2 rounded"
+                    >
+                      <option value="">Update Status</option>
+                      <option value="active">Active</option>
+                      <option value="completed">Completed</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button
+                      onClick={() => handleUpdate(order.orderid)}
+                      className="bg-blue-500 text-white p-2 rounded"
+                    >
+                      Update
+                    </button>
+                    <button
+                      onClick={() => handleConfirmDelete(order.orderid)}
+                      className="bg-red-500 text-white p-2 rounded"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               )}
             </li>
@@ -242,12 +231,10 @@ const OrderManagement = () => {
       ) : (
         <p className="text-gray-500">No orders found.</p>
       )}
-
-      {/* Confirmation Modal */}
       <ConfirmationModal
         isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        onConfirm={confirmDelete}
+        onClose={handleModalClose}
+        onConfirm={handleModalConfirm}
       />
     </div>
   );

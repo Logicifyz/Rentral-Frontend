@@ -82,7 +82,7 @@ const Login = () => {
           if (error.response.data.message === 'User account has been deactivated') {
             setGeneralError('Your account has been deactivated.');
           } else {
-            setGeneralError('Your account is locked. Please try again later.');
+            setGeneralError('Your account is locked. Please try again in 1 minute.');
           }
         } else {
           setGeneralError('An error occurred. Please try again later.');

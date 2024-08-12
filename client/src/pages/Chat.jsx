@@ -5,17 +5,42 @@ import axios from 'axios';
 import { io } from 'socket.io-client';
 import useUserStore from '../components/userStore';
 import { useNavigate, useLocation } from 'react-router-dom';
+import Highlighter from 'react-highlight-words';
+import defaultProfilePicture from "../defaultprofilepic.jpeg";
+import CreateReviewPanel from '../components/CreateReviewPanel';
+import Modal from 'react-modal';  
 
 const Chat = () => {
     const [chats, setChats] = useState([]);
     const [selectedChat, setSelectedChat] = useState(null);
     const [newMessage, setNewMessage] = useState('');
     const [editingMessageId, setEditingMessageId] = useState(null);
-    const [editingText, setEditingText] = useState('');
+    const [offerAmount, setOfferAmount] = useState('');
     const [onlineUsers, setOnlineUsers] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isSearchActive, setIsSearchActive] = useState(false);
+    const [profilePictures, setProfilePictures] = useState({});
+    const [showReviewPanel, setShowReviewPanel] = useState(false);
+    const [reviewOrderId, setReviewOrderId] = useState(null);
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
+    const location = useLocation();
     const socketRef = useRef(null);
+
+    // Updated getOrder function to return the most recent order
+    const getOrder = () => {
+        if (!selectedChat || !selectedChat.Orders || selectedChat.Orders.length === 0) return null;
+
+        // Sort Orders by createdAt in descending order to get the latest order
+        const sortedOrders = [...selectedChat.Orders].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        return sortedOrders[0];
+    };
+
+    const hasPendingOrAcceptedOffer = getOrder() && 
+        (getOrder().offerStatus === 'pending' || getOrder().offerStatus === 'accepted');
+
+    const isRentalActive = getOrder() && getOrder().status === 'active';
 
     useEffect(() => {
         if (!user) {
@@ -27,41 +52,109 @@ const Chat = () => {
 
     useEffect(() => {
         if (!user) return;
-
+    
         socketRef.current = io('http://localhost:3001', {
             auth: { token: user.token },
             transports: ['websocket', 'polling'],
         });
-
+    
         socketRef.current.on('connect', () => {
             console.log('Connected to WebSocket server');
         });
-
+    
         socketRef.current.on('online_users', (users) => {
             setOnlineUsers(users);
         });
-
+    
         socketRef.current.on('receive_message', (message) => {
             console.log('Received message via WebSocket:', message);
-            setSelectedChat((prevChat) => ({
-                ...prevChat,
-                messages: [...(prevChat.messages || []), message],
-            }));
+    
+            setSelectedChat((prevChat) => {
+                const isMessageAlreadyAdded = prevChat?.messages?.some(msg => msg.id === message.id);
+                if (!isMessageAlreadyAdded) {
+                    return {
+                        ...prevChat,
+                        messages: [...(prevChat?.messages || []), message],
+                    };
+                } else {
+                    return prevChat;
+                }
+            });
         });
 
+        socketRef.current.on('update_message', (updatedMessage) => {
+            console.log('Updated message via WebSocket:', updatedMessage);
+            
+            setSelectedChat((prevChat) => {
+                const updatedMessages = prevChat?.messages?.map(msg => 
+                    msg.id === updatedMessage.id ? updatedMessage : msg
+                );
+
+                return {
+                    ...prevChat,
+                    messages: updatedMessages,
+                };
+            });
+        });
+
+        socketRef.current.on('new_offer', (offer) => {
+            console.log('New offer received via WebSocket:', offer);
+    
+            setSelectedChat((prevChat) => {
+                if (!prevChat) return prevChat; // Ensure the chat is already selected
+    
+                const isOfferAlreadyAdded = prevChat.messages.some(message => message.id === offer.orderid);
+    
+                if (!isOfferAlreadyAdded) {
+                    const content = `Made offer: $${offer.offerAmount}`;
+                    
+                    return {
+                        ...prevChat,
+                        messages: [...(prevChat.messages || []), {
+                            id: offer.orderid,
+                            sender_id: offer.renterId,
+                            content,
+                            createdAt: offer.createdAt || new Date().toISOString(),
+                            type: 'offer'
+                        }],
+                        Orders: [...prevChat.Orders, offer],
+                    };
+                } else {
+                    return prevChat;
+                }
+            });
+        });
+
+        socketRef.current.on('update_offer', ({ order, message }) => {
+            console.log('Offer updated via WebSocket:', order, message);
+        
+            setSelectedChat((prevChat) => {
+                if (!prevChat) return prevChat;
+        
+                // Update the Orders array
+                const updatedOrders = prevChat.Orders?.map(o => o.orderid === order.orderid ? order : o) || [order];
+        
+                // Update the Messages array
+                const updatedMessages = prevChat.messages?.some(msg => msg.id === message.id)
+                    ? prevChat.messages.map(msg => msg.id === message.id ? message : msg)
+                    : [...prevChat.messages, {
+                        ...message,
+                        sender_id: message.sender_id,
+                    }];
+
+                return {
+                    ...prevChat,
+                    Orders: updatedOrders,
+                    messages: updatedMessages,
+                };
+            });
+        });
+        
+        
         socketRef.current.on('delete_message', ({ id }) => {
             setSelectedChat((prevChat) => ({
                 ...prevChat,
                 messages: prevChat.messages.filter((msg) => msg.id !== id),
-            }));
-        });
-
-        socketRef.current.on('update_message', (updatedMessage) => {
-            setSelectedChat((prevChat) => ({
-                ...prevChat,
-                messages: prevChat.messages.map((msg) =>
-                    msg.id === updatedMessage.id ? updatedMessage : msg
-                ),
             }));
         });
 
@@ -78,6 +171,22 @@ const Chat = () => {
         };
     }, [user]);
 
+    const fetchProfilePicture = async (userID) => {
+        try {
+            if (profilePictures[userID]) {
+                return profilePictures[userID];
+            }
+
+            const response = await axios.post('http://localhost:3001/api/messages/profile-picture', { userID });
+            const profilePic = response.data.profilePic || defaultProfilePicture;
+            setProfilePictures(prev => ({ ...prev, [userID]: profilePic }));
+            return profilePic;
+        } catch (error) {
+            console.error('Error fetching profile picture:', error);
+            return defaultProfilePicture;
+        }
+    };
+
     const fetchChats = async () => {
         if (!user.token) {
             console.error('No user token found');
@@ -88,14 +197,26 @@ const Chat = () => {
             const response = await axios.get('http://localhost:3001/api/messages', {
                 headers: { Authorization: `Bearer ${user.token}` },
             });
-            setChats(response.data);
+
+            const chatsWithPictures = await Promise.all(
+                response.data.map(async (chat) => {
+                    const otherUserID = chat.user1.userID === user.userID ? chat.user2.userID : chat.user1.userID;
+                    const profilePic = await fetchProfilePicture(otherUserID);
+                    return {
+                        ...chat,
+                        profilePic,
+                    };
+                })
+            );
+
+            setChats(chatsWithPictures);
         } catch (error) {
             console.error('Error fetching chats:', error);
         }
     };
 
     const handleSelectChat = async (chat) => {
-        setSelectedChat({ ...chat, messages: [] });
+        setSelectedChat(null);
 
         try {
             const response = await axios.get(
@@ -107,16 +228,24 @@ const Chat = () => {
 
             const fetchedChat = response.data;
 
+            console.log('Fetched Chat:', fetchedChat);
+
+            const receiverID = fetchedChat.user1?.userID === user.userID ? fetchedChat.user2?.userID : fetchedChat.user1?.userID;
+            const profilePic = await fetchProfilePicture(receiverID);
+
             setSelectedChat({
                 ...fetchedChat,
                 messages: fetchedChat.Messages,
-                receiver: fetchedChat.user1.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
+                receiver: fetchedChat.user1?.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
                 listing: fetchedChat.Item,
+                Orders: fetchedChat.Orders,
+                profilePic,
             });
 
             if (socketRef.current) {
                 socketRef.current.emit('join_room', chat.room_id);
             }
+
         } catch (error) {
             console.error('Error fetching messages:', error);
         }
@@ -129,18 +258,37 @@ const Chat = () => {
             console.error('Selected chat receiver is undefined');
             return;
         }
+
         try {
-            await axios.post(
-                'http://localhost:3001/api/messages',
-                {
-                    content: newMessage,
-                    receiver_id: selectedChat.receiver.userID,
-                    listing_id: selectedChat.listing.listing_id,
-                },
-                {
-                    headers: { Authorization: `Bearer ${user.token}` },
-                }
-            );
+            if (editingMessageId) {
+                // Edit existing message
+                const response = await axios.put(
+                    `http://localhost:3001/api/messages/${editingMessageId}`,
+                    { content: newMessage },
+                    {
+                        headers: { Authorization: `Bearer ${user.token}` },
+                    }
+                );
+
+                // Emit the updated message via WebSocket
+                socketRef.current.emit('update_message', response.data.updatedMessage);
+
+                setEditingMessageId(null); // Reset editing state
+            } else {
+                // Create new message
+                const response = await axios.post(
+                    'http://localhost:3001/api/messages',
+                    {
+                        content: newMessage,
+                        receiver_id: selectedChat.receiver?.userID || null,
+                        listing_id: selectedChat.listing?.listing_id || null,
+                    },
+                    {
+                        headers: { Authorization: `Bearer ${user.token}` },
+                    }
+                );
+                socketRef.current.emit('receive_message', response.data.newMessage);
+            }
 
             setNewMessage('');
         } catch (error) {
@@ -153,28 +301,361 @@ const Chat = () => {
             await axios.delete(`http://localhost:3001/api/messages/${messageId}`, {
                 headers: { Authorization: `Bearer ${user.token}` },
             });
+
+            // Update UI to remove the message
+            setSelectedChat((prevChat) => ({
+                ...prevChat,
+                messages: prevChat.messages.filter((msg) => msg.id !== messageId),
+            }));
+            socketRef.current.emit('delete_message', { id: messageId });
         } catch (error) {
             console.error('Error deleting message:', error);
         }
     };
 
-    const updateMessage = async (messageId, newText) => {
+    const makeOffer = async () => {
+        if (!selectedChat || !offerAmount.trim()) return;
+
         try {
-            const response = await axios.put(
-                `http://localhost:3001/api/messages/${messageId}`,
-                { content: newText },
+            const response = await axios.post(
+                'http://localhost:3001/orders',
+                {
+                    listingId: selectedChat.listing.listing_id,
+                    renterId: user.userID,
+                    renteeId: selectedChat.receiver.userID,
+                    room_id: selectedChat.room_id,
+                    offerAmount: parseFloat(offerAmount),
+                    offerStatus: 'pending',
+                },
                 {
                     headers: { Authorization: `Bearer ${user.token}` },
                 }
             );
-            const updatedMessage = response.data.updatedMessage;
 
-            setEditingMessageId(null);
-            setEditingText('');
+            setSelectedChat((prevChat) => {
+                const isOfferAlreadyAdded = prevChat.messages.some(message => message.id === response.data.orderid);
 
-            socketRef.current.emit('update_message', updatedMessage);
+                if (!isOfferAlreadyAdded) {
+                    const content = `Made offer: $${response.data.offerAmount}`;
+                    
+                    return {
+                        ...prevChat,
+                        messages: [...(prevChat.messages || []), {
+                            id: response.data.orderid,
+                            sender_id: response.data.renterId,
+                            content,
+                            createdAt: new Date().toISOString(),
+                            type: 'offer'
+                        }],
+                        Orders: [...prevChat.Orders, response.data],
+                    };
+                } else {
+                    return prevChat;
+                }
+            });
+
+            setOfferAmount('');
+
+            socketRef.current.emit('new_offer', response.data);
+
+            console.log('Offer made:', response.data);
+
         } catch (error) {
-            console.error('Error updating message:', error);
+            console.error('Error making offer:', error);
+        }
+    };
+
+    const editOffer = async () => {
+        const order = getOrder();
+        if (!selectedChat || !order) return;
+
+        try {
+            // Step 1: Update the existing offer in the database
+            const response = await axios.put(
+                `http://localhost:3001/orders/${order.orderid}`,
+                { offerAmount: parseFloat(offerAmount), offerStatus: 'pending' },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            // Step 2: Create a new message reflecting the update
+            const newMessage = await axios.post(
+                'http://localhost:3001/api/messages',
+                {
+                    content: `Offer edited, New Offer: $${response.data.offerAmount}`,
+                    sender_id: user.userID,
+                    receiver_id: selectedChat.receiver?.userID || null,
+                    room_id: selectedChat.room_id,
+                    type: 'offer',
+                    listing_id: selectedChat.listing?.listing_id || null, // Ensure listing_id is included
+                },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            // Step 3: Update the state with the new offer and message
+            setSelectedChat((prevChat) => {
+                return {
+                    ...prevChat,
+                    messages: [...(prevChat.messages || []), newMessage.data.newMessage],
+                    Orders: [...prevChat.Orders, response.data], // Update Orders array
+                };
+            });
+
+            // Step 4: Send the updated message via WebSocket
+            socketRef.current.emit('update_offer', {
+                order: response.data,
+                message: newMessage.data.newMessage,
+            });
+
+            setOfferAmount('');  // Clear the input field
+
+            console.log('Offer updated and message sent:', response.data);
+
+        } catch (error) {
+            console.error('Error updating offer:', error);
+        }
+    };
+
+    const cancelOffer = async () => {
+        const order = getOrder();
+        if (!selectedChat || !order) return;
+
+        try {
+            const response = await axios.put(
+                `http://localhost:3001/orders/${order.orderid}`,
+                { offerStatus: 'cancelled' },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            const newMessage = await axios.post(
+                'http://localhost:3001/api/messages',
+                {
+                    content: 'Offer cancelled',
+                    sender_id: user.userID,
+                    receiver_id: selectedChat.receiver?.userID || null,
+                    room_id: selectedChat.room_id,
+                    type: 'offer',
+                    listing_id: selectedChat.listing?.listing_id || null, // Ensure listing_id is included
+                },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            setSelectedChat((prevChat) => {
+                return {
+                    ...prevChat,
+                    messages: [...(prevChat.messages || []), newMessage.data.newMessage],
+                    Orders: [...prevChat.Orders, response.data], // Update Orders array
+                };
+            });
+
+            socketRef.current.emit('update_offer', {
+                order: response.data,
+                message: newMessage.data.newMessage,
+            });
+
+            console.log('Offer cancelled and message sent:', response.data);
+
+        } catch (error) {
+            console.error('Error cancelling offer:', error);
+        }
+    };
+
+    const acceptOffer = async () => {
+        const order = getOrder();
+        if (!selectedChat || !order) return;
+
+        try {
+            const response = await axios.put(
+                `http://localhost:3001/orders/${order.orderid}`,
+                { offerStatus: 'accepted', status: 'active' },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            const newMessage = await axios.post(
+                'http://localhost:3001/api/messages',
+                {
+                    content: `Offer accepted: $${response.data.offerAmount}`,
+                    sender_id: user.userID,
+                    receiver_id: selectedChat.receiver?.userID || null,
+                    room_id: selectedChat.room_id,
+                    type: 'offer',
+                    listing_id: selectedChat.listing?.listing_id || null, // Ensure listing_id is included
+                },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            setSelectedChat((prevChat) => {
+                return {
+                    ...prevChat,
+                    messages: [...(prevChat.messages || []), newMessage.data.newMessage],
+                    Orders: [...prevChat.Orders, response.data], // Update Orders array
+                };
+            });
+
+            socketRef.current.emit('update_offer', {
+                order: response.data,
+                message: newMessage.data.newMessage,
+            });
+
+            console.log('Offer accepted and message sent:', response.data);
+
+        } catch (error) {
+            console.error('Error accepting offer:', error);
+        }
+    };
+
+    const declineOffer = async () => {
+        const order = getOrder();
+        if (!selectedChat || !order) return;
+
+        try {
+            const response = await axios.put(
+                `http://localhost:3001/orders/${order.orderid}`,
+                { offerStatus: 'declined' },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            const newMessage = await axios.post(
+                'http://localhost:3001/api/messages',
+                {
+                    content: `Offer declined: $${response.data.offerAmount}`,
+                    sender_id: selectedChat.receiver?.userID || user.userID, // Rentee sends the decline message
+                    receiver_id: order.renterId,
+                    room_id: selectedChat.room_id,
+                    type: 'offer',
+                    listing_id: selectedChat.listing?.listing_id || null, // Ensure listing_id is included
+                },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            setSelectedChat((prevChat) => {
+                return {
+                    ...prevChat,
+                    messages: [...(prevChat.messages || []), newMessage.data.newMessage],
+                    Orders: [...prevChat.Orders, response.data], // Update Orders array
+                };
+            });
+
+            socketRef.current.emit('update_offer', {
+                order: response.data,
+                message: newMessage.data.newMessage,
+            });
+
+            console.log('Offer declined and message sent:', response.data);
+
+        } catch (error) {
+            console.error('Error declining offer:', error);
+        }
+    };
+
+    const completeRental = async () => {
+        const order = getOrder();
+        if (!selectedChat || !order) return;
+
+        try {
+            const response = await axios.put(
+                `http://localhost:3001/orders/${order.orderid}`,
+                { status: 'completed' },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            const newMessage = await axios.post(
+                'http://localhost:3001/api/messages',
+                {
+                    content: `Rental completed! Leave a review!`,
+                    sender_id: user.userID,
+                    receiver_id: selectedChat.receiver?.userID || null,
+                    room_id: selectedChat.room_id,
+                    type: 'offer',
+                    listing_id: selectedChat.listing?.listing_id || null, // Ensure listing_id is included
+                },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            setSelectedChat((prevChat) => {
+                return {
+                    ...prevChat,
+                    messages: [...(prevChat.messages || []), newMessage.data.newMessage],
+                    Orders: [...prevChat.Orders, response.data], // Update Orders array
+                };
+            });
+
+            socketRef.current.emit('update_offer', {
+                order: response.data,
+                message: newMessage.data.newMessage,
+            });
+
+            console.log('Rental completed and message sent:', response.data);
+
+        } catch (error) {
+            console.error('Error completing rental:', error);
+        }
+    };
+
+    const cancelRental = async () => {
+        const order = getOrder();
+        if (!selectedChat || !order) return;
+
+        try {
+            const response = await axios.put(
+                `http://localhost:3001/orders/${order.orderid}`,
+                { status: 'cancelled' },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            const newMessage = await axios.post(
+                'http://localhost:3001/api/messages',
+                {
+                    content: `Rental cancelled`,
+                    sender_id: user.userID,
+                    receiver_id: selectedChat.receiver?.userID || null,
+                    room_id: selectedChat.room_id,
+                    type: 'offer',
+                    listing_id: selectedChat.listing?.listing_id || null, // Ensure listing_id is included
+                },
+                {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                }
+            );
+
+            setSelectedChat((prevChat) => {
+                return {
+                    ...prevChat,
+                    messages: [...(prevChat.messages || []), newMessage.data.newMessage],
+                    Orders: [...prevChat.Orders, response.data], // Update Orders array
+                };
+            });
+
+            socketRef.current.emit('update_offer', {
+                order: response.data,
+                message: newMessage.data.newMessage,
+            });
+
+            console.log('Rental cancelled and message sent:', response.data);
+
+        } catch (error) {
+            console.error('Error cancelling rental:', error);
         }
     };
 
@@ -186,19 +667,22 @@ const Chat = () => {
         return `${latestMessage.sender?.username || 'Unknown'}: ${latestMessage.content}`;
     };
 
-    const startEditingMessage = (messageId, messageContent) => {
-        setEditingMessageId(messageId);
-        setEditingText(messageContent);
+    const filteredChats = chats.filter((chat) => {
+        const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+        const matchesUsername = otherUser?.username?.toLowerCase()?.includes(searchTerm.toLowerCase());
+        const matchesListing = chat.Item?.name?.toLowerCase()?.includes(searchTerm.toLowerCase());
+        const matchesMessages = chat.messages?.some(msg => msg.content?.toLowerCase()?.includes(searchTerm.toLowerCase()));
+        return matchesUsername || matchesListing || matchesMessages;
+    });
+
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setIsSearchActive(e.target.value.length >= 3);
     };
 
-    const handleEditingTextChange = (e) => {
-        setEditingText(e.target.value);
-    };
-
-    const handleUpdateMessage = () => {
-        if (editingText.trim()) {
-            updateMessage(editingMessageId, editingText);
-        }
+    const handleBackToInbox = () => {
+        setIsSearchActive(false);
+        setSearchTerm('');
     };
 
     const [contextMenu, setContextMenu] = useState({
@@ -221,14 +705,28 @@ const Chat = () => {
         };
     }, [contextMenu]);
 
+    useEffect(() => {
+        const urlParams = new URLSearchParams(location.search);
+        const roomId = urlParams.get('room_id');
+
+        if (roomId && chats.length > 0) {
+            const chatToSelect = chats.find(chat => chat.room_id === parseInt(roomId));
+            if (chatToSelect) {
+                handleSelectChat(chatToSelect);
+            }
+        }
+    }, [location.search, chats]);
+
     return (
         <div className="flex h-screen bg-gray-100">
             <div className="w-1/4 bg-white p-4 overflow-y-auto">
-                <h2 className="text-2xl font-bold mb-4">Chat</h2>
+                <h2 className="text-2xl font-bold mb-4">Inbox</h2>
                 <div className="relative mb-4">
                     <input
                         type="text"
-                        placeholder="Search"
+                        placeholder="Search listings or usernames"
+                        value={searchTerm}
+                        onChange={handleSearchChange}
                         className="w-full p-2 border rounded"
                     />
                     <span className="absolute top-2 right-2 text-gray-400">
@@ -246,55 +744,108 @@ const Chat = () => {
                         </svg>
                     </span>
                 </div>
-                {chats.map((chat, index) => {
-                    const otherUser = chat.user1.userID === user.userID ? chat.user2 : chat.user1;
-                    const userStatus = onlineUsers.includes(otherUser.userID) ? 'online' : 'offline';
-                    return (
-                        <div
-                            key={chat.room_id || index}
-                            className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
-                                'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
-                                'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
-                            })}
-                            onClick={() => handleSelectChat(chat)}
-                        >
-                            <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
-                            <div>
-                                <h3 className="text-lg font-semibold">{otherUser.username}</h3>
-                                <p className="text-sm">{renderLatestMessage(chat)}</p>
-                                <p className="text-xs text-gray-500">
-                                    {chat.messages && chat.messages.length > 0
-                                        ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
-                                        : ''}
-                                </p>
-                                <p className={`text-xs ${userStatus === 'online' ? 'text-green-500' : 'text-red-500'}`}>
-                                    {userStatus}
-                                </p>
+                {isSearchActive && searchTerm ? (
+                    <div>
+                        <button onClick={handleBackToInbox} className="text-sm text-green-600 mb-2">Back to Inbox</button>
+                        {filteredChats.length > 0 ? (
+                            filteredChats.map((chat) => {
+                                const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+                                const highlightText = (text) => (
+                                    <Highlighter
+                                        highlightClassName="bg-yellow-300"
+                                        searchWords={[searchTerm]}
+                                        autoEscape={true}
+                                        textToHighlight={text}
+                                    />
+                                );
+                                return (
+                                    <div
+                                        key={`chat-${chat.room_id}`}
+                                        className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
+                                            'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
+                                            'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
+                                        })}
+                                        onClick={() => handleSelectChat(chat)}
+                                    >
+                                        <img src={profilePictures[otherUser?.userID] || defaultProfilePicture} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                                        <div>
+                                            <h3 className="text-lg font-semibold">{highlightText(otherUser ? otherUser.username : 'User has been deleted')}</h3>
+                                            <p className="text-sm text-gray-500">{highlightText(chat.Item?.name || 'Item has been deleted')}</p>
+                                            <p className="text-sm">
+                                                {highlightText(renderLatestMessage(chat))}
+                                            </p>
+                                            <p className="text-xs text-gray-500">
+                                                {chat.messages && chat.messages.length > 0
+                                                    ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
+                                                    : ''}
+                                            </p>
+                                        </div>
+                                        {chat.unread_count > 0 && (
+                                            <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
+                                                {chat.unread_count}
+                                            </span>
+                                        )}
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <p className="text-gray-500">No chats found</p>
+                        )}
+                    </div>
+                ) : (
+                    chats.map((chat) => {
+                        const otherUser = chat.user1?.userID === user.userID ? chat.user2 : chat.user1;
+                        return (
+                            <div
+                                key={`chat-${chat.room_id}`}
+                                className={classNames('p-4 mb-4 cursor-pointer border rounded flex items-center', {
+                                    'bg-gray-300': selectedChat && selectedChat.room_id === chat.room_id,
+                                    'bg-gray-100': !selectedChat || selectedChat.room_id !== chat.room_id,
+                                })}
+                                onClick={() => handleSelectChat(chat)}
+                            >
+                                <img src={profilePictures[otherUser?.userID] || defaultProfilePicture} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                                <div>
+                                    <h3 className="text-lg font-semibold">{otherUser ? otherUser.username : 'User has been deleted'}</h3>
+                                    <p className="text-sm text-gray-500">{chat.Item?.name || 'Item has been deleted'}</p>
+                                    <p className="text-sm">{renderLatestMessage(chat)}</p>
+                                    <p className="text-xs text-gray-500">
+                                        {chat.messages && chat.messages.length > 0
+                                            ? format(new Date(chat.messages[chat.messages.length - 1].createdAt), 'dd/MM')
+                                            : ''}
+                                    </p>
+                                </div>
+                                {chat.unread_count > 0 && (
+                                    <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
+                                        {chat.unread_count}
+                                    </span>
+                                )}
                             </div>
-                            {chat.unread_count > 0 && (
-                                <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs ml-auto">
-                                    {chat.unread_count}
-                                </span>
-                            )}
-                        </div>
-                    );
-                })}
+                        );
+                    })
+                )}
             </div>
             <div className="w-3/4 p-4 flex flex-col bg-white">
                 {selectedChat ? (
                     <>
                         <div className="flex items-center mb-4">
-                            <img src={selectedChat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                            <img src={profilePictures[selectedChat.receiver?.userID] || defaultProfilePicture} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
                             <div>
-                                <h2 className="text-xl font-bold">{selectedChat.receiver?.username}</h2>
-                                <p className="text-sm text-gray-500">{onlineUsers.includes(selectedChat.receiver?.userID) ? 'Online' : 'Offline'}</p>
+                                <h2 className="text-xl font-bold">{selectedChat.receiver?.username || 'User has been deleted'}</h2>
+                                <p className="text-sm text-gray-500">{selectedChat.receiver ? (onlineUsers.includes(selectedChat.receiver.userID) ? 'Online' : 'Offline') : 'User has been deleted'}</p>
                             </div>
                             <div className="ml-auto flex items-center">
-                                <img src={`data:image/jpeg;base64,${selectedChat.listing?.image}`} alt="Item" className="w-12 h-12 rounded-full mr-4" />
-                                <div>
-                                    <h3 className="text-lg font-bold">{selectedChat.listing?.name}</h3>
-                                    <p className="text-sm text-gray-500">${selectedChat.listing?.price}</p>
-                                </div>
+                                {selectedChat.listing ? (
+                                    <>
+                                        <img src={`data:image/jpeg;base64,${selectedChat.listing?.image}`} alt="Item" className="w-12 h-12 rounded-full mr-4" />
+                                        <div>
+                                            <h3 className="text-lg font-bold">{selectedChat.listing?.name}</h3>
+                                            <p className="text-sm text-gray-500">${selectedChat.listing?.price}</p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="text-sm text-red-500">Item has been deleted</div>
+                                )}
                             </div>
                         </div>
                         <div className="flex-grow overflow-y-auto p-4 border rounded relative flex flex-col space-y-2">
@@ -304,7 +855,7 @@ const Chat = () => {
                                 const showDate = currentDate !== previousDate;
 
                                 return (
-                                    <React.Fragment key={message.id || index}>
+                                    <React.Fragment key={`message-${message.id}-${index}`}>
                                         {showDate && (
                                             <div className="text-center text-gray-500 my-4">
                                                 {currentDate}
@@ -317,51 +868,33 @@ const Chat = () => {
                                             })}
                                             style={{ maxWidth: '75%' }}
                                             onContextMenu={(e) => {
-                                                e.preventDefault();
-                                                setContextMenu({
-                                                    visible: true,
-                                                    x: e.pageX,
-                                                    y: e.pageY,
-                                                    messageId: message.id,
-                                                    isSender: message.sender_id === user.userID,
-                                                    messageContent: message.content,
-                                                });
+                                                if (message.type === 'text') { // Only allow editing/deleting for text messages
+                                                    e.preventDefault();
+                                                    setContextMenu({
+                                                        visible: true,
+                                                        x: e.pageX,
+                                                        y: e.pageY,
+                                                        messageId: message.id,
+                                                        isSender: message.sender_id === user.userID,
+                                                        messageContent: message.content,
+                                                    });
+                                                }
                                             }}
                                         >
-                                            {editingMessageId === message.id ? (
-                                                <>
-                                                    <input
-                                                        type="text"
-                                                        value={editingText}
-                                                        onChange={handleEditingTextChange}
-                                                        className="p-1 border rounded w-full"
-                                                        style={{
-                                                            backgroundColor: '#72A986',
-                                                            border: '1px solid #72A986',
-                                                            boxShadow: 'inset 0 1px 5px rgba(0, 0, 0, 0.1)'
-                                                        }}
-                                                    />
-                                                    <button
-                                                        onClick={handleUpdateMessage}
-                                                        className="ml-2 text-blue-700 text-xs"
-                                                    >
-                                                        Save
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setEditingMessageId(null)}
-                                                        className="ml-2 text-red-500 text-xs"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                </>
-                                            ) : (
-                                                <div className="flex items-center justify-between">
-                                                    <p className="text-sm whitespace-pre-line break-words">{message.content}</p>
-                                                    <p className="text-xs text-gray-300 ml-2">
-                                                        {message.createdAt ? format(new Date(message.createdAt), 'hh:mm a') : ''}
-                                                    </p>
-                                                </div>
-                                            )}
+                                            <div className="flex items-center justify-between">
+                                                <p className="text-sm whitespace-pre-line break-words">
+                                                    {message.type === 'offer' 
+                                                    ? (
+                                                        <strong>{message.content}</strong>
+                                                    ) 
+                                                    : (
+                                                        message.content
+                                                    )}
+                                                </p>
+                                                <p className="text-xs text-gray-300 ml-2">
+                                                    {message.createdAt ? format(new Date(message.createdAt), 'hh:mm a') : ''}
+                                                </p>
+                                            </div>
                                         </div>
                                     </React.Fragment>
                                 );
@@ -378,9 +911,112 @@ const Chat = () => {
                                 type="submit"
                                 className="ml-2 bg-green-900 text-white px-4 py-2 rounded"
                             >
-                                Send
+                                {editingMessageId ? 'Update' : 'Send'}
                             </button>
                         </form>
+
+                        {/* Rental Offer Management */}
+                        {getOrder() && getOrder().renterId === user.userID && getOrder().offerStatus === 'pending' && (
+                            <div className="mt-4 flex">
+                                <input
+                                    type="number"
+                                    placeholder="Edit offer amount"
+                                    value={offerAmount}
+                                    onChange={(e) => setOfferAmount(e.target.value)}
+                                    className="p-2 border rounded flex-grow"
+                                />
+                                <button onClick={editOffer} className="ml-2 bg-yellow-500 text-white px-4 py-2 rounded mr-2">Edit Offer</button>
+                                <button onClick={cancelOffer} className="bg-red-500 text-white px-4 py-2 rounded">Cancel Offer</button>
+                            </div>
+                        )}
+
+                        {getOrder() && getOrder().renteeId === user.userID && getOrder().offerStatus === 'pending' && (
+                            <div className="mt-4">
+                                <button onClick={acceptOffer} className="bg-green-500 text-white px-4 py-2 rounded mr-2">Accept Offer</button>
+                                <button onClick={declineOffer} className="bg-red-500 text-white px-4 py-2 rounded">Decline Offer</button>
+                            </div>
+                        )}
+
+                        {getOrder() && isRentalActive && getOrder().renteeId === user.userID && (
+                            <div className="mt-4">
+                                <button onClick={completeRental} className="bg-blue-500 text-white px-4 py-2 rounded mr-2">Complete Rental</button>
+                                <button onClick={cancelRental} className="bg-red-500 text-white px-4 py-2 rounded">Cancel Rental</button>
+                            </div>
+                        )}
+
+                        {/* Show Leave a Review button for both renter and rentee when the rental is completed */}
+                        {getOrder() && getOrder().status === 'completed' && (
+                            <>
+                                {getOrder().renteeId === user.userID && !localStorage.getItem(`reviewSubmitted_${getOrder().orderid}`) && (
+                                    <div className="mt-4">
+                                        <button
+                                            className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                            onClick={() => {
+                                                setReviewOrderId(getOrder()?.orderid);
+                                                setShowReviewPanel(true);
+                                            }}
+                                        >
+                                            Leave a Review
+                                        </button>
+                                    </div>
+                                )}
+                                {getOrder().renterId === user.userID && !localStorage.getItem(`reviewSubmitted_${getOrder().orderid}`) && (
+                                    <div className="mt-4">
+                                        <button
+                                            className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                            onClick={() => {
+                                                setReviewOrderId(getOrder()?.orderid);
+                                                setShowReviewPanel(true);
+                                            }}
+                                        >
+                                            Leave a Review
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+
+                        {selectedChat.user1_id === user.userID && !hasPendingOrAcceptedOffer && getOrder()?.status !== 'completed' && (
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    makeOffer();
+                                }}
+                                className="mt-4 flex"
+                            >
+                                <input
+                                    type="number"
+                                    placeholder="Enter offer amount"
+                                    value={offerAmount}
+                                    onChange={(e) => setOfferAmount(e.target.value)}
+                                    className="p-2 border rounded flex-grow"
+                                />
+                                <button
+                                    type="submit"
+                                    className="ml-2 bg-blue-500 text-white px-4 py-2 rounded"
+                                >
+                                    Make Offer
+                                </button>
+                            </form>
+                        )}
+
+                        {/* Render CreateReviewPanel as a Modal */}
+                        <Modal
+                            isOpen={showReviewPanel}
+                            onRequestClose={() => setShowReviewPanel(false)}
+                            contentLabel="Create Review"
+                            className="fixed inset-0 flex items-center justify-center z-50"
+                            overlayClassName="fixed inset-0 bg-black bg-opacity-50"
+                        >
+                            <CreateReviewPanel
+                                orderId={reviewOrderId}
+                                onReviewCreated={() => {
+                                    setShowReviewPanel(false);
+                                    fetchChats();
+                                }}
+                                onCancel={() => setShowReviewPanel(false)}
+                            />
+                        </Modal>
                     </>
                 ) : (
                     <p className="text-gray-500">Select a chat to start messaging</p>
@@ -394,7 +1030,11 @@ const Chat = () => {
                         {contextMenu.isSender && (
                             <>
                                 <button
-                                    onClick={() => startEditingMessage(contextMenu.messageId, contextMenu.messageContent)}
+                                    onClick={() => {
+                                        setNewMessage(contextMenu.messageContent);
+                                        setEditingMessageId(contextMenu.messageId);
+                                        setContextMenu({ ...contextMenu, visible: false });
+                                    }}
                                     className="block px-4 py-2 text-left w-full text-sm text-gray-700 hover:bg-gray-100"
                                 >
                                     Edit

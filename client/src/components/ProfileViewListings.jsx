@@ -29,11 +29,13 @@ const ProfileViewListings = () => {
         headers: { Authorization: `Bearer ${user.token}` }
       });
       const itemsWithBase64Images = response.data.map(item => {
-        if (item.image) {
-          const base64String = btoa(
-            new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+        if (item.images && item.images.length > 0) {
+          const base64Images = item.images.map(image =>
+            `data:image/jpeg;base64,${btoa(
+              new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+            )}`
           );
-          return { ...item, image: base64String };
+          return { ...item, images: base64Images };
         }
         return item;
       });
@@ -85,11 +87,22 @@ const ProfileViewListings = () => {
     setItemToDelete(null);
   };
 
+  const closeEditModal = () => {
+    setEditingItem(null);
+  };
+
   const handleEdit = (item) => {
     setEditingItem(item);
   };
 
   const handleSave = async (updatedItem) => {
+    console.log('Updated item:', updatedItem);
+
+    if (!updatedItem.listing_id) {
+      console.error('Item ID is missing!', updatedItem);
+      return;
+    }
+
     try {
       const formData = new FormData();
       formData.append('name', updatedItem.name);
@@ -98,16 +111,39 @@ const ProfileViewListings = () => {
       formData.append('category', updatedItem.category);
       formData.append('community', updatedItem.community);
       formData.append('condition', updatedItem.condition);
-      if (updatedItem.image) {
-        formData.append('image', updatedItem.image);
+
+      if (updatedItem.images) {
+        updatedItem.images.forEach((image) => {
+          formData.append('images', image);
+        });
       }
-      await axios.patch(`http://localhost:3001/items/${updatedItem.listing_id}`, formData, {
+
+      const response = await axios.patch(`http://localhost:3001/items/${updatedItem.listing_id}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${user.token}`
-        }
+          Authorization: `Bearer ${user.token}`,
+        },
       });
-      fetchItems();
+
+      console.log('API response after updating:', response.data);
+
+      // Map the updated image to the correct format
+      const updatedItems = response.data;
+      if (updatedItems.images && updatedItems.images.length > 0) {
+        updatedItems.images = updatedItems.images.map(image =>
+          `data:image/jpeg;base64,${btoa(
+            new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+          )}`
+        );
+      }
+
+      // Update the state with the new item data
+      setItems((prevItems) =>
+        prevItems.map((item) =>
+          item.listing_id === updatedItem.listing_id ? updatedItems : item
+        )
+      );
+
       setSuccessMessage('Item updated successfully!');
       setShowSuccessModal(true);
       setEditingItem(null);
@@ -117,11 +153,6 @@ const ProfileViewListings = () => {
       setShowErrorModal(true);
     }
   };
-
-  const closeEditModal = () => {
-    setEditingItem(null);
-  };
-
   const filteredItems = items.filter(item =>
     item.name.toLowerCase().includes(searchTerm.toLowerCase().trim())
   );

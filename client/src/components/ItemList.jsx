@@ -8,6 +8,7 @@ import ReportModal from './ReportModal';
 import useUserStore from '../components/userStore';
 import useLikeStore from '../components/likeStore';
 import { communityOptions } from '../components/communityOptions';
+import isTokenExpired from '../components/IsTokenExpired'; // **Added**: Import your token expiration checker
 
 const ItemList = () => {
   const [items, setItems] = useState([]);
@@ -27,17 +28,23 @@ const ItemList = () => {
   const user = useUserStore((state) => state.user);
   const { likedItems, likeItem, unlikeItem } = useLikeStore();
 
+  // **Added**: Check for token expiration on component mount
+  useEffect(() => {
+    if (user && isTokenExpired(user.token)) {
+      useUserStore.setState({ user: null }); // Clear user state
+      navigate('/login'); // Redirect to login page
+    }
+  }, [user, navigate]);
+
+  useEffect(() => {
+    if (location.state && location.state.searchTerm) {
+      setSearchTerm(location.state.searchTerm);
+    }
+  }, [location.state]);
+
   useEffect(() => {
     fetchItems();
   }, []);
-
-  useEffect(() => {
-    const query = new URLSearchParams(location.search);
-    const search = query.get('search');
-    if (search) {
-      setSearchTerm(search);
-    }
-  }, [location.search]);
 
   const fetchItems = async () => {
     setLoading(true);
@@ -47,11 +54,13 @@ const ItemList = () => {
         const itemsWithBase64Images = response.data
           .filter(item => !user || item.userID !== user.userID)
           .map(item => {
-            if (item.image) {
-              const base64String = btoa(
-                new Uint8Array(item.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+            if (item.images && item.images.length > 0) {
+              const base64Images = item.images.map(image =>
+                `data:image/jpeg;base64,${btoa(
+                  new Uint8Array(image.image.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
+                )}`
               );
-              return { ...item, image: base64String };
+              return { ...item, images: base64Images };
             }
             return item;
           });
@@ -296,25 +305,24 @@ const ItemList = () => {
         />
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {filteredItems.length > 0 ? (
           filteredItems.map(item => (
-            <div key={item.listing_id} className="col-span-1">
-              <ItemCard
-                item={item}
-                onReport={() => setReportListingId(item.listing_id)}
-                isLoggedIn={!!user}
-                showActions={false}
-                userId={user ? user.userID : null}
-                onLike={handleLike}
-                isLiked={user ? (likedItems[user.userID] || []).some((likedItem) => likedItem.listing_id === item.listing_id) : false}
-              />
-            </div>
+            <ItemCard
+              key={item.listing_id}
+              item={item}
+              onReport={() => setReportListingId(item.listing_id)}
+              isLoggedIn={!!user}
+              showActions={false}
+              userId={user ? user.userID : null}
+              onLike={handleLike}
+              isLiked={user ? (likedItems[user.userID] || []).some((likedItem) => likedItem.listing_id === item.listing_id) : false}
+            />
           ))
         ) : (
           <p className="col-span-full">No items found.</p>
         )}
-      </div>
+      </div>  
     </div>
   );
 };

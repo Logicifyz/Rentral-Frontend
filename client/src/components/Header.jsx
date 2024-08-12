@@ -1,9 +1,11 @@
-// Header.jsx
-import React, { useState } from "react";
-import { Dialog, DialogPanel, Popover, PopoverGroup } from "@headlessui/react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Dialog, DialogPanel, PopoverGroup } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link, useNavigate } from "react-router-dom";
 import useUserStore from "../components/userStore";
+import RentralLogo from "../../public/Rentral.png";
+import defaultProfilePicture from "../defaultprofilepic.jpeg"; // Replace with the actual path to the default profile picture
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -11,12 +13,45 @@ export default function Header() {
   const clearUser = useUserStore((state) => state.clearUser);
   const navigate = useNavigate();
   const headerVisible = useUserStore((state) => state.headerVisible);
+  const [profilePic, setProfilePic] = useState("");
 
   const logout = () => {
     clearUser();
     localStorage.removeItem("user");
     navigate("/");
   };
+
+  useEffect(() => {
+    const fetchProfilePic = async () => {
+      if (user) {
+        try {
+          const token = user.token;
+          const response = await axios.post('http://localhost:3001/api/profilepic', {
+            userID: user.userID
+          }, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+    
+          if (response.data.profilePic) {
+            const profilepic = `data:image/png;base64,${response.data.profilePic}`;
+            console.log('Profile picture set:', profilepic);
+            setProfilePic(profilepic); // This will set the base64 image string
+          } else {
+            setProfilePic(defaultProfilePicture); // Fallback to default
+          }
+
+        } catch (error) {
+          console.error('Error fetching profile picture:', error);
+          setProfilePic(defaultProfilePicture); // Fallback in case of error
+        }
+      }
+    };
+    fetchProfilePic();
+  }, [user]);
+  
+  
 
   const handleListClick = () => {
     if (user) {
@@ -42,7 +77,7 @@ export default function Header() {
               <span className="sr-only">Rentral</span>
               <img
                 className="h-8 w-auto"
-                src="./Rentral.png"
+                src= {RentralLogo}
                 alt="Rentral Logo"
               />
             </Link>
@@ -70,6 +105,9 @@ export default function Header() {
             <Link to="/chat" className="text-sm font-semibold leading-6 text-gray-900">
               Chat
             </Link>
+            <Link to="/contactus" className="text-sm font-semibold leading-6 text-gray-900">
+              Contact Us
+            </Link>
             {user && (
               <button
                 onClick={handleListClick}
@@ -84,9 +122,18 @@ export default function Header() {
               <div className="flex items-center gap-x-4">
                 <Link
                   to="/profile"
-                  className="text-sm font-semibold leading-6 text-gray-900"
+                  className="flex items-center gap-x-2"
                 >
-                  {user.name}
+                  {profilePic && (
+                    <img
+                      src={profilePic}
+                      alt="Profile"
+                      className="h-8 w-8 rounded-full"
+                    />
+                  )}
+                  <span className="text-sm font-semibold leading-6 text-gray-900">
+                    {user.name}
+                  </span>
                 </Link>
                 <button
                   onClick={logout}
@@ -157,6 +204,12 @@ export default function Header() {
                   >
                     Chat
                   </Link>
+                  <Link
+                    to="/contactus"
+                    className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
+                  >
+                    Contact Us
+                  </Link>
                   {user && (
                     <button
                       onClick={handleListClick}
@@ -169,9 +222,16 @@ export default function Header() {
                 <div className="py-6">
                   {user ? (
                     <div className="space-y-2 py-6">
+                      {profilePic && (
+                        <img
+                          src={profilePic}
+                          alt="Profile"
+                          className="h-8 w-8 rounded-full"
+                        />
+                      )}
                       <Link
                         to="/profile"
-                        className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900"
+                        className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                       >
                         {user.name}
                       </Link>
