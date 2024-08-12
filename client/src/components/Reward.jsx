@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import useUserStore from "../components/userStore";
+import { useNavigate } from "react-router-dom";
 
 const Reward = () => {
   const [rewards, setRewards] = useState([]);
@@ -14,81 +15,79 @@ const Reward = () => {
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
   const [userTier, setUserTier] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchRewards = async () => {
-      try {
-        const rewardResponse = await axios.get("http://localhost:3001/reward");
-        setRewards(rewardResponse.data);
-      } catch (error) {
-        console.error("Error fetching rewards:", error.message);
-        setError("Failed to load rewards. Please try again later.");
-      }
-    };
-
-    const fetchUserRedemptions = async (userID) => {
-      try {
-        const redemptionsResponse = await axios.get(
-          `http://localhost:3001/reward/redemptions/${userID}`
-        );
-        const formattedRedemptions = redemptionsResponse.data.map(
-          (redemption) => ({
-            redemptionID: redemption.redemptionID,
-            rewardID: redemption.rewardID,
-            rewardName: redemption.rewardName,
-            pointsUsed: redemption.pointsUsed,
-            redeemedAt: redemption.redeemedAt,
-          })
-        );
-        setUserRedemptions(formattedRedemptions);
-      } catch (error) {
-        if (error.response && error.response.status === 404) {
-          console.error("No redemptions found for this user.");
-          setUserRedemptions([]);
-        } else {
-          console.error("Error fetching user redemptions:", error.message);
-          setError("Failed to load your redemptions. Please try again later.");
-        }
-      }
-    };
-    const calculateTier = (pointsEarned) => {
-      if (pointsEarned >= 5000) return "diamond";
-      if (pointsEarned >= 2500) return "gold";
-      if (pointsEarned >= 1000) return "silver";
-      return "bronze";
-    };
-
-    const fetchUserPointsAndTier = async (userID) => {
-      try {
-        const userResponse = await axios.get(
-          `http://localhost:3001/reward/user/${userID}`
-        );
-        const userPoints = userResponse.data.points;
-        const userPointsEarned = userResponse.data.pointsEarned; // Added this line
-        setPoints(userPoints);
-        setPointsEarned(userPointsEarned); // Added this line
-        setUserTier(calculateTier(userPointsEarned));
-      } catch (error) {
-        console.error("Error fetching user points and tier:", error.message);
-        setError(
-          "Failed to load your points and tier. Please try again later."
-        );
-      }
-    };
-
-    if (user && user.userID) {
+    if (!user) {
+      navigate("/login");
+    } else {
       fetchRewards();
       fetchUserRedemptions(user.userID);
       fetchUserPointsAndTier(user.userID);
-    } else {
-      console.error("User ID is not available");
-      setError("User ID is not available. Please try again later.");
     }
-  }, [user]);
+  }, [user, navigate]);
+
+  const fetchRewards = async () => {
+    try {
+      const rewardResponse = await axios.get("http://localhost:3001/reward");
+      setRewards(rewardResponse.data);
+    } catch (error) {
+      console.error("Error fetching rewards:", error.message);
+      setError("Failed to load rewards. Please try again later.");
+    }
+  };
+
+  const fetchUserRedemptions = async (userID) => {
+    try {
+      const redemptionsResponse = await axios.get(
+        `http://localhost:3001/reward/redemptions/${userID}`
+      );
+      const formattedRedemptions = redemptionsResponse.data.map(
+        (redemption) => ({
+          redemptionID: redemption.redemptionID,
+          rewardID: redemption.rewardID,
+          rewardName: redemption.rewardName,
+          pointsUsed: redemption.pointsUsed,
+          redeemedAt: redemption.redeemedAt,
+        })
+      );
+      setUserRedemptions(formattedRedemptions);
+    } catch (error) {
+      if (error.response && error.response.status === 404) {
+        console.error("No redemptions found for this user.");
+        setUserRedemptions([]);
+      } else {
+        console.error("Error fetching user redemptions:", error.message);
+        setError("Failed to load your redemptions. Please try again later.");
+      }
+    }
+  };
+
+  const calculateTier = (pointsEarned) => {
+    if (pointsEarned >= 5000) return "diamond";
+    if (pointsEarned >= 2500) return "gold";
+    if (pointsEarned >= 1000) return "silver";
+    return "bronze";
+  };
+
+  const fetchUserPointsAndTier = async (userID) => {
+    try {
+      const userResponse = await axios.get(
+        `http://localhost:3001/reward/user/${userID}`
+      );
+      const userPoints = userResponse.data.points;
+      const userPointsEarned = userResponse.data.pointsEarned;
+      setPoints(userPoints);
+      setPointsEarned(userPointsEarned);
+      setUserTier(calculateTier(userPointsEarned));
+    } catch (error) {
+      console.error("Error fetching user points and tier:", error.message);
+      setError("Failed to load your points and tier. Please try again later.");
+    }
+  };
 
   const handleRedeem = async () => {
     try {
-      // Check if the reward has already been redeemed
       const alreadyRedeemed = userRedemptions.some(
         (r) => r.rewardID === selectedReward.rewardID
       );
@@ -105,22 +104,22 @@ const Reward = () => {
         }
       );
 
-      // Update points and redemptions state
       setPoints((prevPoints) => prevPoints - selectedReward.pointsRequired);
       setUserRedemptions((prevRedemptions) => [
         ...prevRedemptions,
         response.data.redemption,
       ]);
 
-      // Update localStorage with the redeemed reward
       const updatedRedemptions = [...userRedemptions, response.data.redemption];
       localStorage.setItem(
         "userRedemptions",
         JSON.stringify(updatedRedemptions)
       );
 
-      const newTier = calculateTier(updatedPoints); // Added this line
-      setUserTier(newTier); // Added this line
+      const newTier = calculateTier(
+        pointsEarned + selectedReward.pointsRequired
+      );
+      setUserTier(newTier);
       setShowModal(false);
       setFeedback("Reward redeemed successfully!");
       setTimeout(() => setFeedback(""), 3000);
@@ -131,7 +130,6 @@ const Reward = () => {
     }
   };
 
-  // Fetch redemptions from localStorage on component mount
   useEffect(() => {
     const savedRedemptions = localStorage.getItem("userRedemptions");
     if (savedRedemptions) {
@@ -174,10 +172,10 @@ const Reward = () => {
           (thresholds[currentTier.toLowerCase()] || 0))) *
       100
     : 100;
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Rewards</h1>
-
       <div className="mb-4">
         <button
           onClick={() => setActiveTab("rewards")}
@@ -242,133 +240,96 @@ const Reward = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                {rewards.length > 0 ? (
-                  rewards.map((reward) => {
-                    const isRedeemed = userRedemptions.some(
-                      (r) => r.rewardID === reward.rewardID
-                    );
-                    const isDisabled =
-                      points < reward.pointsRequired || isRedeemed;
-                    return (
-                      <div
-                        key={reward.rewardID}
-                        className="bg-white shadow-lg rounded-lg p-4 relative"
-                      >
-                        {reward.image && (
-                          <img
-                            src={reward.image}
-                            alt={reward.name}
-                            className="w-24 h-32 object-cover rounded-md mb-4 max-w-xs mx-auto"
-                          />
-                        )}
-                        <h2 className="text-lg font-bold mb-2">
-                          {reward.name}
-                        </h2>
-                        <p className="text-gray-700 mb-2">
-                          Points Required: {reward.pointsRequired}
-                        </p>
-                        <button
-                          onClick={() => {
-                            if (isDisabled) return;
-                            setSelectedReward(reward);
-                            setShowModal(true);
-                          }}
-                          disabled={isDisabled}
-                          className={`px-4 py-2 mt-4 rounded-lg ${
-                            isDisabled
-                              ? "bg-gray-300"
-                              : "bg-green-600 text-white"
-                          }`}
-                        >
-                          {isRedeemed
-                            ? "Redeemed"
-                            : isDisabled
-                            ? "Not Enough Points"
-                            : "Redeem"}
-                        </button>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div>No rewards available</div>
-                )}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {rewards.map((reward) => (
+                  <div
+                    key={reward.rewardID}
+                    className="p-4 border rounded-lg bg-gray-100 shadow-lg"
+                  >
+                    <img
+                      src={reward.image}
+                      alt={reward.name}
+                      className="w-full h-32 object-cover mb-4"
+                    />
+
+                    <h3 className="text-lg font-semibold mb-2">
+                      {reward.name}
+                    </h3>
+                    <p className="text-gray-600 mb-2">{reward.description}</p>
+                    <p className="text-green-600 font-bold">
+                      {reward.pointsRequired} Points
+                    </p>
+                    <button
+                      onClick={() => {
+                        setSelectedReward(reward);
+                        setShowModal(true);
+                      }}
+                      className="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                    >
+                      Redeem
+                    </button>
+                  </div>
+                ))}
               </div>
             </>
           )}
 
           {activeTab === "redemptions" && (
             <div>
-              <h2 className="text-lg font-bold mb-4">Your Redemptions</h2>
               {userRedemptions.length > 0 ? (
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="px-4 py-2 border-b text-left">
-                        Redemption ID
-                      </th>
-                      <th className="px-4 py-2 border-b text-left">
-                        Reward Name
-                      </th>
-                      <th className="px-4 py-2 border-b text-left">
-                        Points Used
-                      </th>
-                      <th className="px-4 py-2 border-b text-left">
-                        Redeemed At
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {userRedemptions.map((redemption) => (
-                      <tr key={redemption.redemptionID}>
-                        <td className="px-4 py-2 border-b">
-                          {redemption.redemptionID}
-                        </td>
-                        <td className="px-4 py-2 border-b">
-                          {redemption.rewardName}
-                        </td>
-                        <td className="px-4 py-2 border-b">
-                          {redemption.pointsUsed}
-                        </td>
-                        <td className="px-4 py-2 border-b">
-                          {new Date(redemption.redeemedAt).toLocaleDateString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <ul>
+                  {userRedemptions.map((redemption) => (
+                    <li
+                      key={redemption.redemptionID}
+                      className="mb-4 p-4 border rounded-lg bg-gray-100"
+                    >
+                      <h3 className="text-lg font-semibold mb-2">
+                        {redemption.rewardName}
+                      </h3>
+                      <p className="text-gray-600 mb-1">
+                        Points Used: {redemption.pointsUsed}
+                      </p>
+                      <p className="text-gray-600">
+                        Redeemed On:{" "}
+                        {new Date(redemption.redeemedAt).toLocaleDateString()}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <div>No redemptions available</div>
+                <p>You have not redeemed any rewards yet.</p>
               )}
             </div>
           )}
-
-          {showModal && selectedReward && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-              <div className="bg-white p-6 rounded-lg shadow-lg">
-                <h2 className="text-lg font-bold mb-4">Confirm Redemption</h2>
-                <p className="mb-4">
-                  Are you sure you want to redeem {selectedReward.name} for{" "}
-                  {selectedReward.pointsRequired} points?
-                </p>
-                <div className="flex justify-end">
-                  <button
-                    onClick={() => setShowModal(false)}
-                    className="px-4 py-2 mr-2 rounded-lg bg-gray-300"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleRedeem}
-                    className="px-4 py-2 rounded-lg bg-green-600 text-white"
-                  >
-                    Redeem
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
         </>
+      )}
+
+      {showModal && selectedReward && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg">
+            <h2 className="text-lg font-bold mb-4">
+              Are you sure you want to redeem{" "}
+              <span className="font-semibold">{selectedReward.name}</span>?
+            </h2>
+            <p className="mb-4">
+              This will cost you {selectedReward.pointsRequired} points.
+            </p>
+            <div className="flex justify-end">
+              <button
+                onClick={handleRedeem}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+              >
+                Confirm
+              </button>
+              <button
+                onClick={() => setShowModal(false)}
+                className="ml-4 px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
