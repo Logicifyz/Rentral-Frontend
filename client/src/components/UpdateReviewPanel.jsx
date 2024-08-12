@@ -4,6 +4,7 @@ import useUserStore from './userStore';
 
 function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
   const currentUser = useUserStore(state => state.user);
+  const [title, setTitle] = useState('');
   const [rating, setRating] = useState(1);
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
@@ -26,6 +27,7 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
       });
       if (response.data.success) {
         const reviewData = response.data.data;
+        setTitle(reviewData.title);
         setRating(reviewData.rating);
         setReviewText(reviewData.reviewText || '');
         setItemCondition(reviewData.itemCondition);
@@ -46,6 +48,7 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
   const handleSubmit = async () => {
     try {
       const formData = new FormData();
+      formData.append('title', title);
       formData.append('rating', rating);
       formData.append('reviewText', reviewText);
       formData.append('itemCondition', itemCondition);
@@ -81,6 +84,19 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
       {error && <p className="text-red-500 mb-4">{error}</p>}
       {successMessage && <p className="text-green-500 mb-4">{successMessage}</p>}
       
+      <div className="mb-4">
+        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+        <input
+          type="text"
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter review title"
+          required
+        />
+      </div>
+
       <div className="mb-4">
         <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-1">Rating</label>
         <input

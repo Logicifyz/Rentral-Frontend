@@ -5,6 +5,7 @@ import useUserStore from './userStore';
 function CreateReviewPanel({ onReviewCreated }) {
   const currentUser = useUserStore(state => state.user);
   const [orderID, setOrderID] = useState('');
+  const [title, setTitle] = useState('');
   const [rating, setRating] = useState(1);
   const [reviewText, setReviewText] = useState('');
   const [itemCondition, setItemCondition] = useState('Excellent');
@@ -21,6 +22,7 @@ function CreateReviewPanel({ onReviewCreated }) {
     try {
       const formData = new FormData();
       formData.append('orderID', orderID);
+      formData.append('title', title);
       formData.append('rating', rating);
       formData.append('reviewText', reviewText);
       formData.append('itemCondition', itemCondition);
@@ -65,6 +67,19 @@ function CreateReviewPanel({ onReviewCreated }) {
           onChange={(e) => setOrderID(e.target.value)}
           className="w-full p-2 border border-gray-300 rounded-lg"
           placeholder="Enter Order ID"
+          required
+        />
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+        <input
+          type="text"
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="w-full p-2 border border-gray-300 rounded-lg"
+          placeholder="Enter review title"
           required
         />
       </div>

@@ -1,10 +1,11 @@
 import React from 'react';
-import { Star, Edit2, Trash2 } from 'lucide-react';
+import { Star, Edit2, Trash2, User } from 'lucide-react';
 
 function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
   const {
     reviewID,
     orderID,
+    title,
     rating,
     reviewText,
     itemCondition,
@@ -13,7 +14,8 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
     image,
     reviewerUsername,
     revieweeUsername,
-    itemName
+    itemName,
+    reviewerProfilePic
   } = review;
 
   const formatDate = (dateString) => {
@@ -30,18 +32,25 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-4">
       <div className="flex justify-between items-start mb-4">
-        <div>
-          <h3 className="text-lg font-semibold">Order #{orderID}</h3>
-          <p className="text-sm text-gray-500">Item: {itemName}</p>
-          <p className="text-sm text-gray-500">Reviewer: {reviewerUsername}</p>
-          <p className="text-sm text-gray-500">Reviewee: {revieweeUsername}</p>
-          <p className="text-sm text-gray-500">{formatDate(reviewDate)}</p>
+        <div className="flex items-center">
+          {reviewerProfilePic ? (
+            <img src={reviewerProfilePic} alt={reviewerUsername} className="w-10 h-10 rounded-full mr-3" />
+          ) : (
+            <User className="w-10 h-10 rounded-full mr-3 bg-gray-200 p-2" />
+          )}
+          <div>
+            <p className="font-semibold">{reviewerUsername}</p>
+            <p className="text-sm text-gray-500">{formatDate(reviewDate)}</p>
+          </div>
         </div>
         <div className="flex items-center">
           <span className="text-xl font-bold mr-1">{rating}</span>
           <Star className="w-5 h-5 text-yellow-400 fill-current" />
         </div>
       </div>
+      <h3 className="text-lg font-semibold mb-2">{title}</h3>
+      <p className="text-sm text-gray-600 mb-2">Order #{orderID} | Item: {itemName}</p>
+      <p className="text-sm text-gray-600 mb-4">Reviewee: {revieweeUsername}</p>
       {image && (
         <img
           src={image}
