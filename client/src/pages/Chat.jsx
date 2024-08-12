@@ -7,6 +7,8 @@ import useUserStore from '../components/userStore';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Highlighter from 'react-highlight-words';
 import defaultProfilePicture from "../defaultprofilepic.jpeg";
+import CreateReviewPanel from '../components/CreateReviewPanel';
+import Modal from 'react-modal';  
 
 const Chat = () => {
     const [chats, setChats] = useState([]);
@@ -17,7 +19,9 @@ const Chat = () => {
     const [onlineUsers, setOnlineUsers] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isSearchActive, setIsSearchActive] = useState(false);
-    const [profilePictures, setProfilePictures] = useState({}); // New state to store profile pictures
+    const [profilePictures, setProfilePictures] = useState({});
+    const [showReviewPanel, setShowReviewPanel] = useState(false);
+    const [reviewOrderId, setReviewOrderId] = useState(null);
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
     const location = useLocation();
@@ -30,7 +34,7 @@ const Chat = () => {
         // Sort Orders by createdAt in descending order to get the latest order
         const sortedOrders = [...selectedChat.Orders].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-        return sortedOrders[0]; // Return the most recent order
+        return sortedOrders[0];
     };
 
     const hasPendingOrAcceptedOffer = getOrder() && 
@@ -113,14 +117,14 @@ const Chat = () => {
                             createdAt: offer.createdAt || new Date().toISOString(),
                             type: 'offer'
                         }],
-                        Orders: [...prevChat.Orders, offer], // Add or update the orders array
+                        Orders: [...prevChat.Orders, offer],
                     };
                 } else {
                     return prevChat;
                 }
             });
         });
-    
+
         socketRef.current.on('update_offer', ({ order, message }) => {
             console.log('Offer updated via WebSocket:', order, message);
         
@@ -135,9 +139,9 @@ const Chat = () => {
                     ? prevChat.messages.map(msg => msg.id === message.id ? message : msg)
                     : [...prevChat.messages, {
                         ...message,
-                        sender_id: message.sender_id, // Ensure the sender_id is kept as the one who triggered the action
+                        sender_id: message.sender_id,
                     }];
-        
+
                 return {
                     ...prevChat,
                     Orders: updatedOrders,
@@ -146,31 +150,31 @@ const Chat = () => {
             });
         });
         
-    
+        
         socketRef.current.on('delete_message', ({ id }) => {
             setSelectedChat((prevChat) => ({
                 ...prevChat,
                 messages: prevChat.messages.filter((msg) => msg.id !== id),
             }));
         });
-    
+
         socketRef.current.on('connect_error', (error) => {
             console.error('WebSocket connection error:', error);
         });
-    
+
         socketRef.current.on('disconnect', (reason) => {
             console.log('Disconnected from WebSocket server:', reason);
         });
-    
+
         return () => {
             socketRef.current.disconnect();
         };
     }, [user]);
-    
+
     const fetchProfilePicture = async (userID) => {
         try {
             if (profilePictures[userID]) {
-                return profilePictures[userID]; // Return cached profile picture if it exists
+                return profilePictures[userID];
             }
 
             const response = await axios.post('http://localhost:3001/api/messages/profile-picture', { userID });
@@ -212,7 +216,7 @@ const Chat = () => {
     };
 
     const handleSelectChat = async (chat) => {
-        setSelectedChat(null); // Reset selectedChat to ensure proper update sequence
+        setSelectedChat(null);
 
         try {
             const response = await axios.get(
@@ -234,8 +238,8 @@ const Chat = () => {
                 messages: fetchedChat.Messages,
                 receiver: fetchedChat.user1?.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
                 listing: fetchedChat.Item,
-                Orders: fetchedChat.Orders, // Make sure Orders is handled as an array
-                profilePic, // Store the receiver's profile picture
+                Orders: fetchedChat.Orders,
+                profilePic,
             });
 
             if (socketRef.current) {
@@ -343,7 +347,7 @@ const Chat = () => {
                             createdAt: new Date().toISOString(),
                             type: 'offer'
                         }],
-                        Orders: [...prevChat.Orders, response.data], // Update Orders array
+                        Orders: [...prevChat.Orders, response.data],
                     };
                 } else {
                     return prevChat;
@@ -720,7 +724,7 @@ const Chat = () => {
                 <div className="relative mb-4">
                     <input
                         type="text"
-                        placeholder="Search messages, listings, usernames"
+                        placeholder="Search listings or usernames"
                         value={searchTerm}
                         onChange={handleSearchChange}
                         className="w-full p-2 border rounded"
@@ -943,14 +947,30 @@ const Chat = () => {
                         {/* Show Leave a Review button for both renter and rentee when the rental is completed */}
                         {getOrder() && getOrder().status === 'completed' && (
                             <>
-                                {getOrder().renteeId === user.userID && (
+                                {getOrder().renteeId === user.userID && !localStorage.getItem(`reviewSubmitted_${getOrder().orderid}`) && (
                                     <div className="mt-4">
-                                        <button className="bg-yellow-500 text-white px-4 py-2 rounded">Leave a Review</button>
+                                        <button
+                                            className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                            onClick={() => {
+                                                setReviewOrderId(getOrder()?.orderid);
+                                                setShowReviewPanel(true);
+                                            }}
+                                        >
+                                            Leave a Review
+                                        </button>
                                     </div>
                                 )}
-                                {getOrder().renterId === user.userID && (
+                                {getOrder().renterId === user.userID && !localStorage.getItem(`reviewSubmitted_${getOrder().orderid}`) && (
                                     <div className="mt-4">
-                                        <button className="bg-yellow-500 text-white px-4 py-2 rounded">Leave a Review</button>
+                                        <button
+                                            className="bg-yellow-500 text-white px-4 py-2 rounded"
+                                            onClick={() => {
+                                                setReviewOrderId(getOrder()?.orderid);
+                                                setShowReviewPanel(true);
+                                            }}
+                                        >
+                                            Leave a Review
+                                        </button>
                                     </div>
                                 )}
                             </>
@@ -980,6 +1000,23 @@ const Chat = () => {
                             </form>
                         )}
 
+                        {/* Render CreateReviewPanel as a Modal */}
+                        <Modal
+                            isOpen={showReviewPanel}
+                            onRequestClose={() => setShowReviewPanel(false)}
+                            contentLabel="Create Review"
+                            className="fixed inset-0 flex items-center justify-center z-50"
+                            overlayClassName="fixed inset-0 bg-black bg-opacity-50"
+                        >
+                            <CreateReviewPanel
+                                orderId={reviewOrderId}
+                                onReviewCreated={() => {
+                                    setShowReviewPanel(false);
+                                    fetchChats();
+                                }}
+                                onCancel={() => setShowReviewPanel(false)}
+                            />
+                        </Modal>
                     </>
                 ) : (
                     <p className="text-gray-500">Select a chat to start messaging</p>
@@ -1018,4 +1055,3 @@ const Chat = () => {
 };
 
 export default Chat;
-// fixed branch 
