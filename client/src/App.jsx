@@ -39,6 +39,7 @@ function App() {
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/register" element={<Layout><Register /></Layout>} />
         <Route path="/login" element={<Layout><Login /></Layout>} />
+        <Rout e path="/resetpassword/:resetToken" element={<Layout><PasswordResetForm /></Layout>} />
         <Route path="/gallery" element={<Layout><ItemList /></Layout>} />
         <Route path="/items/:listing_id" element={<Layout><ItemDetails /></Layout>} />
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
