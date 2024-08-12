@@ -18,6 +18,8 @@ import ManageItems from './components/ManageItems';
 import ItemDetails from './components/ItemDetail';
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx";
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
+import Reward from "./components/Reward.jsx";
+import RewardManagement from './components/RewardManagement';
 import OrderManagement from "./components/OrderManagement.jsx";
 import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
@@ -52,10 +54,11 @@ function App() {
           <Route path="/order-management" element={<OrderManagement />} />
           <Route path="/chat" element={<Layout><Chat /></Layout>} />
           <Route path="/learn" element={<Layout><LearnMore /></Layout>} />
-          <Route path="/mockchat" element={<Layout><MockChat /></Layout>} />
+          <Route path="/rewards" element={<Layout><Reward /></Layout>} />
           <Route path="/profile/:userID" element={<Layout><OthersProfileView /></Layout>} />
           <Route path="/session-expiring" element={<Layout><SessionExpired /></Layout>} /> {/* Add this line */}
           <Route path="/contactus" element={<Layout><ContactForm /></Layout>} />
+
 
           {/* Protected Routes */}
           {user ? (
