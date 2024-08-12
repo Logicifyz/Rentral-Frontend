@@ -3,13 +3,13 @@ import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import Joi from 'joi';
 import useUserStore from './userStore';
+import DeleteAccountButton from './DeleteAccountButton'; // Import DeleteAccountButton component
 
 const ChangePasswordPanel = () => {
     const { register, handleSubmit, formState: { errors }, setError: setFormError } = useForm();
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
-    const [deleteError, setDeleteError] = useState(''); // State for deletion errors
     const [showOldPassword, setShowOldPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -73,20 +73,6 @@ const ChangePasswordPanel = () => {
             }
         } finally {
             setLoading(false);
-        }
-    };
-
-    const handleDeleteAccount = async () => {
-        try {
-            const token = user.token;
-            await axios.delete('http://localhost:3001/api/deleteaccount', {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-            // Log out the user or redirect as needed
-        } catch (error) {
-            setDeleteError('Failed to delete account. Please try again.');
         }
     };
 
@@ -189,19 +175,13 @@ const ChangePasswordPanel = () => {
                     <div className="bg-white p-6 rounded-lg shadow-lg w-1/3">
                         <h3 className="text-xl font-semibold mb-4">Confirm Delete Account</h3>
                         <p className="mb-4">Are you sure you want to delete your account? This action cannot be undone.</p>
-                        {deleteError && <p className="text-red-500 text-sm mb-4">{deleteError}</p>} {/* Display deletion error */}
-                        <div className="flex justify-end">
+                        <DeleteAccountButton /> {/* Use the DeleteAccountButton component */}
+                        <div className="flex justify-end mt-4">
                             <button
-                                className="mr-2 bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700"
+                                className="bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700"
                                 onClick={() => setShowConfirmDelete(false)}
                             >
                                 Cancel
-                            </button>
-                            <button
-                                className="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700"
-                                onClick={handleDeleteAccount}
-                            >
-                                Confirm Delete
                             </button>
                         </div>
                     </div>
