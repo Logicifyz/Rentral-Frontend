@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import useUserStore from './userStore';
-import { Star, Package, MessageCircle, Image as ImageIcon, Send } from 'lucide-react';
+import { Star, Package, MessageCircle, Image as ImageIcon, Send, X } from 'lucide-react';
 
-function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
+function UpdateReviewPanel({ reviewID, onUpdateComplete, onCancel }) {
   const currentUser = useUserStore(state => state.user);
   const [title, setTitle] = useState('');
   const [rating, setRating] = useState(1);
@@ -184,15 +184,25 @@ function UpdateReviewPanel({ reviewID, onUpdateComplete }) {
         />
       </div>
 
-      <button
-        onClick={handleSubmit}
-        className="bg-green-800 text-white py-3 px-6 rounded-lg hover:bg-green-900 transition-colors duration-200 flex items-center justify-center w-full"
-      >
-        <Send className="w-5 h-5 mr-2" />
-        Update Review
-      </button>
+      <div className="flex justify-between mt-6">
+        <button
+          onClick={onCancel}
+          className="bg-gray-300 text-gray-700 py-3 px-6 rounded-lg hover:bg-gray-400 transition-colors duration-200 flex items-center justify-center"
+        >
+          <X className="w-5 h-5 mr-2" />
+          Cancel
+        </button>
+        <button
+          onClick={handleSubmit}
+          className="bg-green-800 text-white py-3 px-6 rounded-lg hover:bg-green-900 transition-colors duration-200 flex items-center justify-center"
+        >
+          <Send className="w-5 h-5 mr-2" />
+          Update Review
+        </button>
+      </div>
     </div>
   );
 }
+
 
 export default UpdateReviewPanel;
