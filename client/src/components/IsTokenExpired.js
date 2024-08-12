@@ -11,4 +11,4 @@ const isTokenExpired = (token) => {
     }
 };
 
-export default isTokenExpired;
+export default isTokenExpired; 
