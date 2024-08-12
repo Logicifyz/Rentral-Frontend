@@ -46,7 +46,7 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
         <div className="flex justify-between items-start mb-4">
           <div className="flex items-center">
             {reviewerProfilePic ? (
-              <img src={reviewerProfilePic} alt={reviewerUsername} className="w-12 h-12 rounded-full mr-4 border-2 border-green-800" />
+              <img src={reviewerProfilePic} alt={reviewerUsername} className="w-12 h-12 rounded-full mr-4 border-2 border-green-800 object-cover" />
             ) : (
               <div className="w-12 h-12 rounded-full mr-4 bg-green-100 flex items-center justify-center">
                 <User className="w-6 h-6 text-green-800" />
@@ -62,38 +62,44 @@ function ReviewCard({ review, onUpdate, onDelete, currentUserID }) {
             <Star className="w-5 h-5 text-green-800 fill-current" />
           </div>
         </div>
-        <h3 className="text-xl font-bold mb-2 text-gray-800">{title}</h3>
-        <p className="text-sm text-gray-600 mb-2 flex items-center">
-          <Package className="w-4 h-4 mr-2 text-gray-400" />
-          Order #{orderID} • Item: {itemName}
-        </p>
-        <p className="text-sm text-gray-600 mb-4 flex items-center">
-          <User className="w-4 h-4 mr-2 text-gray-400" />
-          Reviewed: {revieweeUsername}
-        </p>
-        {image && (
-          <img
-            src={image}
-            alt="Review"
-            className="w-full h-56 object-cover rounded-md mb-4"
-          />
-        )}
-        <p className="text-gray-700 mb-6 leading-relaxed">{reviewText}</p>
-        <div className="grid grid-cols-2 gap-6 mb-6">
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <h4 className="font-semibold text-sm text-gray-600 mb-2 flex items-center">
+        <div className="flex justify-between">
+          <div className="flex-1 pr-4">
+            <h3 className="text-xl font-bold mb-2 text-gray-800">{title}</h3>
+            <p className="text-sm text-gray-600 mb-2 flex items-center">
               <Package className="w-4 h-4 mr-2 text-gray-400" />
-              Item Condition
-            </h4>
-            <p className="text-gray-800">{itemCondition}</p>
+              Order #{orderID} • Item: {itemName}
+            </p>
+            <p className="text-sm text-gray-600 mb-4 flex items-center">
+              <User className="w-4 h-4 mr-2 text-gray-400" />
+              Reviewed: {revieweeUsername}
+            </p>
+            <p className="text-gray-700 mb-6 leading-relaxed">{reviewText}</p>
+            <div className="grid grid-cols-2 gap-6 mb-6">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-sm text-gray-600 mb-2 flex items-center">
+                  <Package className="w-4 h-4 mr-2 text-gray-400" />
+                  Item Condition
+                </h4>
+                <p className="text-gray-800">{itemCondition}</p>
+              </div>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-sm text-gray-600 mb-2 flex items-center">
+                  <MessageCircle className="w-4 h-4 mr-2 text-gray-400" />
+                  Communication
+                </h4>
+                <p className="text-gray-800">{communicationWithOwner}</p>
+              </div>
+            </div>
           </div>
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <h4 className="font-semibold text-sm text-gray-600 mb-2 flex items-center">
-              <MessageCircle className="w-4 h-4 mr-2 text-gray-400" />
-              Communication
-            </h4>
-            <p className="text-gray-800">{communicationWithOwner}</p>
-          </div>
+          {image && (
+            <div className="w-48 h-48 flex-shrink-0">
+              <img
+                src={image}
+                alt="Review"
+                className="w-full h-full object-cover rounded-md"
+              />
+            </div>
+          )}
         </div>
       </div>
       {isReviewer && (
