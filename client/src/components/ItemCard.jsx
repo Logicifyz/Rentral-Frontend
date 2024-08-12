@@ -4,9 +4,8 @@ import axios from 'axios';
 import useOtherUserStore from './otheruserStore';
 import useLikeStore from '../components/likeStore';
 import { Carousel } from 'react-responsive-carousel';
+import defaultProfilePicture from "../defaultprofilepic.jpeg"; // Replace with the actual path to the default profile picture
 import 'react-responsive-carousel/lib/styles/carousel.min.css'; // Import carousel styles
-
-const defaultProfilePicture = '/defaultprofilepic.jpeg';
 
 const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, userId, onLike, isLiked }) => {
   const [ownerDetails, setOwnerDetails] = useState(null);

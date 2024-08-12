@@ -5,9 +5,10 @@ import useUserStore from '../components/userStore';
 import useOtherUserStore from '../components/otheruserStore';
 import { Carousel } from 'react-responsive-carousel';
 import 'react-responsive-carousel/lib/styles/carousel.min.css'; // Import carousel styles
+import defaultProfilePicture from "../defaultprofilepic.jpeg"; // Replace with the actual path to the default profile picture
+
 import ItemCard from './ItemCard'; // Import ItemCard for rendering similar items
 
-const defaultProfilePicture = '../defaultprofilepic.jpeg';
 
 const ItemDetails = () => {
     const { listing_id } = useParams();
