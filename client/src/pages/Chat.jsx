@@ -6,6 +6,7 @@ import { io } from 'socket.io-client';
 import useUserStore from '../components/userStore';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Highlighter from 'react-highlight-words';
+import defaultProfilePicture from "../defaultprofilepic.jpeg";
 
 const Chat = () => {
     const [chats, setChats] = useState([]);
@@ -16,6 +17,7 @@ const Chat = () => {
     const [onlineUsers, setOnlineUsers] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isSearchActive, setIsSearchActive] = useState(false);
+    const [profilePictures, setProfilePictures] = useState({}); // New state to store profile pictures
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
     const location = useLocation();
@@ -165,6 +167,22 @@ const Chat = () => {
         };
     }, [user]);
     
+    const fetchProfilePicture = async (userID) => {
+        try {
+            if (profilePictures[userID]) {
+                return profilePictures[userID]; // Return cached profile picture if it exists
+            }
+
+            const response = await axios.post('http://localhost:3001/api/messages/profile-picture', { userID });
+            const profilePic = response.data.profilePic || defaultProfilePicture;
+            setProfilePictures(prev => ({ ...prev, [userID]: profilePic }));
+            return profilePic;
+        } catch (error) {
+            console.error('Error fetching profile picture:', error);
+            return defaultProfilePicture;
+        }
+    };
+
     const fetchChats = async () => {
         if (!user.token) {
             console.error('No user token found');
@@ -175,7 +193,19 @@ const Chat = () => {
             const response = await axios.get('http://localhost:3001/api/messages', {
                 headers: { Authorization: `Bearer ${user.token}` },
             });
-            setChats(response.data);
+
+            const chatsWithPictures = await Promise.all(
+                response.data.map(async (chat) => {
+                    const otherUserID = chat.user1.userID === user.userID ? chat.user2.userID : chat.user1.userID;
+                    const profilePic = await fetchProfilePicture(otherUserID);
+                    return {
+                        ...chat,
+                        profilePic,
+                    };
+                })
+            );
+
+            setChats(chatsWithPictures);
         } catch (error) {
             console.error('Error fetching chats:', error);
         }
@@ -196,12 +226,16 @@ const Chat = () => {
 
             console.log('Fetched Chat:', fetchedChat);
 
+            const receiverID = fetchedChat.user1?.userID === user.userID ? fetchedChat.user2?.userID : fetchedChat.user1?.userID;
+            const profilePic = await fetchProfilePicture(receiverID);
+
             setSelectedChat({
                 ...fetchedChat,
                 messages: fetchedChat.Messages,
                 receiver: fetchedChat.user1?.userID === user.userID ? fetchedChat.user2 : fetchedChat.user1,
                 listing: fetchedChat.Item,
                 Orders: fetchedChat.Orders, // Make sure Orders is handled as an array
+                profilePic, // Store the receiver's profile picture
             });
 
             if (socketRef.current) {
@@ -729,7 +763,7 @@ const Chat = () => {
                                         })}
                                         onClick={() => handleSelectChat(chat)}
                                     >
-                                        <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                                        <img src={profilePictures[otherUser?.userID] || defaultProfilePicture} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
                                         <div>
                                             <h3 className="text-lg font-semibold">{highlightText(otherUser ? otherUser.username : 'User has been deleted')}</h3>
                                             <p className="text-sm text-gray-500">{highlightText(chat.Item?.name || 'Item has been deleted')}</p>
@@ -766,7 +800,7 @@ const Chat = () => {
                                 })}
                                 onClick={() => handleSelectChat(chat)}
                             >
-                                <img src={otherUser?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                                <img src={profilePictures[otherUser?.userID] || defaultProfilePicture} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
                                 <div>
                                     <h3 className="text-lg font-semibold">{otherUser ? otherUser.username : 'User has been deleted'}</h3>
                                     <p className="text-sm text-gray-500">{chat.Item?.name || 'Item has been deleted'}</p>
@@ -791,7 +825,7 @@ const Chat = () => {
                 {selectedChat ? (
                     <>
                         <div className="flex items-center mb-4">
-                            <img src={selectedChat.receiver?.profilePicture || "https://via.placeholder.com/150"} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
+                            <img src={profilePictures[selectedChat.receiver?.userID] || defaultProfilePicture} alt="Profile" className="w-12 h-12 rounded-full mr-4" />
                             <div>
                                 <h2 className="text-xl font-bold">{selectedChat.receiver?.username || 'User has been deleted'}</h2>
                                 <p className="text-sm text-gray-500">{selectedChat.receiver ? (onlineUsers.includes(selectedChat.receiver.userID) ? 'Online' : 'Offline') : 'User has been deleted'}</p>
