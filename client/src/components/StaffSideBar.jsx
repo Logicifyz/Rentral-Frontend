@@ -91,6 +91,27 @@ const Sidebar = ({ setView }) => {
             <span className="cursor-pointer">Orders</span>
           </a>
           <a
+            onClick={() => handleButtonClick("rewardmanagement")}
+            className={`text-sm font-medium pb-2 ${
+              activeButton === "rewardmanagement"
+                ? "text-green-700 border-b-2 border-green-700"
+                : "text-gray-700 hover:text-gray-900"
+            }`}
+            style={activeButton === "rewardmanagement" ? { color: "#275B3A" } : {}}
+          >
+            <span className="justify-center items-center flex cursor-pointer">
+              <svg
+                className="w-5 h-5 mr-4"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+              </svg>
+            </span>
+            <span className='cursor-pointer'>Rewards</span>
+          </a>
+          <a
             onClick={() => handleButtonClick("userlist")}
             className={`text-sm font-medium pb-2 ${
               activeButton === "userlist"
@@ -111,6 +132,7 @@ const Sidebar = ({ setView }) => {
             </span>
             <span className='cursor-pointer'>Users</span>
           </a>
+         
         </div>
         <div className="mt-8">
           <a

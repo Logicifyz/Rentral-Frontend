@@ -18,8 +18,8 @@ import ManageItems from './components/ManageItems';
 import ItemDetails from './components/ItemDetail';
 import SendPasswordResetEmail from "./components/SendPasswordResetEmail.jsx"; // Import SendPasswordResetEmail component
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx"; // Import VerifyEmailPage component
-// import Rewards from "./components/Reward.jsx";
-// import RewardManagement from './components/RewardManagement';
+import Reward from "./components/Reward.jsx";
+import RewardManagement from './components/RewardManagement';
 import OrderManagement from "./components/OrderManagement.jsx";
 import Orders from "./components/Orders.jsx";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
@@ -27,6 +27,7 @@ import OthersProfileView from "./pages/OthersProfileView.jsx";
 import Chat from "./pages/Chat.jsx";
 import LearnMore from "./pages/Learnmore.jsx";
 import MockChat from "./pages/mockchat.jsx";
+
 function App() {
   const user = useUserStore(state => state.user); // Fetch user state from the store
   // Function to check if the user is staff
@@ -46,8 +47,8 @@ function App() {
         <Route path="/send-password-reset-email" element={<SendPasswordResetEmail />} />
         <Route path="/resetpassword/:resetToken" element={<PasswordResetForm />} />
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
-        {/* <Route path="/rewards" element={<Rewards />} />
-        <Route path="/reward-management" element={<RewardManagement />} /> */}
+        <Route path="/rewards" element={<Layout><Reward /></Layout>} />
+
         <Route path="/orders" element={<Orders />} />
         <Route path="/order-management" element={<OrderManagement />} />
         <Route path="/chat" element={<Layout><Chat /></Layout>} />
