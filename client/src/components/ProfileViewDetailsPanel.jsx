@@ -3,7 +3,6 @@ import axios from 'axios';
 import useUserStore from '../components/userStore';
 import Modal from 'react-modal';
 import { useNavigate } from 'react-router-dom';
-import { set } from 'date-fns';
 
 Modal.setAppElement('#root');
 
@@ -26,6 +25,7 @@ const ProfileViewDetailsPanel = () => {
     const fetchProfileData = async () => {
       try {
         const token = user?.token;
+  
         if (!token) {
           throw new Error('No token found');
         }
@@ -35,6 +35,7 @@ const ProfileViewDetailsPanel = () => {
             Authorization: `Bearer ${token}`,
           },
         });
+        
         setProfile(profileResponse.data.user);
 
         const followersResponse = await axios.get(`http://localhost:3001/api/${user.userID}/followers`);
@@ -44,7 +45,7 @@ const ProfileViewDetailsPanel = () => {
         const followingResponse = await axios.get(`http://localhost:3001/api/${user.userID}/following`);
         setFollowing(followingResponse.data);
         setFilteredFollowing(followingResponse.data);
-
+        
         setLoading(false);
       } catch (error) {
         console.error('Error fetching profile data:', error);
@@ -52,7 +53,6 @@ const ProfileViewDetailsPanel = () => {
         setLoading(false);
       }
     };
-
 
     const fetchUserTier = async (userID) => {
       try {
@@ -66,13 +66,10 @@ const ProfileViewDetailsPanel = () => {
     };
 
     if (user?.userID) {
-      fetchProfile();
+      fetchProfileData(); // Corrected function name
       fetchUserTier(user.userID);
     }
-  }, [user?.token, user?.userID]);
-  
-    fetchProfileData();
-  }, [user?.token]);
+  }, [user?.token, user?.userID]); // Fixed the dependencies array
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
@@ -162,7 +159,6 @@ const ProfileViewDetailsPanel = () => {
     navigate(`/profile/${userID}`);
   };
 
-
   if (loading) {
     return <div>Loading...</div>;
   }
@@ -195,6 +191,14 @@ const ProfileViewDetailsPanel = () => {
         <p className="text-gray-600">Joined {new Date(profile.createdAt).toLocaleDateString()}</p>
 
         <p className="text-black-600 mt-2 w-96">{profile.bio ? profile.bio : 'No bio yet'}</p>
+        <div className="mt-4">
+          <p className="text-gray-600 cursor-pointer" onClick={() => setIsFollowersModalOpen(true)}>
+            Followers: {followers.length}
+          </p>
+          <p className="text-gray-600 cursor-pointer" onClick={() => setIsFollowingModalOpen(true)}>
+            Following: {following.length}
+          </p>
+        </div>
         {userTier && (
           <div className="mt-4 flex items-center">
             <img
@@ -205,16 +209,6 @@ const ProfileViewDetailsPanel = () => {
             <span className="text-lg font-semibold">{currentTier.charAt(0).toUpperCase() + currentTier.slice(1)} Tier</span>
           </div>
         )}
-
-        <p className="text-black-600 mt-2 w-96">{profile.bio || 'No bio yet'}</p>
-        <div className="mt-4">
-          <p className="text-gray-600 cursor-pointer" onClick={() => setIsFollowersModalOpen(true)}>
-            Followers: {followers.length}
-          </p>
-          <p className="text-gray-600 cursor-pointer" onClick={() => setIsFollowingModalOpen(true)}>
-            Following: {following.length}
-          </p>
-        </div>
 
       </div>
 

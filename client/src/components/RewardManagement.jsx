@@ -314,11 +314,11 @@ const RewardManagement = () => {
             <table className="min-w-full bg-white border border-gray-300">
               <thead>
                 <tr>
-                  <th className="px-4 py-2 border-b">Name</th>
-                  <th className="px-4 py-2 border-b">Description</th>
-                  <th className="px-4 py-2 border-b">Points Required</th>
-                  <th className="px-4 py-2 border-b">Image</th>
-                  <th className="px-4 py-2 border-b">Actions</th>
+                  <th className="px-4 py-2 border-b text-left">Name</th>
+                  <th className="px-4 py-2 border-b text-left">Description</th>
+                  <th className="px-4 py-2 border-b text-left">Points Required</th>
+                  <th className="px-4 py-2 border-b text-left">Image</th>
+                  <th className="px-4 py-2 border-b text-left">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -431,9 +431,9 @@ const RewardManagement = () => {
             <table className="min-w-full bg-white border border-gray-300">
               <thead>
                 <tr>
-                  <th className="px-4 py-2 border-b">User ID</th>
-                  <th className="px-4 py-2 border-b">Reward Name</th>
-                  <th className="px-4 py-2 border-b">Redemption Date</th>
+                  <th className="px-4 py-2 border-b text-left">User ID</th>
+                  <th className="px-4 py-2 border-b text-left">Reward Name</th>
+                  <th className="px-4 py-2 border-b text-left">Redemption Date</th>
                 </tr>
               </thead>
               <tbody>
