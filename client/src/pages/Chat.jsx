@@ -24,6 +24,7 @@ const Chat = () => {
     const [showReviewPanel, setShowReviewPanel] = useState(false);
     const [reviewOrderId, setReviewOrderId] = useState(null);
     const [itemImages, setItemImages] = useState({}); // Define state for item images
+    const [showSuccessPopup, setShowSuccessPopup] = useState(false); // New state for success pop-up
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
     const location = useLocation();
@@ -358,7 +359,7 @@ const Chat = () => {
                     renterId: user.userID,
                     renteeId: selectedChat.receiver.userID,
                     room_id: selectedChat.room_id,
-                    offerAmount: parseInt(offerAmount,10),
+                    offerAmount: parseInt(offerAmount, 10),
                     offerStatus: 'pending',
                 },
                 {
@@ -407,7 +408,7 @@ const Chat = () => {
             // Step 1: Update the existing offer in the database
             const response = await axios.put(
                 `http://localhost:3001/orders/${order.orderid}`,
-                { offerAmount: parseFloat(offerAmount), offerStatus: 'pending' },
+                { offerAmount: parseInt(offerAmount, 10), offerStatus: 'pending' },
                 {
                     headers: { Authorization: `Bearer ${user.token}` },
                 }
@@ -751,6 +752,12 @@ const Chat = () => {
         }
     }, [location.search, chats]);
 
+    // Function to show the success pop-up and hide it after a delay
+    const showSuccessPopupMessage = () => {
+        setShowSuccessPopup(true);
+        setTimeout(() => setShowSuccessPopup(false), 3000);
+    };
+
     return (
         <div className="flex h-screen bg-gray-100">
             <div className="w-1/4 bg-white p-4 overflow-y-auto">
@@ -878,7 +885,7 @@ const Chat = () => {
                                         />
                                         <div>
                                             <h3 className="text-lg font-bold">{selectedChat.listing?.name}</h3>
-                                            <p className="text-sm text-gray-500">${selectedChat.listing?.price}/h</p>
+                                            <p className="text-sm text-gray-500">${selectedChat.listing?.price}</p>
                                         </div>
                                     </>
                                 ) : (
@@ -1052,10 +1059,28 @@ const Chat = () => {
                                 onReviewCreated={() => {
                                     setShowReviewPanel(false);
                                     fetchChats();
+                                    showSuccessPopupMessage(); // Show the success pop-up when review is submitted
                                 }}
                                 onCancel={() => setShowReviewPanel(false)}
                             />
                         </Modal>
+
+                        {/* Success Pop-up */}
+                        {showSuccessPopup && (
+                            <div className="fixed top-0 left-0 w-full h-full flex items-center justify-center z-50 bg-gray-900 bg-opacity-50">
+                                <div className="bg-white p-4 rounded shadow-lg">
+                                    <h2 className="text-xl font-bold text-green-900 mb-2">Success</h2>
+                                    <p>Review Submitted!</p>
+                                    <button
+                                        onClick={() => setShowSuccessPopup(false)}
+                                        className="mt-4 bg-green-900 text-white px-4 py-2 rounded"
+                                    >
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                     </>
                 ) : (
                     <p className="text-gray-500">Select a chat to start messaging</p>
