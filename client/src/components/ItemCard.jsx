@@ -33,7 +33,7 @@ const ItemCard = ({ item, onEdit, onDelete, showActions, onReport, isLoggedIn, u
     }
 
     const renderCarousel = (images) => {
-        console.log('Images passed to carousel:', images); // Log the images received by the carousel
+        console.log('Images passed to carousel:', images); 
         if (images && images.length > 0) {
             return (
                 <Carousel

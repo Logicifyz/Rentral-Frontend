@@ -39,11 +39,11 @@ function CreateReviewPanel({ orderId, onReviewCreated, onCancel }) {
         });
 
         if (response.data.success) {
-            // Store the review submission state in localStorage
+            
             localStorage.setItem(`reviewSubmitted_${orderId}`, true);
             setSuccessMessage('Review submitted successfully!');
             setError('');
-            onReviewCreated(); // Notify parent component that the review was created
+            onReviewCreated(); 
         } else {
             setError(response.data.message || 'Failed to submit review. Please try again.');
             setSuccessMessage('');

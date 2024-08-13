@@ -6,8 +6,8 @@ import useUserStore from './userStore';
 const DeleteAccountButton = () => {
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteMessage, setDeleteMessage] = useState('');
-    const setUser = useUserStore((state) => state.setUser); // Get setUser function from useUserStore
-    const navigate = useNavigate(); // Hook for navigation in React Router
+    const setUser = useUserStore((state) => state.setUser); 
+    const navigate = useNavigate(); 
 
     const handleDeleteAccount = async () => {
         setIsDeleting(true);
@@ -15,7 +15,6 @@ const DeleteAccountButton = () => {
             const user = useUserStore.getState().user;
             const { userID, token } = user;
             
-            // Make DELETE request to the backend with the userID
             const response = await axios.delete(`http://localhost:3001/api/users/${userID}`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -24,8 +23,8 @@ const DeleteAccountButton = () => {
 
             if (response.status === 200) {
                 setDeleteMessage('Account deleted successfully.');
-                setUser(null); // Clear user state (log out user)
-                navigate('/'); // Redirect to homepage
+                setUser(null); 
+                navigate('/'); 
             } else {
                 setDeleteMessage('Failed to delete account.');
             }

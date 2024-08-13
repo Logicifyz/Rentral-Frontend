@@ -8,7 +8,7 @@ import ReportModal from './ReportModal';
 import useUserStore from '../components/userStore';
 import useLikeStore from '../components/likeStore';
 import { communityOptions } from '../components/communityOptions';
-import isTokenExpired from '../components/IsTokenExpired'; // **Added**: Import your token expiration checker
+import isTokenExpired from '../components/IsTokenExpired'; 
 
 const ItemList = () => {
   const [items, setItems] = useState([]);
@@ -28,11 +28,11 @@ const ItemList = () => {
   const user = useUserStore((state) => state.user);
   const { likedItems, likeItem, unlikeItem } = useLikeStore();
 
-  // **Added**: Check for token expiration on component mount
+ 
   useEffect(() => {
     if (user && isTokenExpired(user.token)) {
-      useUserStore.setState({ user: null }); // Clear user state
-      navigate('/login'); // Redirect to login page
+      useUserStore.setState({ user: null }); 
+      navigate('/login'); 
     }
   }, [user, navigate]);
 

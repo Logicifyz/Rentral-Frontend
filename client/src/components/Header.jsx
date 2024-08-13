@@ -5,7 +5,7 @@ import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link, useNavigate } from "react-router-dom";
 import useUserStore from "../components/userStore";
 import RentralLogo from "../../public/Rentral.png";
-import defaultProfilePicture from "../defaultprofilepic.jpeg"; // Replace with the actual path to the default profile picture
+import defaultProfilePicture from "../defaultprofilepic.jpeg"; 
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,14 +37,14 @@ export default function Header() {
           if (response.data.profilePic) {
             const profilepic = `data:image/png;base64,${response.data.profilePic}`;
             console.log('Profile picture set:', profilepic);
-            setProfilePic(profilepic); // This will set the base64 image string
+            setProfilePic(profilepic); 
           } else {
-            setProfilePic(defaultProfilePicture); // Fallback to default
+            setProfilePic(defaultProfilePicture); 
           }
 
         } catch (error) {
           console.error('Error fetching profile picture:', error);
-          setProfilePic(defaultProfilePicture); // Fallback in case of error
+          setProfilePic(defaultProfilePicture);
         }
       }
     };
