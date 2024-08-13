@@ -4,17 +4,17 @@ import { useParams, useNavigate } from 'react-router-dom';
 import useUserStore from '../components/userStore';
 import useOtherUserStore from '../components/otheruserStore';
 import { Carousel } from 'react-responsive-carousel';
-import 'react-responsive-carousel/lib/styles/carousel.min.css'; 
-import defaultProfilePicture from "../defaultprofilepic.jpeg"; 
+import 'react-responsive-carousel/lib/styles/carousel.min.css'; // Import carousel styles
+import defaultProfilePicture from "../defaultprofilepic.jpeg"; // Replace with the actual path to the default profile picture
 
-import ItemCard from './ItemCard';
+import ItemCard from './ItemCard'; // Import ItemCard for rendering similar items
 
 
 const ItemDetails = () => {
     const { listing_id } = useParams();
     const [item, setItem] = useState(null);
     const [user, setUser] = useState(null);
-    const [similarItems, setSimilarItems] = useState([]); s
+    const [similarItems, setSimilarItems] = useState([]); // State for similar items
     const navigate = useNavigate();
     const setOtherUser = useOtherUserStore((state) => state.setOtherUser);
     const currentUser = useUserStore((state) => state.user);
@@ -35,7 +35,7 @@ const ItemDetails = () => {
                 setItem(itemData);
                 fetchUser(itemData.userID);
 
-               
+                // Fetch similar items based on community and name
                 if (itemData.community) {
                     fetchSimilarItems(itemData.community, itemData.name);
                 }
@@ -110,7 +110,7 @@ const ItemDetails = () => {
                 }
             );
             const createdChatRoom = response.data.chatRoom;
-            navigate(`/chat?room_id=${createdChatRoom.room_id}`); 
+            navigate(`/chat?room_id=${createdChatRoom.room_id}`); // Adjust to navigate with room_id
         } catch (error) {
             console.error('Error creating chat room:', error);
         }
