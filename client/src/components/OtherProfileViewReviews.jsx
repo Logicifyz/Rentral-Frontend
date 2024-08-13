@@ -7,44 +7,43 @@ function OtherProfileViewReviews() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const otherUser = useOtherUserStore((state) => state.otherUser);
+  const user = useUserStore((state) => state.user);
 
   useEffect(() => {
     const fetchReviews = async () => {
       try {
-        console.log(otherUser);
-        const userID = otherUser.userID; // Get the userID from the user object
-        const response = await axios.get(`http://localhost:3001/reviews/reviews/${userID}`); // Fetch reviews from backend
-        setReviews(response.data.reviews); // Set reviews from backend response
+        const userID = user.userID;
+        const response = await axios.get(`http://localhost:3001/reviews/reviews/${userID}`);
+        setReviews(response.data.reviews);
       } catch (err) {
-        setError(err.message); // Handle errors
+        setError(err.message);
       } finally {
-        setLoading(false); // Set loading state to false
+        setLoading(false);
       }
     };
-
     fetchReviews();
-  }, [otherUser.userID]); // Refetch reviews if userID changes
+  }, [user.userID]);
 
-  if (loading) return <p className="text-center">Loading...</p>; // Show loading state
-  if (error) return <p className="text-center text-red-600">{error}</p>; // Show error state
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return 'Invalid Date';
+    }
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    return date.toLocaleDateString(undefined, options);
+  };
+
+  if (loading) return <p className="text-center">Loading...</p>;
+  if (error) return <p className="text-center text-red-600">{error}</p>;
 
   return (
     <div className="container mx-auto p-4">
-      <div className="bg-white rounded-lg shadow-lg p-6 h-auto">
+      <div className="bg-white rounded-lg shadow-lg p-6">
         <h2 className="text-2xl font-bold mb-4 text-center">Reviews</h2>
         {reviews.length > 0 ? (
+          // Add code here to display the list of reviews
           <div>
-            {reviews.map((review) => (
-              <div key={review.reviewID} className="mb-4 p-4 border rounded-md">
-                <h3 className="text-xl font-semibold">{review.title}</h3>
-                <p className="text-gray-700">Rating: {review.rating}</p>
-                <p className="text-gray-600">{review.reviewText}</p>
-                <p className="text-gray-500">Item Condition: {review.itemCondition}</p>
-                <p className="text-gray-500">Communication with Owner: {review.communicationWithOwner}</p>
-                {/* Exclude image if it exists */}
-              </div>
-            ))}
+            {/* Map through reviews and display them here */}
           </div>
         ) : (
           <p className="text-center text-gray-600">No reviews yet</p>

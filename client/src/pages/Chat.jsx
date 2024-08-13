@@ -9,6 +9,7 @@ import Highlighter from 'react-highlight-words';
 import defaultProfilePicture from "../defaultprofilepic.jpeg";
 import CreateReviewPanel from '../components/CreateReviewPanel';
 import Modal from 'react-modal';  
+import { FaPaperPlane } from 'react-icons/fa';
 
 const Chat = () => {
     const [chats, setChats] = useState([]);
@@ -23,6 +24,7 @@ const Chat = () => {
     const [showReviewPanel, setShowReviewPanel] = useState(false);
     const [reviewOrderId, setReviewOrderId] = useState(null);
     const [itemImages, setItemImages] = useState({}); // Define state for item images
+    const [showSuccessPopup, setShowSuccessPopup] = useState(false); // New state for success pop-up
     const user = useUserStore((state) => state.user);
     const navigate = useNavigate();
     const location = useLocation();
@@ -357,7 +359,7 @@ const Chat = () => {
                     renterId: user.userID,
                     renteeId: selectedChat.receiver.userID,
                     room_id: selectedChat.room_id,
-                    offerAmount: parseFloat(offerAmount),
+                    offerAmount: parseInt(offerAmount, 10),
                     offerStatus: 'pending',
                 },
                 {
@@ -406,7 +408,7 @@ const Chat = () => {
             // Step 1: Update the existing offer in the database
             const response = await axios.put(
                 `http://localhost:3001/orders/${order.orderid}`,
-                { offerAmount: parseFloat(offerAmount), offerStatus: 'pending' },
+                { offerAmount: parseInt(offerAmount, 10), offerStatus: 'pending' },
                 {
                     headers: { Authorization: `Bearer ${user.token}` },
                 }
@@ -750,6 +752,12 @@ const Chat = () => {
         }
     }, [location.search, chats]);
 
+    // Function to show the success pop-up and hide it after a delay
+    const showSuccessPopupMessage = () => {
+        setShowSuccessPopup(true);
+        setTimeout(() => setShowSuccessPopup(false), 3000);
+    };
+
     return (
         <div className="flex h-screen bg-gray-100">
             <div className="w-1/4 bg-white p-4 overflow-y-auto">
@@ -890,7 +898,7 @@ const Chat = () => {
                                 const currentDate = format(new Date(message.createdAt), 'MMMM d, yyyy');
                                 const previousDate = index > 0 ? format(new Date(selectedChat.messages[index - 1].createdAt), 'MMMM d, yyyy') : null;
                                 const showDate = currentDate !== previousDate;
-
+    
                                 return (
                                     <React.Fragment key={`message-${message.id}-${index}`}>
                                         {showDate && (
@@ -943,15 +951,16 @@ const Chat = () => {
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
                                 className="p-2 border rounded flex-grow"
+                                placeholder="Type here..." // Updated placeholder
                             />
                             <button
                                 type="submit"
-                                className="ml-2 bg-green-900 text-white px-4 py-2 rounded"
+                                className="ml-2 bg-green-900 text-white px-4 py-2 rounded flex items-center justify-center"
                             >
-                                {editingMessageId ? 'Update' : 'Send'}
+                                <FaPaperPlane /> {/* Paper airplane icon */}
                             </button>
                         </form>
-
+    
                         {/* Rental Offer Management */}
                         {getOrder() && getOrder().renterId === user.userID && getOrder().offerStatus === 'pending' && (
                             <div className="mt-4 flex">
@@ -959,28 +968,28 @@ const Chat = () => {
                                     type="number"
                                     placeholder="Edit offer amount"
                                     value={offerAmount}
-                                    onChange={(e) => setOfferAmount(e.target.value)}
+                                    onChange={(e) => setOfferAmount(parseInt(e.target.value, 10))}
                                     className="p-2 border rounded flex-grow"
                                 />
                                 <button onClick={editOffer} className="ml-2 bg-yellow-500 text-white px-4 py-2 rounded mr-2">Edit Offer</button>
                                 <button onClick={cancelOffer} className="bg-red-500 text-white px-4 py-2 rounded">Cancel Offer</button>
                             </div>
                         )}
-
+    
                         {getOrder() && getOrder().renteeId === user.userID && getOrder().offerStatus === 'pending' && (
                             <div className="mt-4">
                                 <button onClick={acceptOffer} className="bg-green-500 text-white px-4 py-2 rounded mr-2">Accept Offer</button>
                                 <button onClick={declineOffer} className="bg-red-500 text-white px-4 py-2 rounded">Decline Offer</button>
                             </div>
                         )}
-
+    
                         {getOrder() && isRentalActive && getOrder().renteeId === user.userID && (
                             <div className="mt-4">
                                 <button onClick={completeRental} className="bg-blue-500 text-white px-4 py-2 rounded mr-2">Complete Rental</button>
                                 <button onClick={cancelRental} className="bg-red-500 text-white px-4 py-2 rounded">Cancel Rental</button>
                             </div>
                         )}
-
+    
                         {/* Show Leave a Review button for both renter and rentee when the rental is completed */}
                         {getOrder() && getOrder().status === 'completed' && (
                             <>
@@ -1012,7 +1021,7 @@ const Chat = () => {
                                 )}
                             </>
                         )}
-
+    
                         {selectedChat.user1_id === user.userID && !hasPendingOrAcceptedOffer && getOrder()?.status !== 'completed' && (
                             <form
                                 onSubmit={(e) => {
@@ -1023,7 +1032,7 @@ const Chat = () => {
                             >
                                 <input
                                     type="number"
-                                    placeholder="Enter offer amount"
+                                    placeholder="Enter rental offer amount"
                                     value={offerAmount}
                                     onChange={(e) => setOfferAmount(e.target.value)}
                                     className="p-2 border rounded flex-grow"
@@ -1036,7 +1045,7 @@ const Chat = () => {
                                 </button>
                             </form>
                         )}
-
+    
                         {/* Render CreateReviewPanel as a Modal */}
                         <Modal
                             isOpen={showReviewPanel}
@@ -1050,15 +1059,33 @@ const Chat = () => {
                                 onReviewCreated={() => {
                                     setShowReviewPanel(false);
                                     fetchChats();
+                                    showSuccessPopupMessage(); // Show the success pop-up when review is submitted
                                 }}
                                 onCancel={() => setShowReviewPanel(false)}
                             />
                         </Modal>
+
+                        {/* Success Pop-up */}
+                        {showSuccessPopup && (
+                            <div className="fixed top-0 left-0 w-full h-full flex items-center justify-center z-50 bg-gray-900 bg-opacity-50">
+                                <div className="bg-white p-4 rounded shadow-lg">
+                                    <h2 className="text-xl font-bold text-green-900 mb-2">Success</h2>
+                                    <p>Review Submitted!</p>
+                                    <button
+                                        onClick={() => setShowSuccessPopup(false)}
+                                        className="mt-4 bg-green-900 text-white px-4 py-2 rounded"
+                                    >
+                                        Close
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                     </>
                 ) : (
                     <p className="text-gray-500">Select a chat to start messaging</p>
                 )}
-
+    
                 {contextMenu.visible && (
                     <div
                         className="absolute bg-white border rounded shadow-lg"

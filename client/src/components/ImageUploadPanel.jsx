@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import useUserStore from './userStore'; // Adjust the import according to your project structure
+import useUserStore from './userStore'; 
 
 const ImageUploadPanel = () => {
   const [profilePic, setProfilePic] = useState(null);
@@ -21,7 +21,7 @@ const ImageUploadPanel = () => {
   const handleUpload = async () => {
     if (!profilePic && !bannerPic) {
       setProfilePicMessage('Please select files to upload.');
-      setBannerPicMessage(''); // Clear any existing message for banner pic
+      setBannerPicMessage(''); 
       return;
     }
 

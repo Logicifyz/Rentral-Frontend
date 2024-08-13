@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import useUserStore from '../components/userStore'; // Import the user store
-
+import useUserStore from '../components/userStore'; 
 const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -12,8 +11,7 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const user = useUserStore((state) => state.user); // Get user from the store
-
+  const user = useUserStore((state) => state.user); 
   useEffect(() => {
     if (item) {
       setName(item.name);
@@ -22,7 +20,7 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
       setCategory(item.category);
       setCommunity(item.community);
       setCondition(item.condition);
-      setImages([]); // Reset images
+      setImages([]); 
     }
   }, [item]);
 
@@ -64,7 +62,7 @@ const EditItemModal = ({ isOpen, onClose, item, onSave }) => {
 
         console.log('API response after updating:', response.data);
 
-        // Pass the updated item back to the parent component
+       
         onSave({ ...item, ...response.data });
 
     } catch (error) {
