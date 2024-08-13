@@ -30,9 +30,11 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
         const response = await axios.post('http://localhost:3001/api/otherprofile', { userID });
         setProfile(response.data);
 
-        // Check if the current user is following this profile
-        const followResponse = await axios.get(`http://localhost:3001/api/${currentUser.userID}/following`);
-        setIsFollowing(followResponse.data.some(followed => followed.userID === userID));
+        if (currentUser) {
+          // Check if the current user is following this profile
+          const followResponse = await axios.get(`http://localhost:3001/api/${currentUser.userID}/following`);
+          setIsFollowing(followResponse.data.some(followed => followed.userID === userID));
+        }
 
         // Fetch followers and following for this user
         const followersResponse = await axios.get(`http://localhost:3001/api/${userID}/followers`);
@@ -50,7 +52,7 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
     };
 
     fetchUserDetails();
-  }, [user, currentUser.userID]);
+  }, [user, currentUser?.userID]);
 
   const handleFollowUnfollow = async () => {
     try {
@@ -88,7 +90,7 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
 
   const formattedDate = new Date(profile.createdAt).toLocaleDateString();
   const isValidDate = !isNaN(new Date(profile.createdAt).getTime());
-  const isCurrentUserProfile = profile.userID === currentUser.userID;
+  const isCurrentUserProfile = currentUser && profile.userID === currentUser.userID;
 
   return (
     <div className="flex p-4 bg-white rounded-lg h-96 shadow">
@@ -100,7 +102,7 @@ const OtherProfileViewDetailsPanel = ({ user }) => {
         <p className="text-gray-600">{profile.community}</p>
         <p className="text-gray-600">Joined {isValidDate ? formattedDate : 'Invalid Date'}</p>
         <p className="text-black-600 mt-2 w-96">{profile.bio ? profile.bio : 'No bio yet'}</p>
-        {!isCurrentUserProfile && (
+        {!isCurrentUserProfile && currentUser && (
           <button
             onClick={handleFollowUnfollow}
             className={`mt-4 px-4 py-2 rounded ${isFollowing ? 'bg-red-500' : 'bg-blue-500'} text-white`}

@@ -216,7 +216,7 @@ const ItemDetails = () => {
                 <div className="mb-4 relative">
                     <h1 className="text-2xl font-bold mb-2">{item.name}</h1>
                     <p className="text-xl font-semibold text-gray-700 mb-4">${item.price}</p>
-                    {currentUser.userID !== item.userID && (
+                    {currentUser && currentUser.userID !== item.userID && (
                         <button
                             className="absolute bottom-4 right-4 bg-green-900 text-white px-8 py-2 rounded"
                             onClick={startChatWithListing}

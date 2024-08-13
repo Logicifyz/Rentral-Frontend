@@ -63,7 +63,7 @@ function SessionExpired() {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-100 p-4">
             <div className="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto text-center">
-                <h2 className="text-2xl font-bold mb-4">Session Expired</h2>
+                <h2 className="text-2xl font-bold mb-4">Session Expiring</h2>
                 <p className="text-lg mb-4">Your session is about to expire in {timeLeft} seconds.</p>
                 <button
                     onClick={handleExtendSession}
